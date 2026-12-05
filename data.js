@@ -1123,3 +1123,78 @@ CODES.find(c => c[0] === "P0335")[2].push("crank_sensor");
 CODES.find(c => c[0] === "P0130")[2].push("lambda");
 CODES.find(c => c[0] === "P0136")[2].push("lambda");
 CODES.find(c => c[0] === "P0120")[2].push("throttle_body");
+
+/* ===================== v3: Akutthjelp og service ===================== */
+
+/* «Kan jeg kjøre?» – v: "stopp" | "forsiktig" | "ok" */
+const DRIVE = {
+  3: ["stopp", "Ikke kjør før det er sjekket", "Feilen kan gi motorhavari, eller bremsene, styringen eller hjulopphenget kan svikte."],
+  2: ["forsiktig", "Kan som regel kjøres forsiktig", "Kjør rolig og kort, følg med på varsellamper og temperatur, og fiks det snart."],
+  1: ["ok", "Kan kjøres", "Ikke akutt, men ta det ved neste anledning."],
+};
+
+const ROADSIDE = [
+  { id: "starter-ikke", t: "Bilen starter ikke", v: "forsiktig",
+    d: "Finn ut hva som faktisk skjer når du vrir om nøkkelen.",
+    steps: [
+      ["Se på displayet", "Nøkkelsymbol = startsperre/nøkkel. Prøv reservenøkkelen."],
+      ["Blinker blinklysene 9 ganger?", "Nøkkelbatteriet er flatt. Bytt til CR1225 eller bruk reservenøkkelen."],
+      ["Dreier motoren rundt?", "Nei, bare klikk eller ingenting → batteri eller startmotor. Ja, men tenner ikke → bensin eller sensor."],
+      ["Lytt etter bensinpumpa", "Slå på tenningen: du skal høre summing i et par sekunder."],
+      ["Starthjelp", "Bare fra en vanlig 12 V-bil. Feil starthjelp kan skade styreenheten."],
+    ],
+    causes: ["immobiliser", "key_battery", "battery_weak", "starter", "fuel_pump", "crank_sensor"] },
+  { id: "overoppheting", t: "Motoren blir varm", v: "stopp",
+    d: "Stopp så snart det er trygt. Overoppheting kan ødelegge motoren på få minutter.",
+    steps: [
+      ["Stopp og skru av motoren", "Kjør inn til siden på et trygt sted og sett på varselblinken."],
+      ["Ikke åpne ekspansjonstanken varm", "Kjølevæsken står under trykk og kan sprute."],
+      ["Lyser batterilampa også?", "Da har trolig reima røket – den driver vannpumpa. Ikke kjør videre."],
+      ["Sjekk nivået når den er kald", "Lavt nivå? Se etter lekkasje under bilen og langs rørene i midten."],
+      ["Ring veihjelp", "Har motoren kokt, bør bilen fraktes. Sjekk oljelokket for grå slam."],
+    ],
+    causes: ["aux_belt", "water_pump", "headgasket", "airlock", "cooling_fan"] },
+  { id: "girfeil", t: "Tre streker eller får ikke gir", v: "forsiktig",
+    d: "Ofte en kortvarig glipp – prøv dette før du ringer etter hjelp.",
+    steps: [
+      ["Skru av og vent", "Tenning av, vent 30 sekunder, start på nytt."],
+      ["Fot på bremsen", "Girkassa trenger bremsesignalet. Sjekk at bremselysene virker."],
+      ["Løsne girene", "Motor av, håndbrekk løst: rugg bilen forsiktig fram og tilbake."],
+      ["Etter regn?", "Fukt i plugger og ledninger rundt girmotoren gir ofte feilen. La bilen tørke."],
+    ],
+    causes: ["gear_actuator", "clutch_actuator", "brake_light_3lines"] },
+  { id: "kraftlos", t: "Mistet kraft plutselig", v: "forsiktig",
+    d: "Ofte en løs slange eller klips – mange fikser det i veikanten.",
+    steps: [
+      ["Varsellamper og temperatur?", "Normal temperatur og ingen lamper: som regel trygt å kjøre rolig hjem."],
+      ["Sjekk wastegate-klipsen", "Armen på turboen kan ha falt av – en binders duger midlertidig."],
+      ["Kjenn på intercoolerslangene", "Har en hoppet av? Trykk den på og stram klemmen."],
+      ["Lukter det brent eller røyker det?", "Stopp – kan være turbo eller oljelekkasje."],
+    ],
+    causes: ["wastegate_clip", "boost_leak", "breather", "turbo"] },
+  { id: "batterilampe", t: "Batterilampa lyser under kjøring", v: "stopp",
+    d: "Generatorreima driver også vannpumpa.",
+    steps: [
+      ["Se på temperaturen", "Stiger den, stopp med en gang."],
+      ["Slå av strømtyver", "Vifte, setevarme og lys der det er trygt."],
+      ["Se på reima", "Når bilen står: er reima hel og på plass?"],
+    ],
+    causes: ["aux_belt", "alternator"] },
+  { id: "lyd", t: "Smell eller ny lyd fra hjulene", v: "forsiktig",
+    d: "Kjør sakte til et trygt sted og se på bilen.",
+    steps: [
+      ["Står bilen rett?", "Lav på én side = brukket fjær. Kjør sakte, ikke på motorvei."],
+      ["Klunk over humper", "Stabilisatorstag eller foringer – ikke akutt, men sjekk snart."],
+      ["Slark i rattet", "Stopp – styringen kan være i ferd med å svikte."],
+    ],
+    causes: ["coil_spring", "drop_links", "suspension_bushes", "track_rod", "wheel_bearing"] },
+];
+
+const SERVICE_TYPES = ["Oljeskift", "A-service", "B-service", "Clutchjustering", "Tennplugger", "Bremsevæske", "Bremser", "Registerkjede", "Kjølevæske", "Batteri", "Dekk", "EU-kontroll", "Reparasjon", "Annet"];
+/* Intervaller for «neste service»: [navn, typer som nullstiller, km, måneder] */
+const INTERVALS = [
+  ["Oljeskift", ["Oljeskift", "A-service", "B-service"], 11000, 12],
+  ["Clutchjustering", ["Clutchjustering", "B-service"], 20000, 24],
+  ["Tennplugger", ["Tennplugger", "B-service"], 30000, 24],
+  ["Bremsevæske", ["Bremsevæske", "B-service"], null, 24],
+];

@@ -76,6 +76,33 @@ main{padding:20px 0 40px}
 a.rowlink:hover{background:color-mix(in srgb,var(--soft) 50%,transparent)}
 .rows>:first-child{border-radius:24px 24px 0 0}.rows>:last-child{border-radius:0 0 24px 24px}.rows>:only-child{border-radius:24px}
 .empty{text-align:center;padding:40px 20px}
+#app>*{animation:rise .32s cubic-bezier(.2,.7,.3,1) both}
+#app>*:nth-child(2){animation-delay:.03s}#app>*:nth-child(3){animation-delay:.06s}#app>*:nth-child(4){animation-delay:.09s}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.stat{background:var(--card);border-radius:22px;box-shadow:var(--sh);padding:14px 14px 12px;text-decoration:none;display:block}
+.stat small{display:block;font-size:12.5px;color:var(--mut);font-weight:500}
+.stat b{display:block;font-family:"Barlow Semi Condensed",Inter,sans-serif;font-size:clamp(22px,5vw,28px);font-weight:700;line-height:1.1;margin-top:4px;white-space:nowrap}
+.stat span{display:block;font-size:12.5px;color:var(--mut);margin-top:2px;line-height:1.3}
+.stat.warn b{color:var(--bad)}.stat.good b{color:var(--ok)}
+.sos{display:flex;align-items:center;gap:14px;padding:16px 18px;border-radius:24px;text-decoration:none;background:var(--ink);color:var(--bg)}
+.sos .ico{background:var(--acc);color:#fff}.sos small{display:block;opacity:.7;font-size:14px}.sos .txt{flex:1}.sos .chev{color:inherit}
+.verdict{display:flex;gap:14px;align-items:flex-start;padding:16px 18px;border-radius:22px;margin-top:16px}
+.verdict .ico{color:#fff}
+.v-stopp{background:var(--bad-soft)}.v-stopp .ico{background:var(--bad)}.v-stopp b{color:var(--bad)}
+.v-forsiktig{background:var(--warn-soft)}.v-forsiktig .ico{background:var(--warn)}.v-forsiktig b{color:var(--warn)}
+.v-ok{background:var(--ok-soft)}.v-ok .ico{background:var(--ok)}.v-ok b{color:var(--ok)}
+.verdict small{display:block;color:var(--ink);opacity:.8;font-size:14.5px;margin-top:2px}
+.photo{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}
+.camb{border:0;white-space:nowrap;flex:none;display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;padding:0 12px;min-height:34px;border-radius:99px;background:var(--soft);cursor:pointer;position:relative;overflow:hidden;margin-left:auto}
+.camb input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.due{display:flex;align-items:center;gap:14px}
+.due .bar{flex:none;width:72px}
+.due.over .bar i{background:var(--bad)}.due.soon .bar i{background:var(--warn)}.due.fine .bar i{background:var(--ok)}
+.logrow .txt b{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.logrow .txt b em{font-style:normal;font-weight:500;color:var(--mut);font-size:13px}
+.x{flex:none;border:0;background:var(--soft);width:36px;height:36px;border-radius:50%;cursor:pointer;color:var(--mut);font-size:18px;line-height:1}
+.x.arm{background:var(--bad);color:#fff}
 </style>
 <main class="wrap" id="app" aria-live="polite"><p style="color:var(--mut)">Laster …</p></main>
 
@@ -96,6 +123,7 @@ a.rowlink:hover{background:color-mix(in srgb,var(--soft) 50%,transparent)}
 .cta{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
 .areas{display:none;gap:6px;overflow-x:auto;padding:0 18px 4px;scrollbar-width:none}
 .areas a{flex:none;text-decoration:none;font-size:13px;font-weight:600;padding:7px 12px;border-radius:99px;background:var(--card);box-shadow:var(--sh);white-space:nowrap}
+.has-photo .areas{display:flex;padding-top:14px}.has-photo .tray{justify-content:flex-end}.has-photo .camb{margin-left:0}
 @media(max-width:600px){.hs rect,.hs text{display:none}.hs circle.o{r:26px}.areas{display:flex}}
 .prof{display:flex;align-items:center;gap:14px;padding:16px 18px;text-decoration:none}
 .prof .txt{flex:1}.prof .txt b{display:block}
@@ -179,10 +207,17 @@ textarea.inp{min-height:120px;resize:vertical}
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const KEY = "roadster-diagnose-v1";
-const blank = () => ({ profile: {model:"",power:"",year:"",km:"",notes:"",color:""}, sym: [], lvl: {}, tests: {}, lists: {} });
+const blank = () => ({ profile: {model:"",power:"",year:"",km:"",notes:"",color:"",eu:""}, sym: [], lvl: {}, tests: {}, lists: {}, log: [], photo: "" });
 let st = blank();
-try { const raw = localStorage.getItem(KEY); if (raw) { st = Object.assign(blank(), JSON.parse(raw)); st.lvl = st.lvl || {}; } } catch (e) {}
-const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} };
+const load = raw => { const o = Object.assign(blank(), JSON.parse(raw)); o.profile = Object.assign(blank().profile, o.profile); ['lvl','tests','lists'].forEach(k => o[k] = o[k] && typeof o[k] === 'object' ? o[k] : {}); o.sym = Array.isArray(o.sym) ? o.sym : []; o.log = Array.isArray(o.log) ? o.log : []; o.photo = typeof o.photo === 'string' && o.photo.startsWith('data:image/') ? o.photo : ''; return o; };
+try { const raw = localStorage.getItem(KEY); if (raw) st = load(raw); } catch (e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); return true; } catch (e) { return false; } };
+const pad = n => String(n).padStart(2, '0');
+const today = () => { const d = new Date(); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); };
+const pdate = s => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || ''); return m ? new Date(+m[1], m[2] - 1, +m[3]) : null; };
+const fdate = s => { const d = pdate(s); return d ? d.toLocaleDateString('no', {day:'numeric', month:'short', year:'numeric'}) : ''; };
+const nkm = n => Math.round(n).toLocaleString('no');
+const curKm = () => Math.max(+st.profile.km || 0, ...st.log.map(l => +l.km || 0));
 
 const SYM = {}; SYMPTOM_GROUPS.forEach(g => g.items.forEach(([id, t]) => SYM[id] = {t, g: g.id}));
 st.sym = st.sym.filter(s => SYM[s]);
@@ -224,6 +259,13 @@ const P = {
   info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>',
   search:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',
   chev:'<path d="M9 6l6 6-6 6"/>',
+  akutt:'<path d="M12 3l9.5 17h-19z"/><path d="M12 10v4M12 17v.5"/>',
+  logg:'<rect x="4" y="4" width="16" height="17" rx="3"/><path d="M8 2v4M16 2v4M4 10h16M8 14h4"/>',
+  backup:'<path d="M12 3v12M7 10l5 5 5-5M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/>',
+  cam:'<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
+  stopp:'<rect x="7" y="7" width="10" height="10" rx="1.5"/>',
+  forsiktig:'<path d="M12 8v5M12 16v.5"/>',
+  ok:'<path d="M5 12l5 5 9-10"/>',
   kjop:'<path d="M5 7h14l-1 12H6zM9 7a3 3 0 0 1 6 0"/>',
   lekkasje:'<path d="M12 3s6 7 6 11a6 6 0 0 1-12 0c0-4 6-11 6-11z"/>',
   eu:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/>',
@@ -237,7 +279,7 @@ const NAV = [["hjem","Hjem"],["symptomer","Symptomer"],["resultat","Resultat"],[
 const TNAV = [["symptomer","Symptomer"],["resultat","Resultat"],["sjekklister","Sjekklister"],["display","Display"],["koder","Koder"],["spesifikasjoner","Data"]];
 function nav(cur) {
   const top = cur.split("-")[0];
-  const map = {arsak:"resultat", liste:"sjekklister", display:"mer", koder:"mer", spesifikasjoner:"mer", rapport:"mer", bil:"mer", kilder:"mer"};
+  const map = {arsak:"resultat", liste:"sjekklister", display:"mer", koder:"mer", spesifikasjoner:"mer", rapport:"mer", bil:"mer", kilder:"mer", akutt:"hjem", logg:"mer", backup:"mer"};
   const act = map[top] || top, n = st.sym.length;
   $("#bnav").innerHTML = NAV.map(([id, t]) => `<a href="#${id}" ${act===id?'aria-current="page"':''}>${ic(id)}${t}${id==="symptomer"&&n?`<span class="badge">${n}</span>`:""}</a>`).join("");
   const tact = map[top] && map[top] !== "mer" ? map[top] : top;
@@ -265,6 +307,25 @@ function ranked() {
   out.forEach(o => { o.pct = Math.max(4, Math.round(o.r / max * 100)); o.lvl = o.status === "utelukket" ? "Trolig utelukket" : o.status === "funn" ? "Bekreftet funn" : o.pct >= 70 ? "Høy sannsynlighet" : o.pct >= 40 ? "Middels" : "Lav"; });
   return out;
 }
+
+/* ---------- service ---------- */
+function dues() {
+  const km = curKm(), now = new Date();
+  return INTERVALS.map(([name, types, ikm, mon]) => {
+    const last = st.log.filter(l => types.includes(l.type)).sort((a, b) => (b.date || "").localeCompare(a.date || ""))[0];
+    if (!last) return {name, none: true};
+    const d = pdate(last.date), dueD = d ? new Date(d.getFullYear(), d.getMonth() + mon, d.getDate()) : null;
+    const daysLeft = dueD ? Math.round((dueD - now) / 864e5) : null;
+    const kmLeft = ikm && last.km ? +last.km + ikm - km : null;
+    const fr = [daysLeft != null ? 1 - daysLeft / (mon * 30.4) : 0, kmLeft != null ? 1 - kmLeft / ikm : 0];
+    const used = Math.max(...fr), state = used >= 1 ? "over" : used >= .85 ? "soon" : "fine";
+    const parts = [];
+    if (kmLeft != null) parts.push(kmLeft < 0 ? `${nkm(-kmLeft)} km over` : `om ${nkm(kmLeft)} km`);
+    if (daysLeft != null) parts.push(daysLeft < 0 ? `${-daysLeft} dager over` : daysLeft < 60 ? `om ${daysLeft} dager` : `innen ${dueD.toLocaleDateString("no", {month:"short", year:"numeric"})}`);
+    return {name, last, used: Math.min(1, Math.max(0, used)), state, txt: parts.join(" · ")};
+  });
+}
+const euLeft = () => { const d = pdate(st.profile.eu); return d ? Math.round((d - new Date()) / 864e5) : null; };
 
 /* ---------- bilen ---------- */
 const carSvg = () => `<svg viewBox="0 0 800 300" role="img" aria-label="Sideprofil av en liten åpen toseter med systempunkter" style="--car:${carColor()}">
@@ -296,6 +357,8 @@ const COLORS = [["Oransje","#ff5a1f"],["Rød","#c8102e"],["Gul","#f2c200"],["Lim
 
 /* ---------- visninger ---------- */
 const V = {};
+const verdict = (sev, vv) => { const [v, t, d] = vv ? [vv, ...Object.values(DRIVE).find(x => x[0] === vv).slice(1)] : DRIVE[sev];
+  return `<div class="verdict v-${v}"><span class="ico">${ic(v, 20)}</span><div><b>Kan jeg kjøre? ${t}</b><small>${d}</small></div></div>`; };
 const resRow = o => `<a class="rowlink res ${o.status==="utelukket"?"ruled":""}" href="#arsak-${hid(o.c.id)}">
   <span class="ring" style="--p:${o.pct};--rc:${o.status==="funn"?"var(--bad)":o.status==="utelukket"?"var(--mut)":"var(--acc)"}"><span>${o.pct}</span></span>
   <span class="txt"><b>${o.c.t}</b><span class="meta"><span style="color:var(--ink);font-weight:600">${o.lvl}</span><span>${SYS[o.c.sys]}</span><span>forklarer ${o.matched.length} av ${st.sym.length}</span>${o.status==="delvis"?`<span>${o.oks}/${o.c.steps.length} tester OK</span>`:""}</span></span>${chev}</a>`;
@@ -305,18 +368,27 @@ V.hjem = () => {
   const pdesc = [p.model, p.power, p.year, p.km ? (+p.km).toLocaleString("no") + " km" : ""].filter(Boolean).join(" · ");
   return `<h1>Hva feiler det<br>Roadsteren din?</h1>
   <p class="lead">Feilsøking for smart roadster og roadster-coupé (452), 2003–2005. Velg alt som er galt og hvor ille det er – appen kobler sammen symptomene og viser hva du bør teste først.</p>
-  <div class="stage" style="--car:${carColor()}">${carSvg()}
+  <div class="stage ${st.photo?"has-photo":""}" style="--car:${carColor()}">${st.photo ? `<img class="photo" src="${st.photo}" alt="Bilde av bilen din">` : carSvg()}
     <nav class="areas" aria-label="Områder på bilen">${[["start","Batteri"],["el","SAM / elektrisk"],["vann","Lekkasjer og tak"],["motor","Motor / turbo"],["gir","Girkasse"],["kjoling","Kjøling"],["understell","Understell"]].map(([g,t])=>`<a href="#symptomer" class="hs-l" data-g="${g}">${t}</a>`).join("")}</nav>
-    <div class="tray" role="group" aria-label="Bilens farge"><span>Din farge</span>${COLORS.map(([nm,c])=>`<button class="sw" data-col="${c}" title="${nm}" aria-label="${nm}" aria-pressed="${carColor()===c}" style="--c:${c}"></button>`).join("")}<label class="sw cust" title="Egen farge" aria-label="Velg egen farge"><input type="color" id="colpick" value="${carColor()}"></label></div>
+    <div class="tray" role="group" aria-label="Bilens farge">${st.photo ? "" : `<span>Din farge</span>`}${st.photo ? "" : COLORS.map(([nm,c])=>`<button class="sw" data-col="${c}" title="${nm}" aria-label="${nm}" aria-pressed="${carColor()===c}" style="--c:${c}"></button>`).join("")}${st.photo ? "" : `<label class="sw cust" title="Egen farge" aria-label="Velg egen farge"><input type="color" id="colpick" value="${carColor()}"></label>`}<label class="camb">${ic("cam",16)} ${st.photo ? "Bytt bilde" : "Eget bilde"}<input type="file" accept="image/*" id="photoin"></label>${st.photo ? `<button class="camb" id="photorm" style="margin-left:0">Fjern</button>` : ""}<span id="photomsg" style="width:100%;margin:0"></span></div>
   </div>
   <div class="cta"><a class="btn acc" href="#symptomer">${n ? `Fortsett · ${n} valgt` : "Start diagnose"}</a>${n ? `<a class="btn" href="#resultat">Se resultat</a>` : `<a class="btn" href="#liste-kjop">Bruktbil-sjekk</a>`}</div>
 
+  <a class="sos sec" href="#akutt"><span class="ico">${ic("akutt")}</span><span class="txt"><b>Bilen har stoppet eller oppfører seg rart?</b><small>Akutthjelp – kan du kjøre videre?</small></span>${chev}</a>
+  ${(() => {
+    const funn = CAUSES.filter(c => Object.values(st.tests[c.id] || {}).includes("fail")).length;
+    const oil = dues()[0], eu = euLeft();
+    return `<div class="stats" style="margin-top:12px">
+      <a class="stat ${funn ? "warn" : "good"}" href="#resultat"><small>Funn i tester</small><b>${funn}</b><span>${funn ? "bekreftede feil" : "ingen bekreftet"}</span></a>
+      <a class="stat ${oil.none ? "" : oil.state === "over" ? "warn" : ""}" href="#logg"><small>Oljeskift</small><b>${oil.none ? "–" : oil.state === "over" ? "Forfalt" : oil.state === "soon" ? "Snart" : "OK"}</b><span>${oil.none ? "Legg inn i loggen" : oil.txt}</span></a>
+      <a class="stat ${eu != null && eu < 0 ? "warn" : ""}" href="#bil"><small>EU-kontroll</small><b>${eu == null ? "–" : eu < 0 ? "Forfalt" : eu + " d"}</b><span>${eu == null ? "Legg inn frist" : fdate(st.profile.eu)}</span></a>
+    </div>`; })()}
   <a class="panel prof sec" href="#bil"><span class="ico">${ic("bil")}</span><span class="txt"><b>${pdesc ? esc(pdesc) : "Legg inn bilen din"}</b><small style="color:var(--mut);font-size:14px">${pdesc ? "Trykk for å endre" : "Kilometerstand gjør rangeringen mer presis"}</small></span>${chev}</a>
 
   ${r.length ? `<section class="sec"><h2>Mest sannsynlig nå</h2><div class="panel rows">${r.map(resRow).join("")}</div></section>` : ""}
 
   <section class="sec"><h2>Verktøy</h2><div class="panel rows">
-    ${[["symptomer","Symptomer",`${Object.keys(SYM).length} symptomer – velg grad på hvert`],["sjekklister","Sjekklister","Kjøp, lekkasje, EU-kontroll, vedlikehold"],["display","Display og varsellys","Tre streker, seks streker, nøkkelsymbol"],["koder","Feilkoder","OBD-koder koblet til årsaker"],["spesifikasjoner","Spesifikasjoner","Olje, batteri, dekktrykk, plassering"],["rapport","Rapport til verksted","Kopier alle funnene dine"]].map(([h,t,d])=>`<a class="rowlink" href="#${h}"><span class="ico">${ic(h)}</span><span class="txt"><b>${t}</b><small>${d}</small></span>${chev}</a>`).join("")}
+    ${[["symptomer","Symptomer",`${Object.keys(SYM).length} symptomer – velg grad på hvert`],["sjekklister","Sjekklister","Kjøp, lekkasje, EU-kontroll, vedlikehold"],["display","Display og varsellys","Tre streker, seks streker, nøkkelsymbol"],["koder","Feilkoder","OBD-koder koblet til årsaker"],["spesifikasjoner","Spesifikasjoner","Olje, batteri, dekktrykk, plassering"],["logg","Servicelogg","Hva er gjort, og hva er neste"],["rapport","Rapport til verksted","Kopier alle funnene dine"]].map(([h,t,d])=>`<a class="rowlink" href="#${h}"><span class="ico">${ic(h)}</span><span class="txt"><b>${t}</b><small>${d}</small></span>${chev}</a>`).join("")}
   </div></section>
 
   <section class="sec"><h2>De klassiske Roadster-feilene</h2><div class="panel rows">
@@ -367,6 +439,7 @@ V.arsak = id => {
     <div class="row" style="gap:8px"><span class="tag nodot" style="background:color-mix(in srgb,${col} 18%,transparent);color:${col}">${ic(c.sys,14)} ${SYS[c.sys]}</span><span class="tag sev${c.sev}">${sevTxt[c.sev]}</span></div>
     <h1 style="margin-top:14px;font-size:clamp(32px,6vw,44px)">${c.t}</h1>
     <p>${c.desc}</p>
+    ${verdict(c.sev)}
     <div class="facts"><div><small>Gjør det selv</small>${c.diy}</div><div><small>Kostnad</small>${c.cost}</div>${c.km?`<div><small>Typisk fra</small>ca. ${c.km.toLocaleString("no")} km</div>`:""}</div>
   </div>
   ${mine.length ? `<div class="mine" style="margin-top:16px">${mine.map(k=>`<span>${SYM[k].t}<i>${LEVELS[lvlOf(k)-1][0]}</i></span>`).join("")}</div>` : ""}
@@ -418,6 +491,7 @@ V.bil = () => { const p = st.profile; return `<a class="back" href="#hjem">← H
     <div><label class="f" for="pp">Motor</label><select class="inp" id="pp" data-p="power">${["","61 hk","82 hk","Brabus 101 hk"].map(v=>`<option ${p.power===v?"selected":""} value="${v}">${v||"Velg"}</option>`).join("")}</select></div>
     <div><label class="f" for="py">Årsmodell</label><input class="inp" id="py" data-p="year" inputmode="numeric" value="${esc(p.year)}" placeholder="2004"></div>
     <div><label class="f" for="pk">Kilometerstand</label><input class="inp" id="pk" data-p="km" inputmode="numeric" value="${esc(p.km)}" placeholder="120000"></div>
+    <div><label class="f" for="pe">Neste EU-kontroll (frist)</label><input class="inp" id="pe" data-p="eu" type="date" value="${esc(p.eu)}"></div>
   </div>
   <div style="margin-top:16px"><label class="f" for="pn">Notater – historikk, sist service, ombygginger</label><textarea class="inp" id="pn" data-p="notes">${esc(p.notes)}</textarea></div>
   <p style="color:var(--mut);font-size:13px;margin:12px 4px 0" id="saved">Lagres automatisk.</p></div>`; };
@@ -433,6 +507,8 @@ function report() {
   r.forEach((o, i) => { L.push(`${i+1}. ${o.c.t} – ${o.lvl}`); const t = st.tests[o.c.id] || {}; o.c.steps.forEach(([h], j) => { if (t[j]) L.push(`   ${t[j]==="ok"?"[OK]":"[FEIL]"} ${h}`); }); });
   const lists = CHECKLISTS.map(l => [l, Object.values(st.lists[l.id]||{}).filter(Boolean).length]).filter(x => x[1]);
   if (lists.length) { L.push("", "SJEKKLISTER:"); lists.forEach(([l, d]) => L.push(`- ${l.t}: ${d}/${l.items.length}`)); }
+  const recent = [...st.log].sort((x, y) => (y.date || "").localeCompare(x.date || "")).slice(0, 8);
+  if (recent.length) { L.push("", "SERVICEHISTORIKK:"); recent.forEach(l => L.push(`- ${l.date} ${l.type}${l.km ? " @ " + l.km + " km" : ""}${l.note ? " – " + l.note : ""}`)); }
   return L.join("\n");
 }
 V.rapport = () => `<h1>Rapport til verksted</h1><p class="lead">Kopier og send til mekanikeren, eller vis den fram på telefonen.</p>
@@ -440,7 +516,7 @@ V.rapport = () => `<h1>Rapport til verksted</h1><p class="lead">Kopier og send t
   <div class="cta"><button class="btn acc" id="cp">Kopier rapport</button><span style="color:var(--mut);font-size:14px;align-self:center" id="cpm"></span></div>`;
 
 V.mer = () => `<h1>Mer</h1><div class="panel rows" style="margin-top:20px">
-  ${[["display","Display og varsellys","Hva bilen prøver å si"],["koder","Feilkoder","OBD-koder koblet til årsaker"],["spesifikasjoner","Spesifikasjoner","Olje, batteri, dekktrykk"],["rapport","Rapport","Kopier funnene"],["bil","Bilen din","Modell, kilometerstand og notater"],["kilder","Kilder og om appen","Hvor informasjonen kommer fra"]].map(([h,t,d])=>`<a class="rowlink" href="#${h}"><span class="ico">${ic(h)}</span><span class="txt"><b>${t}</b><small>${d}</small></span>${chev}</a>`).join("")}</div>`;
+  ${[["akutt","Akutthjelp","Bilen har stoppet – hva nå?"],["logg","Servicelogg","Vedlikehold og neste service"],["display","Display og varsellys","Hva bilen prøver å si"],["koder","Feilkoder","OBD-koder koblet til årsaker"],["spesifikasjoner","Spesifikasjoner","Olje, batteri, dekktrykk"],["rapport","Rapport","Kopier funnene"],["bil","Bilen din","Modell, kilometerstand og notater"],["backup","Sikkerhetskopi","Flytt data til ny telefon"],["kilder","Kilder og om appen","Hvor informasjonen kommer fra"]].map(([h,t,d])=>`<a class="rowlink" href="#${h}"><span class="ico">${ic(h)}</span><span class="txt"><b>${t}</b><small>${d}</small></span>${chev}</a>`).join("")}</div>`;
 
 V.kilder = () => `<h1>Kilder og om appen</h1>
   <p class="lead">Uoffisiell hjelpeapp for smart roadster (452), ikke tilknyttet smart eller Mercedes-Benz. Informasjonen er samlet fra entusiastsider, kjøpsguider og britisk kontrollstatistikk. Priser er britiske estimater. Bremser, styring og sikkerhetsutstyr bør sjekkes av verksted.</p>
@@ -448,13 +524,49 @@ V.kilder = () => `<h1>Kilder og om appen</h1>
   <section class="sec"><h3>Dine data</h3><p style="color:var(--mut);font-size:15px;margin:6px 0 12px">Alt lagres lokalt i nettleseren.</p>
   <div class="row"><button class="btn sm" id="wipe">Slett alle data</button><span style="color:var(--mut);font-size:14px" id="wipem"></span></div></section>`;
 
+V.akutt = id => {
+  if (!id) return `<a class="back" href="#hjem">← Hjem</a><h1>Akutthjelp</h1>
+    <p class="lead">Hva skjer akkurat nå? Velg det som passer best. Står du på en farlig plass: sett på varselblinken, ta på refleksvest og kom deg bak autovernet.</p>
+    <div class="panel rows" style="margin-top:20px">${ROADSIDE.map(r => `<a class="rowlink" href="#akutt-${r.id}"><span class="ico" style="background:var(--${r.v==="stopp"?"bad":r.v==="ok"?"ok":"warn"}-soft);color:var(--${r.v==="stopp"?"bad":r.v==="ok"?"ok":"warn"})">${ic(r.v)}</span><span class="txt"><b>${r.t}</b><small>${r.d}</small></span>${chev}</a>`).join("")}</div>
+    <div class="tip sec"><span class="ico">${ic("info")}</span><div><b>Nødnumre i Norge</b><div style="color:var(--mut);font-size:15px;margin-top:2px">Brann 110 · Politi 112 · Ambulanse 113. For bilberging: ring veihjelpen som følger med forsikringen eller medlemskapet ditt.</div></div></div>`;
+  const r = ROADSIDE.find(x => x.id === id); if (!r) return V.nf();
+  return `<a class="back" href="#akutt">← Akutthjelp</a><h1>${r.t}</h1><p class="lead">${r.d}</p>
+    ${verdict(0, r.v)}
+    <section class="sec"><h2 style="margin-bottom:18px">Gjør dette</h2><ol class="tl">${r.steps.map(([t, d], i) => `<li><span class="n">${i+1}</span><h4>${t}</h4><p>${d}</p></li>`).join("")}</ol></section>
+    <section class="sec"><h2>Mulige årsaker</h2><div class="panel rows">${r.causes.map(id => { const c = CAUSE[id]; return `<a class="rowlink" href="#arsak-${hid(id)}"><span class="ico" style="background:color-mix(in srgb,${SYSCOL[c.sys]} 16%,var(--card));color:${SYSCOL[c.sys]}">${ic(c.sys)}</span><span class="txt"><b>${c.t}</b><small>${SYS[c.sys]}</small></span><span class="tag sev${c.sev}">${sevTxt[c.sev]}</span></a>`; }).join("")}</div></section>`;
+};
+
+V.logg = () => {
+  const L = [...st.log].sort((a, b) => (b.date || "").localeCompare(a.date || "") || (+b.km || 0) - (+a.km || 0));
+  const total = st.log.reduce((s, l) => s + (+l.cost || 0), 0);
+  return `<h1>Servicelogg</h1><p class="lead">Før inn det som blir gjort – appen regner ut når neste service er.</p>
+  <section class="sec"><h2>Neste service</h2><div class="panel rows flat">${dues().map(d => `<div class="due ${d.none ? "" : d.state}"><span class="txt"><b>${d.name}</b><small>${d.none ? "Ikke registrert ennå" : `${d.txt} · sist ${fdate(d.last.date)}`}</small></span>${d.none ? "" : `<div class="bar"><i style="width:${d.used*100}%"></i></div>`}</div>`).join("")}</div>
+  <p style="color:var(--mut);font-size:13px;margin:10px 4px 0">Olje: ca. hver 11 000 km eller årlig. De andre intervallene er tommelfingerregler – følg serviceheftet og verkstedet ditt.</p></section>
+  <section class="sec"><h2>Ny oppføring</h2><form class="panel pad" id="logform"><div class="form">
+    <div><label class="f" for="ld">Dato</label><input class="inp" id="ld" type="date" value="${today()}" required></div>
+    <div><label class="f" for="lk">Kilometerstand</label><input class="inp" id="lk" inputmode="numeric" placeholder="${curKm() || "120000"}"></div>
+    <div><label class="f" for="lt">Hva ble gjort</label><select class="inp" id="lt">${SERVICE_TYPES.map(t => `<option>${t}</option>`).join("")}</select></div>
+    <div><label class="f" for="lc">Kostnad (kr)</label><input class="inp" id="lc" inputmode="numeric" placeholder="0"></div>
+  </div><div style="margin-top:16px"><label class="f" for="ln">Notat</label><input class="inp" id="ln" placeholder="F.eks. verksted, deler, olje brukt"></div>
+  <div class="cta" style="margin-top:16px"><button class="btn acc" type="submit">Legg til</button><span id="logmsg" style="color:var(--mut);font-size:14px;align-self:center"></span></div></form></section>
+  <section class="sec"><div class="row" style="justify-content:space-between;margin-bottom:14px"><h2>Historikk</h2>${total ? `<span style="color:var(--mut);font-size:14px">Totalt ${nkm(total)} kr</span>` : ""}</div>
+  ${L.length ? `<div class="panel rows flat">${L.map(l => `<div class="logrow"><span class="txt"><b>${esc(l.type)} <em>${fdate(l.date)}${l.km ? " · " + nkm(+l.km) + " km" : ""}${l.cost ? " · " + nkm(+l.cost) + " kr" : ""}</em></b>${l.note ? `<small>${esc(l.note)}</small>` : ""}</span><button class="x" data-del="${esc(l.id)}" aria-label="Slett oppføring">×</button></div>`).join("")}</div>` : `<div class="panel empty"><p style="margin:0;color:var(--mut)">Ingen oppføringer ennå.</p></div>`}</section>`;
+};
+
+V.backup = () => `<a class="back" href="#mer">← Mer</a><h1>Sikkerhetskopi</h1>
+  <p class="lead">Alt ligger bare i denne nettleseren. Kopier teksten og lagre den et trygt sted (f.eks. i et notat) – lim den inn igjen på en ny telefon.</p>
+  <section class="sec"><h2>Eksporter</h2><textarea class="inp" id="exp" readonly style="min-height:140px;font-family:ui-monospace,Menlo,monospace;font-size:12px;border-radius:20px;background:var(--card);box-shadow:var(--sh)">${esc(JSON.stringify(st))}</textarea>
+  <div class="cta"><button class="btn acc" id="expcp">Kopier</button><span id="expm" style="color:var(--mut);font-size:14px;align-self:center"></span></div></section>
+  <section class="sec"><h2>Importer</h2><textarea class="inp" id="imp" placeholder="Lim inn sikkerhetskopien her" style="min-height:120px;font-size:13px"></textarea>
+  <div class="cta"><button class="btn" id="impgo">Gjenopprett</button><span id="impm" style="color:var(--mut);font-size:14px;align-self:center"></span></div></section>`;
+
 V.nf = () => `<h1>Fant ikke siden</h1><p><a href="#hjem">Til forsiden</a></p>`;
 
 /* ---------- ruter ---------- */
 function render(keep) {
   const h = (location.hash || "#hjem").slice(1) || "hjem";
   const [base, ...rest] = h.split("-"), arg = rest.join("-");
-  const ok = V[base] && (arg ? ["arsak","liste"].includes(base) : !["arsak","liste","nf"].includes(base));
+  const ok = V[base] && (arg ? ["arsak","liste","akutt"].includes(base) : !["arsak","liste","nf"].includes(base));
   const y = scrollY;
   $("#app").innerHTML = ok ? V[base](arg) : V.nf();
   nav(h);
@@ -463,6 +575,14 @@ function render(keep) {
   scrollTo(0, keep ? y : 0);
 }
 window.addEventListener("hashchange", () => render());
+document.addEventListener("submit", e => {
+  if (e.target.id !== "logform") return;
+  e.preventDefault();
+  const km = $("#lk").value.replace(/\D/g, ""), cost = $("#lc").value.replace(/\D/g, "");
+  st.log.push({ id: Date.now().toString(36), date: $("#ld").value || today(), km, type: $("#lt").value, cost, note: $("#ln").value.trim() });
+  if (km && +km > (+st.profile.km || 0)) st.profile.km = km;
+  save(); render(true); const m = $("#logmsg"); if (m) m.textContent = "Lagt til ✓";
+});
 
 /* ---------- hendelser ---------- */
 function setColor(c) {
@@ -514,6 +634,25 @@ document.addEventListener("click", e => {
     catch (err) { ta.select(); m.textContent = "Marker teksten og kopier manuelt."; }
     return;
   }
+  if (e.target.closest("#photorm")) { st.photo = ""; save(); render(true); return; }
+  const del = e.target.closest("[data-del]");
+  if (del) {
+    if (del.classList.contains("arm")) { st.log = st.log.filter(l => l.id !== del.dataset.del); save(); render(true); }
+    else { document.querySelectorAll(".x.arm").forEach(b => { b.classList.remove("arm"); b.textContent = "×"; }); del.classList.add("arm"); del.textContent = "✓"; del.setAttribute("aria-label", "Trykk igjen for å slette"); }
+    return;
+  }
+  if (e.target.closest("#expcp")) {
+    const ta = $("#exp"), m = $("#expm");
+    try { navigator.clipboard.writeText(ta.value).then(() => m.textContent = "Kopiert ✓", () => { ta.select(); m.textContent = "Marker og kopier manuelt."; }); } catch (err) { ta.select(); m.textContent = "Marker og kopier manuelt."; }
+    return;
+  }
+  const ig = e.target.closest("#impgo");
+  if (ig) {
+    const m = $("#impm"); let o;
+    try { o = load($("#imp").value.trim()); } catch (err) { m.textContent = "Teksten er ikke en gyldig sikkerhetskopi."; return; }
+    if (!ig.dataset.arm) { ig.dataset.arm = 1; ig.textContent = "Trykk igjen – erstatter dagens data"; return; }
+    st = o; st.sym = st.sym.filter(s => SYM[s]); save(); location.hash = "#hjem"; render(); return;
+  }
   const w = e.target.closest("#wipe");
   if (w) {
     if (w.dataset.arm) { st = blank(); save(); $("#wipem").textContent = "Alt er slettet."; w.textContent = "Slett alle data"; delete w.dataset.arm; nav("kilder"); }
@@ -522,6 +661,19 @@ document.addEventListener("click", e => {
 });
 document.addEventListener("keydown", e => { const hs = e.target.closest && e.target.closest(".hs"); if (hs && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); hs.dispatchEvent(new MouseEvent("click", {bubbles:true})); } });
 document.addEventListener("change", e => {
+  if (e.target.id === "photoin" && e.target.files[0]) {
+    const f = e.target.files[0], msg = $("#photomsg"), url = URL.createObjectURL(f), img = new Image();
+    img.onload = () => {
+      const W = Math.min(1100, img.naturalWidth), H = Math.round(img.naturalHeight * W / img.naturalWidth);
+      const cv = document.createElement("canvas"); cv.width = W; cv.height = H; cv.getContext("2d").drawImage(img, 0, 0, W, H);
+      URL.revokeObjectURL(url);
+      const old = st.photo; st.photo = cv.toDataURL("image/jpeg", .78);
+      if (!save()) { st.photo = old; save(); if (msg) msg.textContent = "Bildet var for stort til å lagres på denne enheten."; return; }
+      render(true);
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); if (msg) msg.textContent = "Kunne ikke lese bildet – prøv JPEG eller PNG."; };
+    img.src = url; return;
+  }
   const cb = e.target.closest("input[data-l]");
   if (cb) { const {l, i} = cb.dataset; st.lists[l] = st.lists[l] || {}; st.lists[l][i] = cb.checked; save(); render(true); }
 });

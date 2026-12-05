@@ -4,14 +4,18 @@ En uoffisiell feilsøkingsapp for smart roadster og roadster-coupé (452), 2003�
 
 ## Funksjoner
 
-- **Symptomvelger med flervalg** – 62 symptomer i 7 grupper. Velg alt som er galt.
-- **Rangerte årsaker** – 53 kjente feil vurderes ut fra symptomene, kilometerstanden og testresultatene dine.
+- **Symptomvelger med flervalg og grader** – 80 symptomer i 7 grupper, hver med grad (litt/tydelig/kraftig).
+- **Rangerte årsaker** – 68 kjente feil vurderes ut fra symptomene, kilometerstanden og testresultatene dine.
 - **Steg-for-steg-tester** – merk hvert steg «OK» eller «Fant feil», og rangeringen justeres.
 - **Sjekklister** – bruktbilsjekk, jakt på vannlekkasje, før EU-kontroll og forebyggende vedlikehold.
 - **Display og varsellys** – tre streker, seks blinkende streker, nøkkelsymbol, 9 blink m.m.
 - **Feilkoder** – søkbare OBD-koder koblet til sannsynlige årsaker.
 - **Spesifikasjoner** – olje, batteri, dekktrykk og hvor ting sitter.
 - **Rapport til verksted** – kopier alle funnene som tekst.
+- **Akutthjelp** – veikantguide med «Kan jeg kjøre videre?» for de vanligste stoppene.
+- **Servicelogg** – før inn service og reparasjoner; appen regner ut neste oljeskift m.m.
+- **Eget bilde** – bruk et bilde av din egen bil på forsiden (lagres bare lokalt).
+- **Sikkerhetskopi** – eksporter/importer alle data som tekst.
 
 Alt lagres lokalt i nettleseren (localStorage).
 
