@@ -77,6 +77,11 @@ main{padding:24px 0 40px}
 .hs circle.i{fill:var(--acc)}
 .hs text{font:600 15px "Barlow Semi Condensed",Inter,sans-serif;fill:var(--ink)}
 .hs rect{fill:var(--card);stroke:var(--line)}
+.swatches{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:-6px}
+.sw{width:36px;height:36px;border-radius:50%;border:2px solid var(--line);background:var(--c);cursor:pointer;padding:0;position:relative}
+.sw[aria-pressed=true]{box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--ink)}
+.sw.cust{background:conic-gradient(red,yellow,lime,cyan,blue,magenta,red);overflow:hidden}
+.sw.cust input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer;border:0}
 .prof{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
 .common li{padding:10px 0;border-bottom:1px solid var(--line);list-style:none}
 .common{padding:0;margin:0}.common a{text-decoration:none;display:flex;justify-content:space-between;gap:10px}
@@ -194,23 +199,26 @@ function ranked() {
 
 /* ---------- visninger ---------- */
 const V = {};
+const COLORS = [["Oransje","#ff5a1f"],["Rød","#c8102e"],["Gul","#f2c200"],["Lime","#8bc34a"],["Blå","#1f5fbf"],["Turkis","#1aa3a3"],["Sølv","#b8bcc2"],["Grå","#5d6268"],["Svart","#17191c"],["Hvit","#f2f2f0"]];
 
-const carSvg = () => `<svg viewBox="0 0 800 300" role="img" aria-label="Sideprofil av en liten toseter med systempunkter">
-  <defs><linearGradient id="bd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff7a45"/><stop offset="1" stop-color="#d9440c"/></linearGradient>
-  <linearGradient id="tr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d4d7db"/><stop offset="1" stop-color="#8e9399"/></linearGradient></defs>
+const carSvg = () => `<svg viewBox="0 0 800 300" role="img" aria-label="Sideprofil av en liten åpen toseter med systempunkter" style="--car:${esc(st.profile.color||"#ff5a1f")}">
+  <defs><linearGradient id="bd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:color-mix(in srgb,var(--car) 82%,#fff)"/><stop offset=".55" style="stop-color:var(--car)"/><stop offset="1" style="stop-color:color-mix(in srgb,var(--car) 70%,#000)"/></linearGradient>
+  <linearGradient id="gl" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#cfe0ec"/><stop offset="1" stop-color="#7d93a4"/></linearGradient></defs>
   <ellipse cx="405" cy="262" rx="350" ry="12" fill="currentColor" opacity=".08"/>
-  <path d="M60 228c0-26 14-42 42-48l150-22c40-30 84-42 134-42h76c54 2 98 20 136 44l100 14c32 6 50 24 52 54z" fill="url(#bd)"/>
-  <path d="M266 158l66-34h120l84 36z" fill="#22262a"/>
-  <path d="M282 156l54-28h58v28z" fill="#a9bccb" opacity=".8"/>
-  <path d="M404 128h44l66 28h-110z" fill="#a9bccb" opacity=".6"/>
-  <path d="M448 118h14l26 110h-16z" fill="url(#tr)"/>
-  <path d="M100 200h46M700 194h40" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".55"/>
-  <path d="M60 228h692" stroke="#000" opacity=".12"/>
+  <path d="M60 230c0-24 14-40 40-46l170-26c30-8 70-10 110-10h150c40 0 80 6 110 14l92 14c34 6 56 26 58 54z" fill="url(#bd)"/>
+  <path d="M300 160l58-44 6 4-50 40z" fill="#2a2e33"/>
+  <path d="M312 158l50-38" stroke="url(#gl)" stroke-width="5" stroke-linecap="round" opacity=".9"/>
+  <path d="M330 160c10-6 160-6 190 0" stroke="#1c1f22" stroke-width="9" stroke-linecap="round"/>
+  <path d="M452 160v-26c0-10 8-16 18-16s18 6 18 16v26z" fill="#1c1f22"/>
+  <path d="M520 160v-20c0-8 6-13 14-13s14 5 14 13v20" fill="color-mix(in srgb,var(--car) 60%,#000)"/>
+  <path d="M120 200h40M700 196h40" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".5"/>
+  <path d="M95 214h670" stroke="#000" opacity=".14"/>
+  <path d="M410 168v52" stroke="#000" opacity=".18"/>
   <g fill="#1d2024"><circle cx="190" cy="230" r="40"/><circle cx="625" cy="228" r="44"/></g>
-  <g fill="url(#tr)"><circle cx="190" cy="230" r="20"/><circle cx="625" cy="228" r="22"/></g>
+  <g fill="#b9bdc2"><circle cx="190" cy="230" r="20"/><circle cx="625" cy="228" r="22"/></g>
   ${[
     ["start",128,186,"Batteri","t"],["kjoling",76,212,"Radiator","b"],["understell",190,230,"Understell","b"],["el",318,196,"SAM/elektrisk","b"],
-    ["vann",300,150,"Lekkasjer","l"],["vann2",400,122,"Tak","t"],["motor",660,172,"Motor/turbo","t"],["gir",548,214,"Girkasse","b"]
+    ["vann",300,150,"Lekkasjer","l"],["vann2",372,118,"Tak","t"],["motor",660,172,"Motor/turbo","t"],["gir",548,214,"Girkasse","b"]
   ].map(([g,x,y,t,p]) => {
     const gid = g === "vann2" ? "vann" : g;
     const w = t.length * 8 + 18, lx = p==="r"?x+14:p==="l"?x-14-w:x-w/2, ly = p==="b"?y+16:p==="t"?y-48:y-15;
@@ -225,7 +233,8 @@ V.hjem = () => {
     <div><h1>Feilsøk din smart roadster</h1>
     <p class="mut" style="max-width:60ch;margin:10px 0 0">For roadster og roadster-coupé (452), 2003–2005. Velg alt som er galt – appen kobler symptomene sammen, rangerer sannsynlige årsaker og gir deg tester steg for steg.</p></div>
     <div class="carfig">${carSvg()}</div>
-    <p class="small mut" style="margin:-8px 0 0">Trykk på et punkt for å hoppe til symptomene i det området.</p>
+    <div class="swatches" role="group" aria-label="Velg bilens farge">${COLORS.map(([n,c])=>`<button class="sw" data-col="${c}" title="${n}" aria-label="${n}" aria-pressed="${(st.profile.color||"#ff5a1f")===c}" style="--c:${c}"></button>`).join("")}<label class="sw cust" title="Egen farge" aria-label="Egen farge"><input type="color" id="colpick" value="${esc(st.profile.color||"#ff5a1f")}"></label></div>
+    <p class="small mut" style="margin:-8px 0 0">Velg fargen på bilen din, og trykk på et punkt for å hoppe til symptomene i det området.</p>
     <div class="row"><a class="btn pri" href="#symptomer">${st.sym.length ? `Fortsett – ${st.sym.length} symptom${st.sym.length>1?"er":""} valgt` : "Start diagnose"}</a>${st.sym.length ? `<a class="btn" href="#resultat">Se resultat</a>` : `<a class="btn" href="#sjekklister">Sjekklister</a>`}</div>
   </section>
   <section style="margin-top:28px" class="card prof">
@@ -379,9 +388,17 @@ function render() {
 window.addEventListener("hashchange", render);
 
 /* ---------- hendelser ---------- */
+function setColor(c) {
+  st.profile.color = c; save();
+  const svg = document.querySelector(".carfig svg"); if (svg) svg.style.setProperty("--car", c);
+  document.querySelectorAll(".sw[data-col]").forEach(b => b.setAttribute("aria-pressed", b.dataset.col === c));
+  const p = $("#colpick"); if (p && p.value !== c) p.value = c;
+}
 document.addEventListener("click", e => {
   const hs = e.target.closest(".hs");
   if (hs) { location.hash = "#symptomer"; setTimeout(() => { const g = document.getElementById("g-" + hs.dataset.g); g && g.scrollIntoView({behavior:"smooth"}); }, 30); return; }
+  const sw = e.target.closest(".sw[data-col]");
+  if (sw) { setColor(sw.dataset.col); return; }
   const chip = e.target.closest(".chip");
   if (chip) {
     const id = chip.dataset.s, i = st.sym.indexOf(id);
@@ -425,6 +442,7 @@ document.addEventListener("input", e => {
     document.querySelectorAll(".group").forEach(g => g.hidden = !g.querySelector(".chip:not([hidden])"));
   }
   if (e.target.id === "cq") codeList(e.target.value);
+  if (e.target.id === "colpick") setColor(e.target.value);
   const pf = e.target.closest("[data-p]");
   if (pf) { st.profile[pf.dataset.p] = pf.value.trim(); save(); const s = $("#saved"); if (s) s.textContent = "Lagret ✓"; }
 });
