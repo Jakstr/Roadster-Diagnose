@@ -853,3 +853,273 @@ const SOURCES = [
   ["Sinspeed – Clutch-/giraktuator", "https://www.sinspeed.co.uk/?p=4500"],
   ["Mercedes-Benz redningskort 452", "https://rk.mb-qr.com/en/card/pdf/80/smart_smart_roadster__Cabrio_2003_2d_GD_EN_452.1v2.0.pdf"],
 ];
+
+/* ===================== Utvidelser v2 ===================== */
+
+/* Grader brukeren kan velge for hvert symptom (vektfaktor) */
+const LEVELS = [["Litt", 0.6], ["Tydelig", 1], ["Kraftig", 1.4]];
+
+const addSym = (g, list) => SYMPTOM_GROUPS.find(x => x.id === g).items.push(...list);
+addSym("start", [
+  ["hot_start", "Starter dårlig når motoren er varm"],
+  ["stall", "Motoren stopper / dør på tomgang"],
+]);
+addSym("motor", [
+  ["rough_idle", "Ujevn eller hoppende tomgang"],
+  ["power_high_rpm", "Kraftløs bare på høyt turtall"],
+  ["fuel_smell", "Bensinlukt"],
+  ["high_fuel", "Høyt bensinforbruk"],
+]);
+addSym("kjoling", [
+  ["fan", "Kjøleviften går ikke – eller går hele tiden"],
+]);
+addSym("gir", [
+  ["gear_wet", "Girfeilen er verst i fuktig vær eller etter vask"],
+  ["reverse_hard", "Vanskelig å få i revers"],
+  ["actuator_squeak", "Pipende/knirkende lyd under bilen ved girskift"],
+]);
+addSym("el", [
+  ["pods_dead", "Tilleggsinstrumentene (klokke/turteller) virker ikke"],
+  ["window", "Vinduet går tregt eller ikke i det hele tatt"],
+  ["door_lock_one", "Sentrallåsen virker ikke på én dør"],
+  ["washer", "Spylervæsken kommer ikke ut"],
+]);
+addSym("understell", [
+  ["hum_speed", "Brumming som øker med farten"],
+  ["click_turn", "Klikking i sving med fullt rattutslag"],
+  ["steering_play", "Slark i rattet / bilen vandrer"],
+  ["handbrake", "Håndbrekket holder dårlig"],
+]);
+
+const addW = (id, w) => Object.assign(CAUSES.find(c => c.id === id).s, w);
+addW("gear_actuator", { gear_wet: 2, reverse_hard: 2 });
+addW("clutch_actuator", { gear_wet: 2, actuator_squeak: 3, reverse_hard: 1 });
+addW("brake_light_3lines", { gear_wet: 2 });
+addW("clutch_adjust", { reverse_hard: 1 });
+addW("coil_pack", { rough_idle: 1, gear_wet: 1 });
+addW("boost_leak", { rough_idle: 1 });
+addW("breather", { rough_idle: 1 });
+addW("rich_running", { high_fuel: 2 });
+addW("thermostat_open", { high_fuel: 1 });
+addW("sam_water", { gear_wet: 1, window: 1, door_lock_one: 1, washer: 1 });
+addW("cluster", { pods_dead: 1 });
+
+CAUSES.push(
+  { id: "fuel_pump", t: "Bensinpumpe eller bensintrykk", sys: "motor", sev: 2, diy: "Middels",
+    cost: "Middels – pumpe eller trykkregulator.",
+    desc: "For lite bensintrykk gir dårlig start, stopp og kraftløshet på høyt turtall. Bensintrykkregulatoren er billig og enkel å bytte.",
+    s: { nostart_crank: 2, stall: 2, power_high_rpm: 2, hot_start: 1 },
+    steps: [
+      ["Lytt etter pumpa", "Slå på tenningen uten å starte. Du skal høre pumpa summe et par sekunder."],
+      ["Sikring og relé", "Ingen lyd → sjekk sikring og relé for bensinpumpa."],
+      ["Mål bensintrykket", "Trykkmåler på bensinrøret. Lavt eller fallende trykk = pumpe, filter eller regulator."],
+      ["Bytt regulator først", "Billigst og enklest – mye brukt løsning."],
+    ], fix: "Bytt det som måles feil – ofte regulator eller filter." },
+  { id: "fuel_filter", t: "Tett bensinfilter", sys: "motor", sev: 1, diy: "Middels",
+    cost: "Billig del.",
+    desc: "Bensinfilteret sitter ved venstre luftinntak for motoren. Tett filter sulter motoren når den trenger mest bensin.",
+    s: { power_high_rpm: 3, power_loss: 1, stall: 1 },
+    steps: [
+      ["Når ble det byttet?", "Mangler det i servicehistorikken, bytt det."],
+      ["Finn filteret", "Ved venstre motorluftinntak, ved siden av utetemperaturføleren."],
+      ["Bytt", "Avlast trykket først, ha klut klar og ingen åpen flamme."],
+    ], fix: "Nytt filter." },
+  { id: "throttle_body", t: "Skittent gasspjeld / tomgangsstyring", sys: "motor", sev: 1, diy: "Lett",
+    cost: "En boks gasspjeldrens.",
+    desc: "Oljedamp fra veivhusventilasjonen legger seg i gasspjeldet og gir ujevn tomgang og stopp.",
+    s: { rough_idle: 3, stall: 2 },
+    steps: [
+      ["Ta av slangen", "Løsne intercoolerslangen til gasspjeldhuset (7 mm klemme)."],
+      ["Se inn", "Svart, klissent belegg rundt spjeldet?"],
+      ["Rens", "Gasspjeldrens på klut – ikke spray inn i elektronikken."],
+      ["La den lære", "Kjør en tur; tomgangen kan trenge litt tid på å stabilisere seg."],
+    ], fix: "Rens gasspjeldet." },
+  { id: "lambda", t: "Lambdasonde", sys: "motor", sev: 1, diy: "Middels",
+    cost: "Middels.",
+    desc: "En treg eller defekt lambdasonde gir feil blanding, høyt forbruk og motorlampe.",
+    s: { high_fuel: 2, cel: 2, rough_idle: 1, black_smoke: 1 },
+    steps: [
+      ["Les koder", "P0130–P0141 peker mot lambdasonde."],
+      ["Live-data", "En god sonde før katalysator svinger raskt mellom ca. 0,1 og 0,9 V på varm motor."],
+      ["Sjekk pluggen", "Korrosjon eller smeltet ledning nær eksosen."],
+    ], fix: "Bytt sonde." },
+  { id: "crank_sensor", t: "Veivakselsensor", sys: "motor", sev: 2, diy: "Middels",
+    cost: "Rimelig del.",
+    desc: "Sensoren forteller ECU hvor motoren står. Typisk feil: dør når den blir varm og vil ikke starte før den er kald igjen.",
+    s: { hot_start: 3, stall: 2, nostart_crank: 2, cel: 1 },
+    steps: [
+      ["Mønster", "Starter kald, dør varm, starter igjen etter avkjøling? Klassisk sensorfeil."],
+      ["Turtallsviser ved start", "Viser turtelleren 0 mens motoren dreier rundt? Da mangler signalet."],
+      ["Les koder", "P0335."],
+      ["Plugg og ledning", "Se etter oljesøl og brudd."],
+    ], fix: "Bytt sensor." },
+  { id: "fuel_leak", t: "Bensinlekkasje", sys: "motor", sev: 3, diy: "Verksted",
+    cost: "Varierer.",
+    desc: "Bensinlukt skal tas på alvor – brannfare.",
+    s: { fuel_smell: 3, high_fuel: 1 },
+    steps: [
+      ["Ikke kjør", "Sterk lukt i motorrommet: parker utendørs og ikke start."],
+      ["Se etter våte punkter", "Slanger, klemmer, filter og innsprøytingsskinne."],
+      ["Tanklokk", "Svak lukt rundt bilen kan være tanklokkets pakning."],
+    ], fix: "Fiks lekkasjen før bilen brukes." },
+  { id: "cooling_fan", t: "Kjølevifte, relé eller tempbryter", sys: "kjol", sev: 2, diy: "Middels",
+    cost: "Rimelig–middels.",
+    desc: "Viften foran må gå når motoren blir varm i kø. Det finnes også en egen vifte for intercooleren i motorrommet.",
+    s: { fan: 3, overheat: 2 },
+    steps: [
+      ["La motoren gå varm", "Står stille på tomgang: viften skal starte før temperaturen stiger mye."],
+      ["Sikring og relé", "Sjekk viftesikring og relé."],
+      ["Strøm til viften", "Mål på pluggen når den burde gå; ingen strøm = styring, strøm men stopp = vifte."],
+      ["Går den hele tiden?", "Feil føler eller relé som henger."],
+    ], fix: "Bytt vifte, relé eller føler." },
+  { id: "wheel_bearing", t: "Slitt hjullager", sys: "understell", sev: 2, diy: "Verksted",
+    cost: "Middels.",
+    desc: "Brumming som øker med farten og endrer seg i sving.",
+    s: { hum_speed: 3, abs_light: 1 },
+    steps: [
+      ["Svingtest", "Blir lyden høyere når du svinger til én side, er det ofte lageret på motsatt side."],
+      ["Løft og rist", "Bilen opp, rist hjulet kl. 12/6 – slark?"],
+      ["Snurr hjulet", "Ru eller knasende følelse."],
+    ], fix: "Nytt lager." },
+  { id: "cv_joint", t: "Drivakselledd (homokinetisk ledd)", sys: "understell", sev: 2, diy: "Verksted",
+    cost: "Middels.",
+    desc: "Klikking ved fullt rattutslag og gass. På Roadster sitter drivakslene bak.",
+    s: { click_turn: 3, knock_accel: 1 },
+    steps: [
+      ["Mansjetter", "Sprukket gummimansjett = fett ute, skitt inn."],
+      ["Test", "Fullt utslag, rolig gass i sirkel – klikk?"],
+    ], fix: "Bytt ledd/aksel og mansjett." },
+  { id: "track_rod", t: "Styrestagsender og styring", sys: "understell", sev: 3, diy: "Middels",
+    cost: "Rimelig del + hjulstilling.",
+    desc: "Slark i styringen gir vandring og ujevn dekkslitasje.",
+    s: { steering_play: 3, tyre_wear: 2, knock_bumps: 1 },
+    steps: [
+      ["Rist hjulet kl. 3/9", "Med bilen løftet. Slark = styrestag eller styrestagsende."],
+      ["Gummihetter", "Sprukne hetter på kuleleddene."],
+      ["Hjulstilling", "Alltid hjulstilling etter bytte."],
+    ], fix: "Bytt slitte deler og hjulstill." },
+  { id: "handbrake", t: "Håndbrekk og trommelbremser bak", sys: "brems", sev: 2, diy: "Middels",
+    cost: "Rimelig.",
+    desc: "Trommelbremsene bak blir ofte glemt. Feiljustering og fastrustede vaiere gir svakt håndbrekk.",
+    s: { handbrake: 3, brake_weak: 1 },
+    steps: [
+      ["Bakketest", "Holder håndbrekket bilen i en bratt bakke?"],
+      ["Åpne tromlene", "Slitte sko, fastrustede mekanismer, lekkende hjulsylinder."],
+      ["Juster vaiere", "Etter at tromlene er i orden."],
+    ], fix: "Service på tromler og justering." },
+  { id: "window_reg", t: "Vindusheis eller vindusmotor", sys: "el", sev: 1, diy: "Middels",
+    cost: "Middels.",
+    desc: "Tregt vindu skyldes ofte tørre skinner eller en motor som er sliten.",
+    s: { window: 3 },
+    steps: [
+      ["Lytt", "Går motoren uten at ruta beveger seg = heis/vaier. Ingen lyd = strøm/bryter."],
+      ["Smør skinnene", "Silikonspray i rutekanalene."],
+      ["Mål bryteren", "Strøm ut fra bryteren når du trykker?"],
+    ], fix: "Smør, eller bytt heis/motor." },
+  { id: "lock_motor", t: "Låsemotor i døra", sys: "el", sev: 1, diy: "Middels",
+    cost: "Rimelig.",
+    desc: "Virker låsen på bare én dør, er det oftest den dørens låsemotor eller ledning i dørhengselet.",
+    s: { door_lock_one: 3 },
+    steps: [
+      ["Lytt i døra", "Hører du et lite «tikk» uten bevegelse?"],
+      ["Ledninger i hengselet", "Bøy døra opp og igjen og se etter knekte ledninger."],
+    ], fix: "Ny låsemotor eller ledningsreparasjon." },
+  { id: "pods", t: "Tilleggsinstrumentene (dash pods)", sys: "el", sev: 1, diy: "Lett",
+    cost: "Billig – ofte bare plugg.",
+    desc: "Klokke og turteller er egne instrumenter med egen plugg.",
+    s: { pods_dead: 3 },
+    steps: [
+      ["Sjekk pluggen", "Ta forsiktig ut instrumentene og se etter løs eller korrodert plugg."],
+      ["Strøm", "Mål strøm og jord i pluggen med tenning på."],
+    ], fix: "Fest/rens plugg eller bytt instrument." },
+  { id: "washer_pump", t: "Spylerpumpe eller tett spyledyse", sys: "el", sev: 1, diy: "Lett",
+    cost: "Billig.",
+    desc: "Spyler som ikke virker er en hyppig stryk-grunn på EU-kontroll.",
+    s: { washer: 3 },
+    steps: [
+      ["Lytt", "Summer pumpa når du spyler? Ja → tette dyser/slange. Nei → pumpe/strøm."],
+      ["Rens dysene", "Bruk en nål."],
+      ["Frost", "Bruk vinterspylervæske."],
+    ], fix: "Rens dyser eller bytt pumpe." },
+);
+
+/* Guider og videoer. Nettsider = sider om temaet; YouTube = søk (åpnes i ny fane). */
+const EVI = "https://www.evilution.co.uk/mod/";
+const LINKS = {
+  sam_water: [["Vanntetting av SAM-enheten", EVI + "waterproofing-the-sam-unit.htm"], ["Vann i SAM – inspeksjon", "https://www.evilution.co.uk/?p=516"], ["Uttak av SAM (452)", "https://fq101.co.uk/how-to-guides/roadster/interior/315-452-sam-removal"]],
+  scuttle_leak: [["Roadster scuttle tray leak", EVI + "roadster-scuttle-tray-leak.htm"], ["Lekkasjer i skottet", "https://fq101.co.uk/how-to-guides/roadster/exterior/300-bulkhead-leaks"], ["Oversikt over Roadster-lekkasjer", "https://evilution.co.uk/?p=1032"]],
+  ac_drain: [["Roadster AC-avløp", EVI + "roadster-ac-drain.htm"]],
+  body_seals: [["Oversikt over Roadster-lekkasjer", "https://evilution.co.uk/?p=1032"]],
+  roof_cables: [["Manuell overstyring av taket", EVI + "roadster-roof-override.htm"]],
+  gear_actuator: [["Tre streker – årsaksliste (452)", "https://evilution.co.uk/mod/roadster-3-lines-on-the-speedo.htm"], ["Roadster FAQ: tre streker", "https://fq101.co.uk/faq/roadster-faq"], ["Reparasjon av giraktuator", "https://www.sinspeed.co.uk/?p=4500"]],
+  clutch_actuator: [["Bytte av clutch-aktuator (Roadster)", "https://fq101.co.uk/how-to-guides/roadster/gearbox/348-replacing-the-clutch-actuator"], ["Innstilling av clutch-aktuator", EVI + "roadster-clutch-actuator-setting.htm"], ["Service på clutch-aktuatoren", EVI + "servicing-the-clutch-actuator.htm"]],
+  clutch_adjust: [["Clutchjustering", EVI + "clutch-adjustments.htm"], ["Innstilling av clutch-aktuator", EVI + "roadster-clutch-actuator-setting.htm"]],
+  clutch_worn: [["Clutchjustering og slitasje", EVI + "clutch-adjustments.htm"]],
+  brake_light_3lines: [["Tre streker – årsaksliste (452)", "https://evilution.co.uk/mod/roadster-3-lines-on-the-speedo.htm"]],
+  wastegate_clip: [["Wastegate-arm og E-klips", "https://evilution.co.uk/?p=589"], ["Roadster FAQ: mistet kraft", "https://fq101.co.uk/faq/roadster-faq"]],
+  boost_leak: [["Roadster FAQ: mistet kraft", "https://fq101.co.uk/faq/roadster-faq"], ["Slangekart for wastegate-aktuator", EVI + "roadster-wastegate-actuator-hoses.htm"]],
+  breather: [["Årsaker til oljeforbruk", "https://evilution.co.uk/?p=571"]],
+  cycle_valve: [["Bytte av cycle valve (Roadster)", EVI + "roadster-cycle-valve-change.htm"], ["Slangekart for wastegate-aktuator", EVI + "roadster-wastegate-actuator-hoses.htm"]],
+  turbo: [["Høyt oljeforbruk", "https://fq101.co.uk/articles/25-high-oil-consumption"], ["Årsaker til oljeforbruk", "https://evilution.co.uk/?p=571"]],
+  rings_bores: [["Kompresjonstest", "https://www.evilution.co.uk/?p=1042"], ["Høyt oljeforbruk", "https://fq101.co.uk/articles/25-high-oil-consumption"]],
+  headgasket: [["Test av topplakkpakning", "https://evilution.co.uk/?p=1016"], ["Bytte av topplakkpakning (Roadster)", "https://club.autodoc.co.uk/manuals/engine/head-gasket/smart/roadster"]],
+  thermostat_open: [["Roadster FAQ: når ikke driftstemp", "https://fq101.co.uk/faq/roadster-faq"]],
+  airlock: [["Roadster FAQ: overoppheting", "https://fq101.co.uk/faq/roadster-faq"]],
+  water_pump: [["Roadster FAQ: overoppheting", "https://fq101.co.uk/faq/roadster-faq"]],
+  aux_belt: [["Roadster FAQ: overoppheting", "https://fq101.co.uk/faq/roadster-faq"]],
+  coil_pack: [["Feilsøking av feiltenning", "https://evilution.co.uk/?p=1185"]],
+  spark_plugs: [["Bytte av tennplugger (Roadster)", "https://club.autodoc.co.uk/manuals/engine/spark-plug/smart/roadster"]],
+  rich_running: [["Roadster FAQ: svart røyk", "https://fq101.co.uk/faq/roadster-faq"]],
+  oil_leak_common: [["Høyt oljeforbruk og lekkasjer", "https://fq101.co.uk/articles/25-high-oil-consumption"]],
+  manifold_crack: [["Sprukne manifolder", "https://evilution.co.uk/?p=1084"]],
+  key_battery: [["Batteri i Roadster-nøkkel", EVI + "roadster-key-fob-battery.htm"], ["Nøkkel blinker 9 ganger", "https://evilution.co.uk/?p=1057"]],
+  key_sync: [["Nøkkel blinker 9 ganger / mistet synk", "https://evilution.co.uk/?p=1057"]],
+  immobiliser: [["Nøkkelsymbol – bilen starter ikke", EVI + "key-icon-car-wont-start.htm"]],
+  ignition_switch: [["Tenningslåsen snurrer", "https://evilution.co.uk/357"]],
+  battery_weak: [["Uttak av batteri (Roadster)", EVI + "battery-removal-roadster.htm"], ["Starthjelp – gjør det riktig", "https://www.evilution.co.uk/?p=1029"], ["Batterisjekk (Haynes)", "https://haynes.com/en-gb/tips-tutorials/battery-check/smart-roadster-2004-2007"]],
+  starter: [["Dyttestart av smart", "https://evilution.co.uk/?p=1001"]],
+  pas_controller: [["Vannskadet servostyringsenhet", "https://evilution.co.uk/?p=536"]],
+  abs_unit: [["Vann i ABS-enheten (Roadster)", "https://evilution.co.uk/mod/roadster-abs-unit-water-ingress.htm"]],
+  coil_spring: [["Roadster FAQ: «ping» i sving", "https://fq101.co.uk/faq/roadster-faq"]],
+  splash_plate: [["Roadster FAQ: «ping» i sving", "https://fq101.co.uk/faq/roadster-faq"]],
+  suspension_bushes: [["Roadster FAQ: klunk over humper", "https://fq101.co.uk/faq/roadster-faq"]],
+  drop_links: [["Roadster FAQ: klunk over humper", "https://fq101.co.uk/faq/roadster-faq"]],
+  engine_mount: [["Roadster FAQ: klunk over humper", "https://fq101.co.uk/faq/roadster-faq"]],
+  bulb_indicator: [["Roadster FAQ: blinklys blinker raskt", "https://fq101.co.uk/faq/roadster-faq"]],
+  rear_light_connectors: [["Roadster MOT-statistikk", "https://www.cargarages.co.uk/car-problems/smart/roadster"]],
+  brakes: [["Roadster MOT-statistikk", "https://www.cargarages.co.uk/car-problems/smart/roadster"]],
+  fuel_filter: [["Roadster FAQ: utetempføler ved bensinfilteret", "https://fq101.co.uk/faq/roadster-faq"]],
+};
+
+/* Engelske søkeord for YouTube (mest innhold finnes på engelsk) */
+const YT = {
+  sam_water: "smart roadster SAM unit water damage", scuttle_leak: "smart roadster water leak scuttle", ac_drain: "smart roadster ac drain leak",
+  body_seals: "smart roadster water leak", roof_cables: "smart roadster roof cable repair", gear_actuator: "smart gear actuator repair three lines",
+  clutch_actuator: "smart roadster clutch actuator", clutch_adjust: "smart clutch actuator adjustment", clutch_worn: "smart roadster clutch replacement",
+  brake_light_3lines: "smart roadster brake light bulb", wastegate_clip: "smart roadster wastegate clip", boost_leak: "smart roadster intercooler pipe",
+  breather: "smart 450 breather pipe", cycle_valve: "smart roadster cycle valve", turbo: "smart roadster turbo replacement",
+  rings_bores: "smart 700cc compression test", headgasket: "smart roadster head gasket", thermostat_open: "smart roadster thermostat",
+  airlock: "smart roadster coolant bleed", water_pump: "smart roadster water pump", aux_belt: "smart roadster alternator belt",
+  coil_pack: "smart roadster coil pack", spark_plugs: "smart roadster spark plugs", rich_running: "smart roadster air filter",
+  iat_sensor: "smart roadster intake air temperature sensor", timing_chain: "smart 700cc timing chain", manifold_crack: "smart turbo exhaust manifold crack",
+  oil_leak_common: "smart roadster oil change", key_battery: "smart roadster key battery", key_sync: "smart roadster key not working",
+  immobiliser: "smart roadster won't start key symbol", ignition_switch: "smart ignition barrel", battery_weak: "smart roadster battery replacement",
+  starter: "smart roadster starter motor", alternator: "smart roadster alternator", boot_earth: "smart roadster boot won't open",
+  cluster: "smart roadster speedo repair", bulb_indicator: "smart roadster indicator bulb", rear_light_connectors: "smart roadster rear light",
+  heater_switch: "smart roadster heater fan not working", pas_controller: "smart roadster power steering", ac_hoses: "smart roadster air conditioning",
+  abs_ring: "smart roadster abs ring", abs_unit: "smart roadster abs", suspension_bushes: "smart roadster wishbone",
+  drop_links: "smart roadster drop link", engine_mount: "smart roadster engine mount", coil_spring: "smart roadster front spring",
+  splash_plate: "smart roadster brake disc backing plate", brakes: "smart roadster rear brakes drum", door_cable: "smart roadster door handle",
+  light_cond: "smart roadster headlight", wiper_motor: "smart roadster wiper motor", fuel_pump: "smart roadster fuel pump",
+  fuel_filter: "smart roadster fuel filter", throttle_body: "smart roadster throttle body clean", lambda: "smart roadster lambda sensor",
+  crank_sensor: "smart crankshaft sensor", fuel_leak: "smart roadster fuel leak", cooling_fan: "smart roadster radiator fan",
+  wheel_bearing: "smart roadster wheel bearing", cv_joint: "smart roadster driveshaft", track_rod: "smart roadster track rod end",
+  handbrake: "smart roadster handbrake adjustment", window_reg: "smart roadster window regulator", lock_motor: "smart roadster door lock",
+  pods: "smart roadster dash pods", washer_pump: "smart roadster washer pump",
+};
+const ytUrl = id => "https://www.youtube.com/results?search_query=" + encodeURIComponent(YT[id] || "smart roadster 452 repair");
+
+CODES.find(c => c[0] === "P0335")[2].push("crank_sensor");
+CODES.find(c => c[0] === "P0130")[2].push("lambda");
+CODES.find(c => c[0] === "P0136")[2].push("lambda");
+CODES.find(c => c[0] === "P0120")[2].push("throttle_body");
