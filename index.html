@@ -328,28 +328,38 @@ function dues() {
 const euLeft = () => { const d = pdate(st.profile.eu); return d ? Math.round((d - new Date()) / 864e5) : null; };
 
 /* ---------- bilen ---------- */
-const carSvg = () => `<svg viewBox="0 0 800 300" role="img" aria-label="Sideprofil av en liten åpen toseter med systempunkter" style="--car:${carColor()}">
-  <defs><linearGradient id="bd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:color-mix(in srgb,var(--car) 78%,#fff)"/><stop offset=".5" style="stop-color:var(--car)"/><stop offset="1" style="stop-color:color-mix(in srgb,var(--car) 66%,#000)"/></linearGradient>
-  <linearGradient id="gl" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#dbe8f2"/><stop offset="1" stop-color="#7d93a4"/></linearGradient>
-  <radialGradient id="rim"><stop offset="0" stop-color="#e6e8eb"/><stop offset="1" stop-color="#9aa0a7"/></radialGradient></defs>
-  <ellipse cx="405" cy="264" rx="340" ry="11" fill="#000" opacity=".14"/>
-  <path d="M60 230c0-24 14-40 40-46l170-26c30-8 70-10 110-10h150c40 0 80 6 110 14l92 14c34 6 56 26 58 54z" fill="url(#bd)"/>
-  <path d="M102 190c60-10 140-22 196-30" stroke="#fff" stroke-width="3" opacity=".35" stroke-linecap="round" fill="none"/>
-  <path d="M300 160l58-44 6 4-50 40z" fill="#2a2e33"/>
-  <path d="M312 158l50-38" stroke="url(#gl)" stroke-width="5" stroke-linecap="round" opacity=".9"/>
-  <path d="M330 160c10-6 160-6 190 0" stroke="#1c1f22" stroke-width="9" stroke-linecap="round"/>
-  <path d="M452 160v-26c0-10 8-16 18-16s18 6 18 16v26z" fill="#1c1f22"/>
-  <path d="M520 160v-20c0-8 6-13 14-13s14 5 14 13v20z" style="fill:color-mix(in srgb,var(--car) 55%,#000)"/>
-  <path d="M120 200h40M700 196h40" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".55"/>
-  <path d="M95 214h670M410 168v52" stroke="#000" opacity=".16" fill="none"/>
-  <g fill="#17191c"><circle cx="190" cy="230" r="40"/><circle cx="625" cy="228" r="44"/></g>
-  <g fill="url(#rim)"><circle cx="190" cy="230" r="21"/><circle cx="625" cy="228" r="23"/></g>
-  <g fill="#17191c" opacity=".5"><circle cx="190" cy="230" r="5"/><circle cx="625" cy="228" r="5"/></g>
-  ${[["start",128,186,"Batteri","t"],["kjoling",76,212,"Radiator","b"],["understell",190,230,"Understell","b"],["el",318,196,"SAM / elektrisk","b"],
-     ["vann",296,150,"Lekkasjer","l"],["tak",372,118,"Tak","t"],["motor",660,172,"Motor / turbo","t"],["gir",548,214,"Girkasse","b"]
+const carSvg = () => `<svg viewBox="90 70 620 222" role="img" aria-label="Sideprofil av en kompakt åpen toseter med systempunkter" style="--car:${carColor()}">
+  <defs>
+    <linearGradient id="bd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:color-mix(in srgb,var(--car) 72%,#fff)"/><stop offset=".45" style="stop-color:var(--car)"/><stop offset="1" style="stop-color:color-mix(in srgb,var(--car) 62%,#000)"/></linearGradient>
+    <linearGradient id="gl" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e4eef6"/><stop offset="1" stop-color="#7f96a8"/></linearGradient>
+    <radialGradient id="rim" cx=".45" cy=".4"><stop offset="0" stop-color="#f1f2f4"/><stop offset="1" stop-color="#9aa1a9"/></radialGradient>
+    <g id="wh"><circle r="38" fill="#17191c"/><circle r="34" fill="#24272b"/><circle r="23" fill="url(#rim)"/>
+      ${[0,72,144,216,288].map(a=>`<path d="M-3-20h6l2 14h-10z" fill="#7d848c" transform="rotate(${a})"/>`).join("")}
+      <circle r="6" fill="#5b6168"/><circle r="2" fill="#d9dce0"/></g>
+  </defs>
+  <ellipse cx="400" cy="268" rx="268" ry="10" fill="#000" opacity=".16"/>
+  <path d="M152 244c-6-26 4-44 26-50l118-24c16-18 46-30 86-32h92c40 2 72 14 96 30l50 10c22 6 32 22 32 48 0 10-4 18-12 18H164c-6 0-10-0-12 0z" fill="url(#bd)"/>
+  <path d="M204 232a46 46 0 0 1 92 0z" style="fill:color-mix(in srgb,var(--car) 40%,#000)"/>
+  <path d="M500 230a48 48 0 0 1 96 0z" style="fill:color-mix(in srgb,var(--car) 40%,#000)"/>
+  <path d="M180 196c40-8 80-16 116-22" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".4" fill="none"/>
+  <path d="M300 246h196" stroke="#000" stroke-width="6" opacity=".22" stroke-linecap="round"/>
+  <path d="M330 170l40-44h10l-34 44z" fill="#2a2e33"/>
+  <path d="M341 168l34-38" stroke="url(#gl)" stroke-width="5" stroke-linecap="round"/>
+  <path d="M350 170c30-6 120-6 150 0" stroke="#1c1f22" stroke-width="8" stroke-linecap="round" fill="none"/>
+  <path d="M440 170v-20c0-8 6-13 14-13s14 5 14 13v20z" fill="#1c1f22"/>
+  <path d="M484 170v-14c0-6 5-10 11-10s11 4 11 10v14z" style="fill:color-mix(in srgb,var(--car) 50%,#000)"/>
+  <path d="M340 160l-14 6 4 8h14z" style="fill:color-mix(in srgb,var(--car) 70%,#000)"/>
+  <path d="M352 178c-4 20-4 40 4 58M478 178c4 20 6 40 2 58" stroke="#000" stroke-width="1.5" opacity=".22" fill="none"/>
+  <rect x="448" y="186" width="20" height="5" rx="2.5" fill="#000" opacity=".3"/>
+  <path d="M506 190c12-2 26-2 36 2v10c-10-3-24-3-36-1z" fill="#1c1f22" opacity=".75"/>
+  <path d="M160 214c5-8 15-12 30-13l-3 10c-11 1-20 3-27 7z" fill="#f4f1e8" stroke="#000" stroke-opacity=".25"/>
+  <path d="M636 200c5 0 9 4 9 12l-13 1c0-6 1-10 4-13z" fill="#d1162b"/>
+  <use href="#wh" x="250" y="232"/><use href="#wh" x="548" y="230"/>
+  ${[["start",205,192,"Batteri","t"],["kjoling",158,212,"Radiator","b"],["understell",250,232,"Understell","b"],["el",370,206,"SAM / elektrisk","b"],
+     ["vann",345,158,"Lekkasjer","t"],["tak",410,130,"Tak","r"],["motor",570,178,"Motor / turbo","t"],["gir",490,214,"Girkasse","b"]
   ].map(([g,x,y,t,p]) => {
     const gid = g === "tak" ? "vann" : g, w = t.length * 7.6 + 24;
-    const lx = p==="l"?x-16-w:x-w/2, ly = p==="b"?y+18:p==="t"?y-50:y-16;
+    const lx = p==="l"?x-16-w:p==="r"?x+16:x-w/2, ly = p==="b"?y+18:p==="t"?y-50:y-16;
     return `<g class="hs" tabindex="0" role="link" data-g="${gid}" aria-label="${t}"><circle class="o" cx="${x}" cy="${y}" r="17"/><circle class="i" cx="${x}" cy="${y}" r="6"/><rect x="${lx}" y="${ly}" width="${w}" height="32" rx="16"/><text x="${lx+w/2}" y="${ly+21}" text-anchor="middle">${t}</text></g>`;
   }).join("")}
 </svg>`;
