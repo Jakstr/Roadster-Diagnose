@@ -165,10 +165,11 @@ a.rowlink:hover{background:color-mix(in srgb,var(--soft) 50%,transparent)}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{display:inline-flex;flex-direction:column;border-radius:22px;background:var(--card);box-shadow:var(--sh);overflow:hidden;transition:background .15s}
 .chip>.ct{border:0;background:transparent;cursor:pointer;text-align:left;line-height:1.35;padding:11px 16px;min-height:44px;font-size:15px}
-.chip.on{background:var(--ink);color:var(--bg)}
+.chip.on{background:var(--ink);color:var(--bg);flex-basis:100%}
+.lvq{font-size:12.5px;font-weight:600;opacity:.65;padding:0 16px 6px}
 .chip.on>.ct::before{content:"✓";display:inline-block;margin-right:8px;color:var(--acc);font-weight:700}
-.lv{display:flex;gap:3px;padding:0 6px 6px}
-.lv button{flex:1;border:0;border-radius:99px;padding:5px 10px;font-size:12.5px;font-weight:600;cursor:pointer;background:color-mix(in srgb,var(--bg) 14%,transparent);color:inherit;opacity:.75;min-height:32px}
+.lv{display:flex;flex-wrap:wrap;gap:4px;padding:0 6px 6px}
+.lv button{flex:1 1 auto;border:0;border-radius:99px;padding:6px 12px;font-size:13px;line-height:1.25;font-weight:600;cursor:pointer;background:color-mix(in srgb,var(--bg) 14%,transparent);color:inherit;opacity:.75;min-height:32px}
 .lv button[aria-pressed=true]{background:var(--acc);color:#fff;opacity:1}
 .selbar{position:sticky;bottom:calc(92px + env(safe-area-inset-bottom));margin-top:28px;display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--ink);color:var(--bg);border-radius:99px;padding:8px 8px 8px 22px;box-shadow:0 10px 30px -10px rgb(0 0 0/.4)}
 .selbar .btn{background:color-mix(in srgb,var(--bg) 16%,transparent);color:inherit}.selbar .btn.acc{background:var(--acc);color:#fff}
@@ -428,11 +429,11 @@ V.hjem = () => {
 const groupCount = g => g.items.filter(([id]) => st.sym.includes(id)).length;
 const jumpHtml = () => SYMPTOM_GROUPS.map(g=>`<a href="#symptomer" data-jump="${g.id}">${g.t.split(/,| og /)[0]}${groupCount(g)?`<b>${groupCount(g)}</b>`:""}</a>`).join("");
 const chip = ([id, t]) => { const on = st.sym.includes(id), l = lvlOf(id);
-  return `<div class="chip ${on?"on":""}" data-s="${id}"><button class="ct" aria-pressed="${on}">${t}</button>${on?`<div class="lv" role="group" aria-label="Hvor ille">${LEVELS.map(([n],i)=>`<button data-lv="${i+1}" aria-pressed="${l===i+1}">${n}</button>`).join("")}</div>`:""}</div>`; };
+  return `<div class="chip ${on?"on":""}" data-s="${id}"><button class="ct" aria-pressed="${on}">${t}</button>${on?`<div class="lvq">${levelQ(id)[0]}</div><div class="lv" role="group" aria-label="${levelQ(id)[0]}">${levelQ(id)[1].map((n,i)=>`<button data-lv="${i+1}" aria-pressed="${l===i+1}">${n}</button>`).join("")}</div>`:""}</div>`; };
 
 V.symptomer = () => `${stepper("symptomer")}<h1>Hva er galt?</h1>
-  <p class="lead">Trykk på alt som passer. Velg så hvor ille det er – jo mer du forteller, jo bedre treff.</p>
-  <div class="hint"><span class="demo"><span>Litt</span><span class="on">Tydelig</span><span>Kraftig</span></span>Dukker opp når du velger et symptom</div>
+  <p class="lead">Trykk på alt som passer, og svar på oppfølgingsspørsmålet. Jo mer du forteller, jo bedre treff.</p>
+  <div class="hint"><span class="demo"><span>Nær rødt</span><span class="on">Koker</span></span>Når du velger et symptom, får du et oppfølgingsspørsmål</div>
   <div class="search" style="margin-top:20px">${ic("search")}<input id="q" type="search" placeholder="Søk – «røyk», «gir», «vått» …" autocomplete="off" aria-label="Søk i symptomer"></div>
   <nav class="jump" id="jump" aria-label="Hopp til gruppe">${jumpHtml()}</nav>
   <div id="groups">${SYMPTOM_GROUPS.map(g => `<section class="group" id="g-${g.id}"><header><span class="ico">${ic(g.id)}</span><h3>${g.t}</h3></header><div class="chips">${g.items.map(chip).join("")}</div></section>`).join("")}</div>
@@ -450,7 +451,7 @@ V.resultat = () => {
   const unexplained = st.sym.filter(s => !r.slice(0, 5).some(o => o.matched.includes(s)));
   return `${stepper("resultat")}<h1>Sannsynlige årsaker</h1>
   <p class="lead">Åpne den øverste og følg testene. Tallet viser hvor godt årsaken passer med symptomene dine – 100 er beste treff.</p>
-  <div class="mine">${st.sym.map(s=>`<span>${SYM[s].t}<i>${LEVELS[lvlOf(s)-1][0]}</i></span>`).join("")}<a class="btn sm ghost" href="#symptomer">Endre</a></div>
+  <div class="mine">${st.sym.map(s=>`<span>${SYM[s].t}<i>${lvlName(s, lvlOf(s))}</i></span>`).join("")}<a class="btn sm ghost" href="#symptomer">Endre</a></div>
   <div class="panel rows" style="margin-top:16px">${top.map(resRow).join("")}</div>
   ${rest.length ? `<details style="margin-top:14px"><summary class="btn sm" style="list-style:none">Vis ${rest.length} mindre sannsynlige</summary><div class="panel rows" style="margin-top:12px">${rest.map(resRow).join("")}</div></details>` : ""}
   ${unexplained.length ? `<div class="tip sec"><span class="ico">${ic("info")}</span><div><b>Kan være mer enn én feil</b><div style="color:var(--mut);font-size:15px;margin-top:2px">Ikke forklart av topp 5: ${unexplained.map(s=>SYM[s].t.toLowerCase()).join("; ")}. Mange elektriske feil på en gang skyldes ofte vann.</div></div></div>` : ""}
@@ -471,7 +472,7 @@ V.arsak = id => {
     ${verdict(c.sev)}
     <div class="facts"><div><small>Gjør det selv</small>${c.diy}</div><div><small>Kostnad</small>${c.cost}</div>${c.km?`<div><small>Typisk fra</small>ca. ${c.km.toLocaleString("no")} km</div>`:""}</div>
   </div>
-  ${mine.length ? `<div class="mine" style="margin-top:16px">${mine.map(k=>`<span>${SYM[k].t}<i>${LEVELS[lvlOf(k)-1][0]}</i></span>`).join("")}</div>` : ""}
+  ${mine.length ? `<div class="mine" style="margin-top:16px">${mine.map(k=>`<span>${SYM[k].t}<i>${lvlName(k, lvlOf(k))}</i></span>`).join("")}</div>` : ""}
   <section class="sec"><div class="row" style="justify-content:space-between;margin-bottom:18px"><h2>Test steg for steg</h2><span style="color:var(--mut);font-size:14px">${done} av ${c.steps.length} merket</span></div>
   <ol class="tl">${c.steps.map(([h, d], i) => `<li class="${t[i]||""}"><span class="n">${t[i]==="ok"?ic("check",18):t[i]==="fail"?"!":i+1}</span><h4>${h}</h4><p>${d}</p>
     <div class="seg" data-c="${c.id}" data-i="${i}"><button class="k" data-v="ok" aria-pressed="${t[i]==="ok"}">OK</button><button class="f" data-v="fail" aria-pressed="${t[i]==="fail"}">Fant feil</button></div></li>`).join("")}</ol></section>
@@ -539,7 +540,7 @@ function report() {
   const pd = [p.model, p.power, p.year && "årsmodell " + p.year, p.km && (+p.km).toLocaleString("no") + " km"].filter(Boolean).join(", ");
   if (pd) L.push("Bil: " + pd);
   if (p.notes) L.push("Notater: " + p.notes);
-  L.push("", "SYMPTOMER:"); st.sym.length ? st.sym.forEach(s => L.push(`- ${SYM[s].t} (${LEVELS[lvlOf(s)-1][0].toLowerCase()})`)) : L.push("- (ingen valgt)");
+  L.push("", "SYMPTOMER:"); st.sym.length ? st.sym.forEach(s => L.push(`- ${SYM[s].t} (${lvlName(s, lvlOf(s)).toLowerCase()})`)) : L.push("- (ingen valgt)");
   L.push("", "SANNSYNLIGE ÅRSAKER:");
   r.forEach((o, i) => { L.push(`${i+1}. ${o.c.t} – ${o.lvl}`); const t = st.tests[o.c.id] || {}; o.c.steps.forEach(([h], j) => { if (t[j]) L.push(`   ${t[j]==="ok"?"[OK]":"[FEIL]"} ${h}`); }); });
   const lists = CHECKLISTS.map(l => [l, Object.values(st.lists[l.id]||{}).filter(Boolean).length]).filter(x => x[1]);
