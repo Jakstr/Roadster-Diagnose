@@ -1277,3 +1277,20 @@ const LEVEL_TEXT = {
 };
 const levelQ = id => (LEVEL_TEXT[id] || ["Hvor ille?", LEVELS.map(l => l[0])]);
 const lvlName = (id, l) => levelQ(id)[1][l - 1];
+
+/* ===================== v5: SAM-oversikt (452 Roadster) ===================== */
+/* Sammendrag med egne ord. Full pin-tabell: fq101 (lenket i appen). */
+const SAM_CONN = [
+  { id: "N11-1", pins: 8, kind: "Strøm", d: "Strømforsyning til vinduer, kupévifte, setevarme, tennspoler, viskere, tåkelys foran, ESP, radio og startrelé.", causes: ["coil_pack", "heater_switch", "window_reg", "wiper_motor"] },
+  { id: "N11-2", pins: 8, kind: "Strøm", d: "Bakrutevarme og speilvarme, instrument, knapper for varselblink og sentrallås, takmotor og et girvalg-signal til motorstyringen.", causes: ["cluster", "roof_cables", "lock_motor"] },
+  { id: "N11-3", pins: 12, kind: "Strøm", d: "Kollisjonssignal, speil- og takbrytere, lys og frontlykter, bensinpumpe og nivågiver, bremselys og strøm til motorstyringen.", causes: ["brake_light_3lines", "fuel_pump", "rear_light_connectors"] },
+  { id: "N11-4", pins: 2, kind: "Strøm", d: "Tenningsstrøm (nøkkel i posisjon 1) og strøm til girsystemet.", causes: ["gear_actuator", "clutch_actuator"] },
+  { id: "N11-5", pins: 12, kind: "Strøm", d: "Viskerrelé, blinklys, posisjons- og skiltlys, kupélys og signaler mellom ESP og motorstyringen.", causes: ["bulb_indicator", "rear_light_connectors", "wiper_motor"] },
+  { id: "N11-6", pins: 2, kind: "Strøm", d: "Startmotor og forvarming av katalysatoren.", causes: ["starter"] },
+  { id: "N11-7", pins: 3, kind: "Strøm", d: "Servostyring, ESP/antispinn og startsignalet fra tenningslåsen.", causes: ["pas_controller", "ignition_switch"] },
+  { id: "N11-8", pins: 30, kind: "Signal", d: "Svake signal- og bryterledninger: bagasjeluke, viskerhendel, dørbrytere, kollisjonssignal fra airbag, CAN-buss, horn, mikrobrytere for tak og bagasjerom og håndbrekkbryter. Pinne 1–20 i grå plugg, 31–40 i svart. Mange plasser er ubrukt.", causes: ["boot_earth", "sam_water"], note: "Evilution oppgir CAN low på pinne 39 (hvit/svart) og CAN high på pinne 40 (brun/rød) – bussen mellom SAM, motorstyring og servostyring." },
+  { id: "N11-9", pins: 30, kind: "Signal", d: "Signaler fra hendlene og varselblinkknappen: blinklys, tåkelys, cruise control, lys, AC-trinn, bakrutevarme, spyler og en LIN-buss. Samme grå/svarte deling som N11-8.", causes: ["bulb_indicator", "washer_pump", "sam_water"], note: "LIN-bussen her er grunnen til at feilkoden U1503 kan dukke opp ved vannskade." },
+  { id: "N11-10", pins: 8, kind: "Strøm", d: "Jord, AC-kompressor, kjølevifte, sentrallås, horn, intercoolervifte og bagasjeluke-magnet. Ledningene er skjøtet i denne pluggen.", causes: ["cooling_fan", "ac_hoses", "boot_earth"] },
+  { id: "N11-11", pins: 1, kind: "Hovedstrøm", d: "Hovedforsyningen fra batteriet – en tykk 16 mm²-kabel.", causes: ["battery_weak"] },
+  { id: "R", pins: 9, kind: "Ekstra", d: "Ekstra sikringsplasser på siden av SAM (R1–R9). På Roadster brukes bare R9, til setevarme.", causes: [] },
+];

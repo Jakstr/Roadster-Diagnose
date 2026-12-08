@@ -76,6 +76,15 @@ main{padding:20px 0 40px}
 a.rowlink:hover{background:color-mix(in srgb,var(--soft) 50%,transparent)}
 .rows>:first-child{border-radius:24px 24px 0 0}.rows>:last-child{border-radius:0 0 24px 24px}.rows>:only-child{border-radius:24px}
 .empty{text-align:center;padding:40px 20px}
+.samfig{background:var(--card);border-radius:24px;box-shadow:var(--sh);padding:16px}
+.samfig svg{display:block;width:100%;height:auto}
+.samfig .blk{cursor:pointer}.samfig .blk rect{transition:opacity .15s}.samfig .blk:hover rect,.samfig .blk:focus-visible rect{opacity:.8}
+.samfig text{font:700 14px Inter,sans-serif}
+.conn{scroll-margin-top:80px}
+.conn .head{display:flex;align-items:center;gap:12px}
+.conn .pin{flex:none;font-family:ui-monospace,Menlo,monospace;font-weight:700;font-size:14px;padding:6px 10px;border-radius:12px;color:#fff;white-space:nowrap}
+.conn p{margin:10px 0 0;color:var(--mut);font-size:15px}
+.conn .acts{margin-top:12px}
 .steps3{display:flex;gap:6px;margin:0 0 18px;padding:4px;border-radius:99px;background:var(--soft)}
 .steps3 a{flex:1;display:flex;align-items:center;justify-content:center;gap:7px;min-height:40px;border-radius:99px;text-decoration:none;font-size:14px;font-weight:600;color:var(--mut);white-space:nowrap}
 .steps3 a i{font-style:normal;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:12px;background:color-mix(in srgb,var(--mut) 18%,transparent)}
@@ -302,7 +311,7 @@ const SYSCOL = {el:"#e0a400", vann:"#2f8fe0", gir:"#8a63d2", motor:"#ff5a1f", tu
 
 const NAV = [["hjem","Hjem","hjem"],["symptomer","Finn feil","symptomer"],["akutt","Akutt","akutt"],["bil","Min bil","bil"],["mer","Oppslag","mer"]];
 const TAB = {hjem:"hjem", symptomer:"symptomer", resultat:"symptomer", arsak:"symptomer", rapport:"symptomer", akutt:"akutt", bil:"bil", logg:"bil", backup:"bil",
-  mer:"mer", feil:"mer", sjekklister:"mer", liste:"mer", display:"mer", koder:"mer", spesifikasjoner:"mer", kilder:"mer"};
+  mer:"mer", feil:"mer", sam:"mer", sjekklister:"mer", liste:"mer", display:"mer", koder:"mer", spesifikasjoner:"mer", kilder:"mer"};
 function nav(cur) {
   const act = TAB[cur.split("-")[0]] || "hjem", n = st.sym.length;
   const item = (id, t, icon, top) => `<a href="#${id}" ${act===id?'aria-current="page"':''}>${top?"":ic(icon)}${t}${id==="symptomer"&&n?(top?` · ${n}`:`<span class="badge">${n}</span>`):""}</a>`;
@@ -477,6 +486,7 @@ V.arsak = id => {
   <ol class="tl">${c.steps.map(([h, d], i) => `<li class="${t[i]||""}"><span class="n">${t[i]==="ok"?ic("check",18):t[i]==="fail"?"!":i+1}</span><h4>${h}</h4><p>${d}</p>
     <div class="seg" data-c="${c.id}" data-i="${i}"><button class="k" data-v="ok" aria-pressed="${t[i]==="ok"}">OK</button><button class="f" data-v="fail" aria-pressed="${t[i]==="fail"}">Fant feil</button></div></li>`).join("")}</ol></section>
   <div class="fix"><span class="ico">${ic("forebygg")}</span><div><b>Løsning</b><div style="margin-top:2px">${c.fix}</div></div></div>
+  ${SAM_CONN.some(k => k.causes.includes(c.id)) ? `<a class="panel prof sec" href="#sam" style="margin-top:14px"><span class="ico">${ic("el")}</span><span class="txt"><b>Sjekk SAM-kontaktene</b><small style="color:var(--mut);font-size:14px">${SAM_CONN.filter(k => k.causes.includes(c.id)).map(k => k.id).join(", ")} – se oversikt og koblingstabell</small></span>${chev}</a>` : ""}
   <section class="sec"><h2>Guider og videoer</h2><div class="panel rows">
     ${links.map(([n,u])=>`<a class="rowlink" href="${u}" target="_blank" rel="noopener"><span class="ico web">${ic("link",18)}</span><span class="txt"><b>${n}</b><small>${host(u)}</small></span>${chev}</a>`).join("")}
     <a class="rowlink" href="${ytUrl(c.id)}" target="_blank" rel="noopener"><span class="ico yt">${ic("play",18)}</span><span class="txt"><b>Finn videoer på YouTube</b><small>Søk: «${YT[c.id]||"smart roadster"}»</small></span>${chev}</a>
@@ -555,7 +565,7 @@ V.rapport = () => `${stepper("rapport")}<h1>Rapport til verksted</h1><p class="l
 
 V.mer = () => `<h1>Oppslag</h1><p class="lead">Slå opp feil, lamper, koder og tall – uten å starte en feilsøking.</p>
   <div class="panel rows" style="margin-top:20px">
-  ${[["feil","Alle kjente feil",`${CAUSES.length} feil med tester og løsninger`,"forebygg"],["sjekklister","Sjekklister","Bruktbil, vannlekkasje, EU-kontroll, vedlikehold","sjekklister"],["display","Display og varsellys","Tre streker, seks streker, nøkkelsymbol …","display"],["koder","Feilkoder","Søk i OBD-koder","koder"],["spesifikasjoner","Spesifikasjoner","Olje, batteri, dekktrykk, hvor ting sitter","spesifikasjoner"],["kilder","Kilder og om appen","Hvor informasjonen kommer fra","kilder"]].map(([h,t,d,i])=>`<a class="rowlink" href="#${h}"><span class="ico">${ic(i)}</span><span class="txt"><b>${t}</b><small>${d}</small></span>${chev}</a>`).join("")}</div>`;
+  ${[["feil","Alle kjente feil",`${CAUSES.length} feil med tester og løsninger`,"forebygg"],["sam","SAM-enheten","Kontaktene og hva de styrer","el"],["sjekklister","Sjekklister","Bruktbil, vannlekkasje, EU-kontroll, vedlikehold","sjekklister"],["display","Display og varsellys","Tre streker, seks streker, nøkkelsymbol …","display"],["koder","Feilkoder","Søk i OBD-koder","koder"],["spesifikasjoner","Spesifikasjoner","Olje, batteri, dekktrykk, hvor ting sitter","spesifikasjoner"],["kilder","Kilder og om appen","Hvor informasjonen kommer fra","kilder"]].map(([h,t,d,i])=>`<a class="rowlink" href="#${h}"><span class="ico">${ic(i)}</span><span class="txt"><b>${t}</b><small>${d}</small></span>${chev}</a>`).join("")}</div>`;
 
 const SYSORDER = ["el","vann","start","motor","turbo","kjol","gir","lys","tak","understell","brems"];
 const feilList = q => { q = (q || "").trim().toLowerCase();
@@ -607,6 +617,41 @@ V.backup = () => `<a class="back" href="#bil">← Min bil</a><h1>Sikkerhetskopi<
   <section class="sec"><h2>Importer</h2><textarea class="inp" id="imp" placeholder="Lim inn sikkerhetskopien her" style="min-height:120px;font-size:13px"></textarea>
   <div class="cta"><button class="btn" id="impgo">Gjenopprett</button><span id="impm" style="color:var(--mut);font-size:14px;align-self:center"></span></div></section>`;
 
+const SAMCOL = {"Strøm":"#e0a400","Signal":"#2f8fe0","Hovedstrøm":"#d63b3b","Ekstra":"#6a6d72"};
+const samSvg = () => {
+  const rows = [["N11-1","N11-2","N11-3","N11-4"],["N11-5","N11-6","N11-7","N11-10"],["N11-8","N11-9"],["N11-11","R"]];
+  const W = 420, pad = 10, gap = 8; let y = pad, out = "";
+  rows.forEach(r => {
+    const conns = r.map(id => SAM_CONN.find(c => c.id === id)), tot = conns.reduce((s, c) => s + Math.max(6.5, Math.sqrt(c.pins) * 3), 0);
+    let x = pad; const avail = W - pad * 2 - gap * (r.length - 1), hgt = r[0] === "N11-8" ? 78 : 62;
+    conns.forEach(c => {
+      const w = avail * Math.max(6.5, Math.sqrt(c.pins) * 3) / tot, col = SAMCOL[c.kind];
+      const cols = Math.min(c.pins, c.pins > 12 ? 10 : 6), rr = Math.ceil(c.pins / cols);
+      const dots = Array.from({length: c.pins}, (_, i) => `<circle cx="${x + 14 + (i % cols) * Math.min(14, (w - 28) / Math.max(1, cols - 1))}" cy="${y + 36 + Math.floor(i / cols) * 10}" r="2.6" fill="#fff" opacity=".8"/>`).join("");
+      out += `<g class="blk" tabindex="0" role="link" data-conn="${c.id}" aria-label="Kontakt ${c.id}"><rect x="${x}" y="${y}" width="${w}" height="${hgt}" rx="12" fill="${col}"/><text x="${x + 10}" y="${y + 21}" fill="#fff">${c.id}</text>${rr <= 3 ? dots : ""}</g>`;
+      x += w + gap;
+    });
+    y += hgt + gap;
+  });
+  return `<svg viewBox="0 0 ${W} ${y + pad - gap}" role="img" aria-label="Skjematisk oversikt over kontaktene på SAM-enheten">${out}</svg>`;
+};
+V.sam = () => `<a class="back" href="#mer">← Oppslag</a><h1>SAM-enheten</h1>
+  <p class="lead">SAM er bilens sikringsboks og elektroniske sentral. Den styrer nesten alt elektrisk og sitter under dashbordet på førersiden.</p>
+  <section class="sec"><div class="samfig">${samSvg()}
+    <div class="row" style="gap:14px;margin-top:12px;font-size:13px;color:var(--mut)">${Object.entries(SAMCOL).map(([k,c])=>`<span style="display:inline-flex;align-items:center;gap:6px"><i style="width:10px;height:10px;border-radius:3px;background:${c}"></i>${k}</span>`).join("")}</div>
+    <p style="font-size:13px;color:var(--mut);margin:10px 0 0">Skjematisk tegning, ikke den nøyaktige plasseringen på enheten. Prikkene viser antall pinner. Trykk på en kontakt for å lese mer om den.</p></div></section>
+  <section class="sec"><div class="panel rows">
+    <a class="rowlink" href="https://fq101.co.uk/how-to-guides/roadster/electrical/395-roadster-sam-wiring" target="_blank" rel="noopener"><span class="ico web">${ic("link",18)}</span><span class="txt"><b>Full pin-tabell med diagram</b><small>fq101 – alle pinner, ledningsfarger og sikringer</small></span>${chev}</a>
+    <a class="rowlink" href="https://fq101.co.uk/images/452/reference/SAM.pdf" target="_blank" rel="noopener"><span class="ico web">${ic("rapport",18)}</span><span class="txt"><b>Oversikt som PDF til utskrift</b><small>fq101 – greit å ha med i fotbrønnen</small></span>${chev}</a>
+    <a class="rowlink" href="https://evilution.co.uk/?p=1702" target="_blank" rel="noopener"><span class="ico web">${ic("link",18)}</span><span class="txt"><b>Pin-oversikt hos Evilution</b><small>Gratis tabell med funksjon og sikring</small></span>${chev}</a>
+  </div></section>
+  <section class="sec"><h2 style="margin-bottom:14px">Kontaktene</h2>${SAM_CONN.map(c => `<div class="panel pad conn" id="c-${c.id}" style="margin-top:10px"><div class="head"><span class="pin" style="background:${SAMCOL[c.kind]}">${c.id}</span><span class="txt"><b>${{"Strøm":"Strømkontakt","Signal":"Signalkontakt","Hovedstrøm":"Hovedstrøm fra batteriet","Ekstra":"Ekstra sikringsplasser"}[c.kind]}</b><small style="display:block;color:var(--mut);font-size:13px">${c.pins} ${c.pins === 1 ? "pinne" : "plasser"}</small></span></div>
+    <p>${c.d}</p>${c.note ? `<p style="color:var(--ink)"><b>Merk:</b> ${c.note}</p>` : ""}
+    ${c.causes.length ? `<div class="acts">${c.causes.map(x => `<a class="btn sm" href="#arsak-${hid(x)}">${CAUSE[x].t}</a>`).join("")}</div>` : ""}</div>`).join("")}</section>
+  <section class="sec"><h2 style="margin-bottom:14px">Slik kommer du til</h2><ol class="tl">
+    ${[["Koble fra batteriet","Ta minuspolen først. Batteriet ligger foran under bunnplata i bagasjerommet."],["Senk SAM-en","Dra den svarte plastfliken bak på enheten mot deg, og sving SAM-en ned. Rattet er i veien, så ta det rolig."],["Løsne pluggene","Alle pluggene er formet forskjellig og passer bare på riktig plass. Ta likevel et bilde før du begynner."],["N11-8 og N11-9","Disse sitter under ytterdekselet. Hver plugg holdes av to hvite klips: skyv dem bakover med en liten skrutrekker mens du drar forsiktig i ledningene. Sett dem tilbake i pilens retning til de klikker."],["Se etter vann","Grønn irr eller hvitt belegg i pluggene betyr vannskade. Se «SAM-modulen er vannskadet»."]].map(([t,d],i)=>`<li><span class="n">${i+1}</span><h4>${t}</h4><p>${d}</p></li>`).join("")}</ol></section>
+  <p style="color:var(--mut);font-size:13px">Gjelder bare Roadster (452) – fortwo har annen SAM-kobling. Sammendraget bygger på fq101 og Evilution.</p>`;
+
 V.nf = () => `<h1>Fant ikke siden</h1><p><a href="#hjem">Til forsiden</a></p>`;
 
 /* ---------- ruter ---------- */
@@ -649,6 +694,8 @@ document.addEventListener("click", e => {
   const hs = e.target.closest(".hs,.hs-l");
   if (hs && hs.matches(".hs-l")) e.preventDefault();
   if (hs) { location.hash = "#symptomer"; setTimeout(() => { const g = document.getElementById("g-" + hs.dataset.g); g && g.scrollIntoView({behavior:"smooth"}); }, 40); return; }
+  const blk = e.target.closest("[data-conn]");
+  if (blk) { const el = document.getElementById("c-" + blk.dataset.conn); el && el.scrollIntoView({behavior:"smooth"}); return; }
   const jp = e.target.closest("[data-jump]");
   if (jp) { e.preventDefault(); const g = document.getElementById("g-" + jp.dataset.jump); g && g.scrollIntoView({behavior:"smooth"}); return; }
   const sw = e.target.closest(".sw[data-col]");
@@ -706,7 +753,7 @@ document.addEventListener("click", e => {
     else { w.dataset.arm = 1; w.textContent = "Trykk igjen for å bekrefte"; }
   }
 });
-document.addEventListener("keydown", e => { const hs = e.target.closest && e.target.closest(".hs"); if (hs && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); hs.dispatchEvent(new MouseEvent("click", {bubbles:true})); } });
+document.addEventListener("keydown", e => { const bk = e.target.closest && e.target.closest("[data-conn]"); if (bk && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); bk.dispatchEvent(new MouseEvent("click", {bubbles:true})); return; } const hs = e.target.closest && e.target.closest(".hs"); if (hs && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); hs.dispatchEvent(new MouseEvent("click", {bubbles:true})); } });
 document.addEventListener("change", e => {
   if (e.target.id === "photoin" && e.target.files[0]) {
     const f = e.target.files[0], msg = $("#photomsg"), url = URL.createObjectURL(f), img = new Image();
