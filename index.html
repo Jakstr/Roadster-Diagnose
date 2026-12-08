@@ -76,6 +76,39 @@ main{padding:20px 0 40px}
 a.rowlink:hover{background:color-mix(in srgb,var(--soft) 50%,transparent)}
 .rows>:first-child{border-radius:24px 24px 0 0}.rows>:last-child{border-radius:0 0 24px 24px}.rows>:only-child{border-radius:24px}
 .empty{text-align:center;padding:40px 20px}
+.cab{position:relative;border-radius:28px;overflow:hidden;background:#15171a;box-shadow:var(--sh)}
+.cab svg{display:block;width:100%;height:auto;aspect-ratio:1000/720;touch-action:manipulation}
+.cmp{cursor:pointer;outline:none}
+.cmp .hl{fill:none;stroke:var(--acc);stroke-width:4;opacity:0;transition:opacity .15s}
+.cmp:hover .hl,.cmp:focus-visible .hl,.cmp.on .hl{opacity:1}
+.cmp .dot{fill:var(--acc);stroke:#fff;stroke-width:3}
+.cab .dot{animation:pulse 2.4s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes pulse{50%{transform:scale(1.35)}}
+.ztabs{display:flex;gap:6px;overflow-x:auto;padding:14px 2px 2px;scrollbar-width:none}
+.ztabs button{flex:none;border:0;border-radius:99px;padding:9px 15px;font-size:14px;font-weight:600;background:var(--soft);color:var(--mut);cursor:pointer;min-height:40px}
+.ztabs button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.parts{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.parts button{border:0;border-radius:99px;padding:9px 14px;font-size:14px;font-weight:500;background:var(--card);box-shadow:var(--sh);cursor:pointer;min-height:40px;display:inline-flex;align-items:center;gap:8px}
+.parts button i{width:8px;height:8px;border-radius:50%;background:var(--acc)}
+.sheet-bg{position:fixed;inset:0;z-index:20;background:rgb(0 0 0/.45);animation:fade .2s both}
+@keyframes fade{from{opacity:0}}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:21;max-height:88vh;overflow-y:auto;overscroll-behavior:contain;background:var(--bg);border-radius:28px 28px 0 0;padding:10px max(5vw,18px) calc(28px + env(safe-area-inset-bottom));box-shadow:0 -10px 40px rgb(0 0 0/.3);animation:up .28s cubic-bezier(.2,.8,.3,1) both;max-width:820px;margin:0 auto}
+@keyframes up{from{transform:translateY(40px);opacity:0}}
+.grab{width:44px;height:5px;border-radius:3px;background:var(--line);margin:4px auto 14px}
+.sh-head{display:flex;align-items:flex-start;gap:14px}
+.sh-head small{display:block;color:var(--mut);font-size:13px;font-weight:500}
+.sh-head h2{font-size:27px;margin-top:2px}
+.sh-head .x{margin-left:auto}
+.sheet h3{margin:26px 0 12px}
+.issues{display:grid;gap:8px}
+.issue{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:0;border-radius:18px;padding:13px 16px;background:var(--card);box-shadow:var(--sh);cursor:pointer;font-size:15px;font-weight:500;text-decoration:none;color:inherit;min-height:52px}
+.issue .txt{flex:1}.issue small{display:block;font-size:12.5px;color:var(--mut);font-weight:500;margin-top:1px}
+details.issue{display:block;padding:0}
+details.issue summary{display:flex;align-items:center;gap:12px;padding:13px 16px;list-style:none;cursor:pointer;min-height:52px}
+details.issue summary::-webkit-details-marker{display:none}
+details.issue[open] summary .chev{transform:rotate(90deg)}
+details.issue p{margin:0;padding:0 16px 14px;color:var(--mut);font-weight:400}
+.upg{display:grid;gap:10px}.upg div{background:var(--card);border-radius:18px;padding:12px 16px;box-shadow:var(--sh)}.upg b{display:block}.upg span{color:var(--mut);font-size:14.5px}
 .samfig{background:var(--card);border-radius:24px;box-shadow:var(--sh);padding:16px}
 .samfig svg{display:block;width:100%;height:auto}
 .samfig .blk{cursor:pointer}.samfig .blk rect{transition:opacity .15s}.samfig .blk:hover rect,.samfig .blk:focus-visible rect{opacity:.8}
@@ -236,6 +269,7 @@ textarea.inp{min-height:120px;resize:vertical}
 </style>
 
 <script src="data.js"></script>
+<script src="interior.js"></script>
 <script>
 {
 const $ = s => document.querySelector(s);
@@ -311,7 +345,7 @@ const SYSCOL = {el:"#e0a400", vann:"#2f8fe0", gir:"#8a63d2", motor:"#ff5a1f", tu
 
 const NAV = [["hjem","Hjem","hjem"],["symptomer","Finn feil","symptomer"],["akutt","Akutt","akutt"],["bil","Min bil","bil"],["mer","Oppslag","mer"]];
 const TAB = {hjem:"hjem", symptomer:"symptomer", resultat:"symptomer", arsak:"symptomer", rapport:"symptomer", akutt:"akutt", bil:"bil", logg:"bil", backup:"bil",
-  mer:"mer", feil:"mer", sam:"mer", sjekklister:"mer", liste:"mer", display:"mer", koder:"mer", spesifikasjoner:"mer", kilder:"mer"};
+  mer:"mer", feil:"mer", sam:"mer", innsiden:"mer", sjekklister:"mer", liste:"mer", display:"mer", koder:"mer", spesifikasjoner:"mer", kilder:"mer"};
 function nav(cur) {
   const act = TAB[cur.split("-")[0]] || "hjem", n = st.sym.length;
   const item = (id, t, icon, top) => `<a href="#${id}" ${act===id?'aria-current="page"':''}>${top?"":ic(icon)}${t}${id==="symptomer"&&n?(top?` · ${n}`:`<span class="badge">${n}</span>`):""}</a>`;
@@ -417,6 +451,7 @@ V.hjem = () => {
 
   <div class="big">
     <a class="bigc a" href="#symptomer"><span class="ico">${ic("symptomer")}</span><span class="txt"><b>${n ? "Fortsett feilsøkingen" : "Finn feilen"}</b><small>${n ? `${n} symptom${n>1?"er":""} valgt${top ? ` · mest sannsynlig: ${top.c.t.toLowerCase()}` : ""}` : "Fortell hva som er galt – få sannsynlige årsaker og tester steg for steg"}</small></span>${chev}</a>
+    <a class="panel prof" href="#innsiden" style="border-radius:26px"><span class="ico">${ic("bil")}</span><span class="txt"><b>Utforsk innsiden av bilen</b><small style="color:var(--mut);font-size:14px">Trykk på dashbordet, radioen, SAM og mer</small></span>${chev}</a>
     <a class="bigc b" href="#akutt"><span class="ico">${ic("akutt")}</span><span class="txt"><b>Bilen har stoppet</b><small>Akutthjelp i veikanten – kan du kjøre videre?</small></span>${chev}</a>
   </div>
 
@@ -565,7 +600,7 @@ V.rapport = () => `${stepper("rapport")}<h1>Rapport til verksted</h1><p class="l
 
 V.mer = () => `<h1>Oppslag</h1><p class="lead">Slå opp feil, lamper, koder og tall – uten å starte en feilsøking.</p>
   <div class="panel rows" style="margin-top:20px">
-  ${[["feil","Alle kjente feil",`${CAUSES.length} feil med tester og løsninger`,"forebygg"],["sam","SAM-enheten","Kontaktene og hva de styrer","el"],["sjekklister","Sjekklister","Bruktbil, vannlekkasje, EU-kontroll, vedlikehold","sjekklister"],["display","Display og varsellys","Tre streker, seks streker, nøkkelsymbol …","display"],["koder","Feilkoder","Søk i OBD-koder","koder"],["spesifikasjoner","Spesifikasjoner","Olje, batteri, dekktrykk, hvor ting sitter","spesifikasjoner"],["kilder","Kilder og om appen","Hvor informasjonen kommer fra","kilder"]].map(([h,t,d,i])=>`<a class="rowlink" href="#${h}"><span class="ico">${ic(i)}</span><span class="txt"><b>${t}</b><small>${d}</small></span>${chev}</a>`).join("")}</div>`;
+  ${[["innsiden","Innsiden av bilen","Trykk på dashbordet, radioen, SAM og mer","bil"],["feil","Alle kjente feil",`${CAUSES.length} feil med tester og løsninger`,"forebygg"],["sam","SAM-enheten","Kontaktene og hva de styrer","el"],["sjekklister","Sjekklister","Bruktbil, vannlekkasje, EU-kontroll, vedlikehold","sjekklister"],["display","Display og varsellys","Tre streker, seks streker, nøkkelsymbol …","display"],["koder","Feilkoder","Søk i OBD-koder","koder"],["spesifikasjoner","Spesifikasjoner","Olje, batteri, dekktrykk, hvor ting sitter","spesifikasjoner"],["kilder","Kilder og om appen","Hvor informasjonen kommer fra","kilder"]].map(([h,t,d,i])=>`<a class="rowlink" href="#${h}"><span class="ico">${ic(i)}</span><span class="txt"><b>${t}</b><small>${d}</small></span>${chev}</a>`).join("")}</div>`;
 
 const SYSORDER = ["el","vann","start","motor","turbo","kjol","gir","lys","tak","understell","brems"];
 const feilList = q => { q = (q || "").trim().toLowerCase();
@@ -679,14 +714,156 @@ V.sam = () => `<a class="back" href="#mer">← Oppslag</a><h1>SAM-enheten</h1>
     ${[["Koble fra batteriet","Ta minuspolen først. Batteriet ligger foran under bunnplata i bagasjerommet."],["Senk SAM-en","Dra den svarte plastfliken bak på enheten mot deg, og sving SAM-en ned. Rattet er i veien, så ta det rolig."],["Løsne pluggene","Alle pluggene er formet forskjellig og passer bare på riktig plass. Ta likevel et bilde før du begynner."],["N11-8 og N11-9","Disse sitter under ytterdekselet. Hver plugg holdes av to hvite klips: skyv dem bakover med en liten skrutrekker mens du drar forsiktig i ledningene. Sett dem tilbake i pilens retning til de klikker."],["Se etter vann","Grønn irr eller hvitt belegg i pluggene betyr vannskade. Se «SAM-modulen er vannskadet»."]].map(([t,d],i)=>`<li><span class="n">${i+1}</span><h4>${t}</h4><p>${d}</p></li>`).join("")}</ol></section>
   <p style="color:var(--mut);font-size:13px">Gjelder bare Roadster (452) – fortwo har annen SAM-kobling. Sammendraget bygger på fq101 og Evilution.</p>`;
 
+/* ---------- interiør ---------- */
+let izone = "alt";
+const CMP = Object.fromEntries(COMPONENTS.map(c => [c.id, c]));
+const intSvg = () => {
+  const z = IZONES.find(x => x.id === izone) || IZONES[0];
+  const dr = (4.5 + 4.5 * z.vb[2] / 1000).toFixed(2);
+  const g = (id, inner, hl, dot) => `<g class="cmp" tabindex="0" role="button" data-cmp="${id}" aria-label="${CMP[id].t}">${inner}${hl}${dot ? `<circle class="dot" cx="${dot[0]}" cy="${dot[1]}" r="${dr}"/>` : ""}</g>`;
+  const R = (x, y, w, hh, r) => `<rect class="hl" x="${x-6}" y="${y-6}" width="${w+12}" height="${hh+12}" rx="${(r||10)+6}"/>`;
+  const vents = (x, y, w, hh, n) => Array.from({length:n}, (_, i) => `<rect x="${x+6}" y="${y+6+i*((hh-12)/n)}" width="${w-12}" height="${(hh-12)/n-4}" rx="2" fill="#0c0d0f"/>`).join("");
+  return `<svg id="isvg" viewBox="${z.vb.join(" ")}" role="img" aria-label="Interiøret i bilen sett fra midtkonsollen">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9cc6e4"/><stop offset=".7" stop-color="#e4f0f7"/><stop offset="1" stop-color="#c9d8c0"/></linearGradient>
+    <linearGradient id="dtop" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a4f57"/><stop offset="1" stop-color="#30343a"/></linearGradient>
+    <linearGradient id="dface" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2c3035"/><stop offset="1" stop-color="#1c1f23"/></linearGradient>
+    <linearGradient id="cons" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#202327"/><stop offset=".5" stop-color="#2d3136"/><stop offset="1" stop-color="#202327"/></linearGradient>
+    <linearGradient id="seat" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a3e44"/><stop offset="1" stop-color="#1e2024"/></linearGradient>
+    <radialGradient id="gauge"><stop offset="0" stop-color="#1a1c20"/><stop offset="1" stop-color="#0b0c0e"/></radialGradient>
+    <linearGradient id="chrome" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9ecef"/><stop offset="1" stop-color="#8d949b"/></linearGradient>
+  </defs>
+  <rect width="1000" height="720" fill="#15171a"/>
+  <!-- utsikt -->
+  <path d="M120 40H880L960 300H40z" fill="url(#sky)"/>
+  <path d="M40 240c180-30 360-40 460-40s300 10 460 40v60H40z" fill="#b8c9ad" opacity=".55"/>
+  <path d="M0 0h1000v44H0z" fill="#1d2024"/>
+  <path d="M0 0h140l-70 330H0zM1000 0H860l70 330h70z" fill="#23262a"/>
+  <rect x="455" y="44" width="90" height="34" rx="12" fill="#2b2f34"/><rect x="462" y="50" width="76" height="22" rx="8" fill="#8fb1c9" opacity=".6"/>
+  <!-- viskerbrett -->
+  ${g("viskerbrett", `<rect x="330" y="226" width="340" height="14" rx="6" fill="#2a2d31"/>${Array.from({length:14},(_,i)=>`<rect x="${342+i*23}" y="229" width="14" height="8" rx="2" fill="#141518"/>`).join("")}`, R(330,226,340,14,6), [670,233])}
+  <!-- dashbord topp og front -->
+  <path d="M0 330C60 280 180 246 320 242h360c140 4 260 38 320 88v30H0z" fill="url(#dtop)"/>
+  <path d="M0 352h1000v130c-120 10-260 14-380 14H380C260 496 120 492 0 482z" fill="url(#dface)"/>
+  <path d="M0 352h1000" stroke="#5a6068" stroke-width="2" opacity=".6"/>
+  <path d="M30 334C90 292 200 262 320 258h360c120 4 230 34 290 76" fill="none" stroke="#8d949b" stroke-width="1.5" stroke-dasharray="5 6" opacity=".45"/>
+  <path d="M150 44h230l-12 34c-60 6-140 6-206 0zM620 44h230l-12 34c-66 6-146 6-206 0z" fill="#2a2d32"/>
+  <text x="760" y="347" text-anchor="middle" font-size="9" font-family="Inter,sans-serif" font-weight="700" fill="#7a828c" letter-spacing="2">AIRBAG</text>
+  <g fill="#0f1012">${Array.from({length:18},(_,i)=>`<circle cx="${110+(i%6)*9}" cy="${300+Math.floor(i/6)*8}" r="2"/><circle cx="${845+(i%6)*9}" cy="${300+Math.floor(i/6)*8}" r="2"/>`).join("")}</g>
+  <!-- dører -->
+  <path d="M0 352v330l60 38V360z" fill="#24272b"/><path d="M1000 352v330l-60 38V360z" fill="#24272b"/>
+  <path d="M14 470l34 4v40l-34-4z" fill="#33373e"/><path d="M986 470l-34 4v40l34-4z" fill="#33373e"/>
+  <circle cx="30" cy="580" r="18" fill="#17191c" stroke="#33373e" stroke-width="3"/><circle cx="970" cy="580" r="18" fill="#17191c" stroke="#33373e" stroke-width="3"/>
+  <!-- sidedyser -->
+  <circle cx="70" cy="398" r="30" fill="#0f1012" stroke="url(#chrome)" stroke-width="5"/><path d="M48 398h44M52 388h36M52 408h36" stroke="#2b2e33" stroke-width="4"/>
+  <circle cx="930" cy="398" r="30" fill="#0f1012" stroke="url(#chrome)" stroke-width="5"/><path d="M908 398h44M912 388h36M912 408h36" stroke="#2b2e33" stroke-width="4"/>
+  <!-- tilleggsinstrumenter -->
+  ${g("pods", `<path d="M415 262c0-26 20-44 50-44h70c30 0 50 18 50 44v12H415z" fill="#24272b"/>
+    ${[[462,"TURBO"],[538,"TEMP"]].map(([cx,l],i)=>`<circle cx="${cx}" cy="258" r="31" fill="url(#chrome)"/><circle cx="${cx}" cy="258" r="26" fill="url(#gauge)"/>
+      ${Array.from({length:9},(_,k)=>{const a=(-220+k*32.5)*Math.PI/180;return `<path d="M${cx+Math.cos(a)*19} ${258+Math.sin(a)*19}L${cx+Math.cos(a)*23} ${258+Math.sin(a)*23}" stroke="#fff" stroke-width="1.6" opacity=".8"/>`}).join("")}
+      <path d="M${cx} 258l${i?12:-6} ${i?-9:-16}" stroke="#ff7a3d" stroke-width="2.5" stroke-linecap="round"/><circle cx="${cx}" cy="258" r="3" fill="#ddd"/>
+      <text x="${cx}" y="276" text-anchor="middle" fill="#fff" opacity=".6" font-size="6.5" font-family="Inter,sans-serif" font-weight="700">${l}</text>`).join("")}`, R(410,224,180,52,24), [590,236])}
+  <!-- knapperad -->
+  ${g("knapper", `<rect x="440" y="286" width="120" height="22" rx="9" fill="#1a1c20"/>${[0,1,2,3].map(i=>`<rect x="${448+i*28}" y="290" width="22" height="14" rx="4" fill="#2f3339"/>`).join("")}<path d="M497 300l5-8 5 8z" fill="#e0453a"/>`, R(440,286,120,22,9), [566,297])}
+  <!-- midtdyse -->
+  ${g("midtdyse", `<rect x="436" y="318" width="60" height="36" rx="8" fill="#16181b" stroke="url(#chrome)" stroke-width="2.5"/>${vents(436,318,60,36,4)}<rect x="504" y="318" width="60" height="36" rx="8" fill="#16181b" stroke="url(#chrome)" stroke-width="2.5"/>${vents(504,318,60,36,4)}`, R(436,318,128,36,8), [572,336])}
+  <!-- radio -->
+  ${g("radio", `<rect x="428" y="364" width="144" height="42" rx="7" fill="#0f1012" stroke="#3a3f46" stroke-width="2"/><rect x="458" y="373" width="84" height="16" rx="3" fill="#1f3a4f"/><text x="500" y="385" text-anchor="middle" font-size="9" font-family="ui-monospace,monospace" fill="#8fd3ff">FM 101.3</text>
+    <circle cx="442" cy="385" r="8" fill="#2c3036" stroke="url(#chrome)" stroke-width="1.5"/><circle cx="558" cy="385" r="8" fill="#2c3036" stroke="url(#chrome)" stroke-width="1.5"/>${[0,1,2,3,4,5].map(i=>`<rect x="${462+i*13}" y="394" width="10" height="6" rx="2" fill="#2f3339"/>`).join("")}`, R(428,364,144,42,7), [580,372])}
+  <!-- varmepanel -->
+  ${g("varme", `<rect x="428" y="416" width="144" height="46" rx="9" fill="#1a1c20"/>${[0,1,2,3].map(i=>{const x=444+i*36;return `<rect x="${x-2}" y="426" width="4" height="26" rx="2" fill="#0c0d0f"/><rect x="${x-9}" y="${430+[10,4,14,8][i]}" width="18" height="10" rx="3" fill="#cfd3d8"/>`}).join("")}<rect x="432" y="420" width="6" height="38" rx="3" fill="#2f6fd6" opacity=".7"/><rect x="562" y="420" width="6" height="38" rx="3" fill="#e0453a" opacity=".7"/>`, R(428,416,144,46,9), [580,428])}
+  <!-- passasjerside -->
+  <path d="M640 372h220c10 0 16 6 16 16v4H624v-4c0-10 6-16 16-16z" fill="#33373d" opacity=".7"/>
+  ${g("hanskerom", `<path d="M650 404h210c10 0 16 6 16 16v28c0 10-6 16-16 16H650c-10 0-16-6-16-16v-28c0-10 6-16 16-16z" fill="#262a2f" stroke="#3a3f46" stroke-width="2"/><rect x="730" y="416" width="50" height="8" rx="4" fill="url(#chrome)"/><rect x="664" y="476" width="34" height="10" rx="4" fill="#3a3f46"/>`, R(634,404,242,82,16), [876,420])}
+  <!-- ratt-søyle og hendler -->
+  <rect x="234" y="470" width="32" height="90" rx="10" fill="#1b1d21"/>
+  ${g("hendler", `<path d="M232 462L118 444" stroke="#2c3036" stroke-width="12" stroke-linecap="round"/><path d="M268 462L382 444" stroke="#2c3036" stroke-width="12" stroke-linecap="round"/><circle cx="118" cy="444" r="9" fill="#3a3f46"/><circle cx="382" cy="444" r="9" fill="#3a3f46"/>`, `<path class="hl" d="M110 430l40 4m-40 18l40 4M350 434l40-4M350 456l40-4"/>`, [392,430])}
+  <!-- instrument -->
+  ${g("instrument", `<path d="M178 372c10-30 42-48 72-48s62 18 72 48z" fill="#23262a"/><circle cx="250" cy="398" r="40" fill="url(#chrome)"/><circle cx="250" cy="398" r="35" fill="url(#gauge)"/>
+    ${Array.from({length:13},(_,k)=>{const a=(-225+k*22.5)*Math.PI/180;return `<path d="M${250+Math.cos(a)*26} ${398+Math.sin(a)*26}L${250+Math.cos(a)*31} ${398+Math.sin(a)*31}" stroke="#fff" stroke-width="1.6" opacity=".85"/>`}).join("")}
+    <rect x="236" y="408" width="28" height="12" rx="2" fill="#2a1a10"/><text x="250" y="417" text-anchor="middle" font-size="8" font-family="ui-monospace,monospace" fill="#ffb066">3</text>
+    <path d="M250 398l-16-14" stroke="#ff7a3d" stroke-width="2.5" stroke-linecap="round"/><circle cx="250" cy="398" r="3.5" fill="#ddd"/>`, R(206,354,88,88,44), [296,368])}
+  <!-- ratt -->
+  ${g("ratt", `<circle cx="250" cy="470" r="118" fill="none" stroke="#3b4047" stroke-width="28"/><circle cx="250" cy="470" r="128" fill="none" stroke="#5b626b" stroke-width="3" opacity=".6"/><circle cx="250" cy="470" r="118" fill="none" stroke="#7a828c" stroke-width="2" stroke-dasharray="3 9" opacity=".6"/>
+    <path d="M140 482c40 8 70 20 70 40M360 482c-40 8-70 20-70 40" stroke="#33373e" stroke-width="22" stroke-linecap="round" fill="none"/><path d="M250 520v66" stroke="#33373e" stroke-width="26"/>
+    <circle cx="250" cy="500" r="48" fill="#2c3036"/><circle cx="250" cy="500" r="40" fill="#383d44"/><rect x="228" y="494" width="44" height="12" rx="5" fill="#4a5058"/><text x="250" y="527" text-anchor="middle" font-size="7" font-family="Inter,sans-serif" font-weight="700" fill="#9aa1a9" letter-spacing="1">AIRBAG</text>
+    <circle cx="198" cy="498" r="6" fill="#4a5058"/><circle cx="302" cy="498" r="6" fill="#4a5058"/>`, `<circle class="hl" cx="250" cy="470" r="134"/>`, [134,520])}
+  <!-- fotbrønn fører -->
+  <path d="M60 590c40-24 110-34 190-34s150 10 190 34l-20 130H90z" fill="#101113"/>
+  ${g("obd", `<rect x="196" y="606" width="108" height="22" rx="7" fill="#262a2f" stroke="#3a3f46" stroke-width="2"/><rect x="232" y="612" width="36" height="10" rx="3" fill="#121316"/>`, R(196,606,108,22,7), [310,617])}
+  ${g("sam", `<rect x="74" y="500" width="92" height="64" rx="8" fill="#2a2d32" stroke="#e0a400" stroke-width="2" stroke-dasharray="6 5"/>${Array.from({length:12},(_,i)=>`<rect x="${82+(i%6)*13}" y="${510+Math.floor(i/6)*16}" width="9" height="12" rx="2" fill="${["#e0453a","#2f8fe0","#e0a400","#3aa58a"][i%4]}"/>`).join("")}<rect x="82" y="546" width="76" height="10" rx="3" fill="#1a1c20"/>`, R(74,500,92,64,8), [166,504])}
+  ${g("pedaler", `<path d="M246 648h48l6 44h-60z" fill="#3a3f46"/><path d="M250 654h40M248 664h44M246 674h48" stroke="#22252a" stroke-width="3"/><rect x="318" y="652" width="22" height="48" rx="5" fill="#3a3f46"/><path d="M270 640v8M329 640v12" stroke="#2a2d31" stroke-width="5"/>`, R(240,640,100,62,8), [345,655])}
+  ${g("fotbronnF", `<path d="M166 652h66l-4 54h-66z" fill="#1d1f23"/><path d="M172 664h54M170 678h56M168 692h58" stroke="#2f8fe0" stroke-width="2" stroke-dasharray="4 5" opacity=".7"/>`, R(162,652,70,54,6), [196,650])}
+  <!-- fotbrønn passasjer -->
+  <path d="M620 590c40-22 110-30 170-30s120 8 160 30l-10 130H630z" fill="#101113"/>
+  ${g("fotbronnP", `<rect x="690" y="616" width="190" height="34" rx="10" fill="#1b1d21" stroke="#2c3035" stroke-width="2"/><rect x="760" y="626" width="50" height="14" rx="4" fill="#26292e"/>`, R(690,616,190,34,10), [880,620])}
+  <!-- midtkonsoll -->
+  <path d="M400 470h200l36 250H364z" fill="url(#cons)"/>
+  ${g("bryterrekke", `<rect x="414" y="480" width="172" height="34" rx="9" fill="#17191c"/>${[0,1,2,3,4,5].map(i=>`<rect x="${421+i*27.5}" y="486" width="22" height="22" rx="5" fill="#2f3339"/><rect x="${426+i*27.5}" y="490" width="12" height="3" rx="1.5" fill="${i===4?"#e0a400":"#8d949b"}"/>`).join("")}`, R(414,480,172,34,9), [592,490])}
+  <rect x="440" y="524" width="120" height="36" rx="8" fill="#1a1c20"/><rect x="452" y="532" width="96" height="20" rx="5" fill="#101113"/>
+  ${g("gir", `<path d="M452 572h96l10 76h-116z" fill="#1b1d21"/><path d="M466 586c20-10 48-10 68 0l4 52h-76z" fill="#0f1012"/><path d="M500 640v-62" stroke="#3a3f46" stroke-width="12" stroke-linecap="round"/><ellipse cx="500" cy="572" rx="20" ry="24" fill="#2b2f34"/><ellipse cx="496" cy="564" rx="9" ry="8" fill="#fff" opacity=".12"/><rect x="528" y="612" width="16" height="22" rx="5" fill="url(#chrome)"/><rect x="534" y="617" width="4" height="12" rx="2" fill="#2a2d31"/>`, R(442,546,116,104,12), [558,560])}
+  ${g("speil", `<rect x="486" y="656" width="28" height="16" rx="6" fill="#2f3339"/><circle cx="500" cy="664" r="4" fill="#8d949b"/>`, R(486,656,28,16,6), [520,656])}
+  ${g("handbrekk", `<path d="M488 720l4-34c2-10 14-10 16 0l4 34z" fill="#2b2f34"/><rect x="494" y="684" width="12" height="10" rx="3" fill="url(#chrome)"/>`, R(486,680,28,40,8), [520,694])}
+  <!-- seter -->
+  <path d="M0 610c60-10 110 0 140 40l20 70H0z" fill="url(#seat)"/><path d="M1000 610c-60-10-110 0-140 40l-20 70h160z" fill="url(#seat)"/>
+</svg>`;
+};
+const zoomTo = id => {
+  const svg = $("#isvg"), to = (IZONES.find(z => z.id === id) || IZONES[0]).vb; izone = id;
+  document.querySelectorAll(".ztabs button").forEach(b => b.setAttribute("aria-pressed", b.dataset.zone === id));
+  const pl = $("#parts"); if (pl) pl.innerHTML = partsHtml();
+  if (!svg) return;
+  const from = svg.getAttribute("viewBox").split(" ").map(Number), t0 = performance.now(), D = matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 380;
+  const step = now => { const k = D ? Math.min(1, (now - t0) / D) : 1, e = 1 - Math.pow(1 - k, 3);
+    const vb = from.map((v, i) => v + (to[i] - v) * e); svg.setAttribute("viewBox", vb.join(" "));
+    svg.querySelectorAll(".dot").forEach(d => d.setAttribute("r", (4.5 + 4.5 * vb[2] / 1000).toFixed(2)));
+    svg.querySelectorAll(".hl").forEach(d => d.style.strokeWidth = (1.5 + 2.5 * vb[2] / 1000).toFixed(2)); if (k < 1) requestAnimationFrame(step); };
+  requestAnimationFrame(step);
+};
+const partsHtml = () => COMPONENTS.filter(c => izone === "alt" || c.z === izone).map(c => `<button data-open="${c.id}"><i></i>${c.t.split(":")[0].split(" (")[0]}</button>`).join("");
+const sheetHtml = c => {
+  const zn = (IZONES.find(z => z.id === c.z) || IZONES[0]).t;
+  const iss = c.issues.map(([t, a]) => {
+    if (a.tip) return `<details class="issue"><summary><span class="txt">${t}<small>Tips</small></span>${chev}</summary><p>${a.tip}</p></details>`;
+    if (a.sym) return `<button class="issue" data-addsym="${a.sym}"><span class="txt">${t}<small>${st.sym.includes(a.sym) ? "Allerede lagt til – se årsakene" : "Legg til som symptom og se årsakene"}</small></span>${chev}</button>`;
+    if (a.cause) return `<a class="issue" href="#arsak-${hid(a.cause)}"><span class="txt">${t}<small>${CAUSE[a.cause].t}</small></span>${chev}</a>`;
+    return `<a class="issue" href="${a.go}"><span class="txt">${t}<small>Åpne</small></span>${chev}</a>`;
+  }).join("");
+  const tl = arr => `<ol class="tl">${arr.map(([t, d], i) => `<li><span class="n">${i+1}</span><h4>${t}</h4>${d ? `<p>${d}</p>` : ""}</li>`).join("")}</ol>`;
+  return `<div class="sheet-bg" data-close></div><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sh-t"><div class="grab"></div>
+    <div class="sh-head"><span class="ico">${ic(c.icon)}</span><div><small>${zn}</small><h2 id="sh-t">${c.t}</h2></div><button class="x" data-close aria-label="Lukk">×</button></div>
+    <p style="margin:14px 0 6px">${c.d}</p><p style="color:var(--mut);font-size:15px;margin:0"><b style="color:var(--ink)">Hvor:</b> ${c.loc}</p>
+    ${iss ? `<h3>Hva virker ikke?</h3><div class="issues">${iss}</div>` : ""}
+    ${c.check && c.check.length ? `<h3>Sjekk dette</h3>${tl(c.check)}` : ""}
+    ${c.remove && c.remove.length ? `<h3>Demontering</h3>${tl(c.remove)}` : ""}
+    ${c.plugs ? `<h3>Koblinger</h3><p style="margin:0;color:var(--mut)">${c.plugs}</p>` : ""}
+    ${c.upgrade ? `<h3>Bytte til ettermarkedsløsning</h3><div class="upg">${c.upgrade.map(([t, d]) => `<div><b>${t}</b><span>${d}</span></div>`).join("")}</div>` : ""}
+    ${c.links && c.links.length ? `<h3>Guider</h3><div class="panel rows">${c.links.map(([n, u]) => { const ext = u.startsWith("http"); return `<a class="rowlink" href="${u}" ${ext ? 'target="_blank" rel="noopener"' : ""}><span class="ico ${ext ? "web" : ""}">${ic(ext ? "link" : "chev", 18)}</span><span class="txt"><b>${n}</b>${ext ? `<small>${host(u)}</small>` : ""}</span>${chev}</a>`; }).join("")}</div>` : ""}
+  </div>`;
+};
+V.innsiden = id => {
+  const c = id && CMP[id];
+  if (c) { document.body.style.overflow = "hidden"; }
+  return `<a class="back" href="#mer">← Oppslag</a><h1>Innsiden av bilen</h1>
+  <p class="lead">Trykk på en del for å se hva den gjør, hva du kan sjekke og hvordan du tar den ut. Velg et område for å komme nærmere.</p>
+  <nav class="ztabs" aria-label="Område">${IZONES.map(z => `<button data-zone="${z.id}" aria-pressed="${izone===z.id}">${z.t}</button>`).join("")}</nav>
+  <div class="cab" style="margin-top:12px">${intSvg()}</div>
+  <div class="parts" id="parts">${partsHtml()}</div>
+  <p style="color:var(--mut);font-size:13px;margin-top:16px">Skjematisk tegning av en Roadster med venstreratt. Plasseringer bygger på instruksjonsboka, Evilution og fq101.</p>
+  ${c ? sheetHtml(c) : ""}`;
+};
+
 V.nf = () => `<h1>Fant ikke siden</h1><p><a href="#hjem">Til forsiden</a></p>`;
 
 /* ---------- ruter ---------- */
 function render(keep) {
   const h = (location.hash || "#hjem").slice(1) || "hjem";
   const [base, ...rest] = h.split("-"), arg = rest.join("-");
-  const ok = V[base] && (arg ? ["arsak","liste","akutt"].includes(base) : !["arsak","liste","nf"].includes(base));
+  const ok = V[base] && (arg ? ["arsak","liste","akutt","innsiden"].includes(base) : !["arsak","liste","nf"].includes(base));
   const y = scrollY;
+  if (base === "innsiden" && render.last === "innsiden") keep = true;
+  render.last = base;
+  document.body.style.overflow = "";
   $("#app").innerHTML = ok ? V[base](arg) : V.nf();
   nav(h);
   if (base === "symptomer") selbar();
@@ -721,6 +898,15 @@ document.addEventListener("click", e => {
   const hs = e.target.closest(".hs,.hs-l");
   if (hs && hs.matches(".hs-l")) e.preventDefault();
   if (hs) { location.hash = "#symptomer"; setTimeout(() => { const g = document.getElementById("g-" + hs.dataset.g); g && g.scrollIntoView({behavior:"smooth"}); }, 40); return; }
+  const zb = e.target.closest("[data-zone]");
+  if (zb) { zoomTo(zb.dataset.zone); return; }
+  const cm = e.target.closest("[data-cmp],[data-open]");
+  if (cm) { const id = cm.dataset.cmp || cm.dataset.open; const c = CMP[id];
+    if (cm.dataset.cmp && izone === "alt" && c.z !== "alt") { zoomTo(c.z); return; }
+    location.hash = "#innsiden-" + id; return; }
+  if (e.target.closest("[data-close]")) { location.hash = "#innsiden"; return; }
+  const as = e.target.closest("[data-addsym]");
+  if (as) { const s = as.dataset.addsym; if (!st.sym.includes(s)) { st.sym.push(s); st.lvl[s] = 2; } save(); location.hash = "#resultat"; return; }
   const blk = e.target.closest("[data-conn]");
   if (blk) { const el = document.getElementById("c-" + blk.dataset.conn); el && el.scrollIntoView({behavior:"smooth"}); return; }
   const jp = e.target.closest("[data-jump]");
@@ -780,7 +966,7 @@ document.addEventListener("click", e => {
     else { w.dataset.arm = 1; w.textContent = "Trykk igjen for å bekrefte"; }
   }
 });
-document.addEventListener("keydown", e => { const bk = e.target.closest && e.target.closest("[data-conn]"); if (bk && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); bk.dispatchEvent(new MouseEvent("click", {bubbles:true})); return; } const hs = e.target.closest && e.target.closest(".hs"); if (hs && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); hs.dispatchEvent(new MouseEvent("click", {bubbles:true})); } });
+document.addEventListener("keydown", e => { if (e.key === "Escape" && $(".sheet")) { location.hash = "#innsiden"; return; } const cmk = e.target.closest && e.target.closest("[data-cmp]"); if (cmk && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); cmk.dispatchEvent(new MouseEvent("click", {bubbles:true})); return; } const bk = e.target.closest && e.target.closest("[data-conn]"); if (bk && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); bk.dispatchEvent(new MouseEvent("click", {bubbles:true})); return; } const hs = e.target.closest && e.target.closest(".hs"); if (hs && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); hs.dispatchEvent(new MouseEvent("click", {bubbles:true})); } });
 document.addEventListener("change", e => {
   if (e.target.id === "photoin" && e.target.files[0]) {
     const f = e.target.files[0], msg = $("#photomsg"), url = URL.createObjectURL(f), img = new Image();
