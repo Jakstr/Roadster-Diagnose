@@ -213,21 +213,21 @@ details.issue p{margin:0;padding:0 16px 14px;color:var(--mut);font-weight:400}
 .jump{display:flex;gap:8px;overflow-x:auto;padding:16px 2px 4px;scrollbar-width:none}
 .jump a{flex:none;text-decoration:none;font-size:14px;font-weight:500;padding:8px 14px;border-radius:99px;background:var(--soft);white-space:nowrap}
 .jump a b{color:var(--acc);margin-left:6px}
-.group{scroll-margin-top:80px;margin-top:10px;background:var(--card);border-radius:24px;box-shadow:var(--sh)}
+.group{scroll-margin-top:80px;margin-top:10px;background:var(--card);border-radius:24px;box-shadow:var(--sh);border-left:6px solid var(--gc,var(--acc))}
 .group>summary{display:flex;align-items:center;gap:14px;padding:14px 16px;list-style:none;cursor:pointer;min-height:68px}
 .group>summary::-webkit-details-marker{display:none}
 .group .gt{flex:1}.group .gt small{display:block;color:var(--mut);font-size:13px;margin-top:2px}
-.group .gcount{flex:none;background:var(--acc);color:#fff;font-size:13px;font-weight:700;border-radius:99px;padding:2px 10px}
+.group .gcount{flex:none;background:var(--gc,var(--acc));color:#fff;font-size:13px;font-weight:700;border-radius:99px;padding:2px 10px}
 .group .chev{transition:transform .2s}.group[open] .chev{transform:rotate(90deg)}
 .group .chips{padding:2px 14px 16px}
 #groups{margin-top:18px}
 .group header{display:flex;align-items:center;gap:12px;margin-bottom:12px}
-.chips{display:flex;flex-wrap:wrap;gap:8px}
-.chip{display:inline-flex;flex-direction:column;border-radius:22px;background:var(--card);box-shadow:var(--sh);overflow:hidden;transition:background .15s}
+.chips{display:flex;flex-wrap:wrap;gap:10px}
+.chip{display:inline-flex;flex-direction:column;border-radius:16px;background:color-mix(in srgb,var(--gc,var(--acc)) 9%,var(--card));border:1.5px solid color-mix(in srgb,var(--gc,var(--acc)) 28%,transparent);border-left:6px solid var(--gc,var(--acc));overflow:hidden;transition:background .15s}
 .chip>.ct{border:0;background:transparent;cursor:pointer;text-align:left;line-height:1.35;padding:11px 16px;min-height:44px;font-size:15px}
-.chip.on{background:var(--ink);color:var(--bg);flex-basis:100%}
+.chip.on{background:var(--ink);color:var(--bg);flex-basis:100%;border-color:var(--gc,var(--acc))}
 .lvq{font-size:12.5px;font-weight:600;opacity:.65;padding:0 16px 6px}
-.chip.on>.ct::before{content:"✓";display:inline-block;margin-right:8px;color:var(--acc);font-weight:700}
+.chip.on>.ct::before{content:"✓";display:inline-block;margin-right:8px;color:var(--gc,var(--acc));font-weight:700}
 .lv{display:flex;flex-wrap:wrap;gap:4px;padding:0 6px 6px}
 .lv button{flex:1 1 auto;border:0;border-radius:99px;padding:6px 12px;font-size:13px;line-height:1.25;font-weight:600;cursor:pointer;background:color-mix(in srgb,var(--bg) 14%,transparent);color:inherit;opacity:.75;min-height:32px}
 .lv button[aria-pressed=true]{background:var(--acc);color:#fff;opacity:1}
@@ -475,6 +475,7 @@ V.hjem = () => {
   <nav class="tiles" aria-label="Hovedvalg">${T.map(([h, t, i, c, b]) => `<a class="tile2" href="#${h}" style="--tc:${c}"><span class="ti">${ic(i)}</span><b>${t}</b>${b ? `<em>${b}</em>` : ""}${chev}</a>`).join("")}</nav>`;
 };
 
+const GCOL = {start:"#f08c00", motor:"#ff5a1f", kjoling:"#e0453a", gir:"#8a63d2", el:"#d9a000", vann:"#2f8fe0", understell:"#4f8a6a"};
 const groupCount = g => g.items.filter(([id]) => st.sym.includes(id)).length;
 const jumpHtml = () => SYMPTOM_GROUPS.map(g=>`<a href="#symptomer" data-jump="${g.id}">${g.t.split(/,| og /)[0]}${groupCount(g)?`<b>${groupCount(g)}</b>`:""}</a>`).join("");
 const chip = ([id, t]) => { const on = st.sym.includes(id), l = lvlOf(id);
@@ -484,7 +485,7 @@ V.symptomer = () => `${stepper("symptomer")}<h1>Hva er galt?</h1>
   <p class="lead">Velg alt som passer og svar på spørsmålene. Jo mer du forteller, jo bedre treff.</p>
   <div class="hint"><span class="demo"><span>Nær rødt</span><span class="on">Koker</span></span>Åpne en kategori og trykk på det som passer</div>
   <div class="search" style="margin-top:20px">${ic("search")}<input id="q" type="search" placeholder="Søk – «røyk», «gir», «vått» …" autocomplete="off" aria-label="Søk i symptomer"></div>
-  <div id="groups">${SYMPTOM_GROUPS.map(g => `<details class="group" id="g-${g.id}"><summary><span class="ico">${ic(g.id)}</span><span class="gt"><h3>${g.t}</h3><small>${g.items.length} symptomer</small></span><span class="gcount" ${groupCount(g)?"":"hidden"}>${groupCount(g)}</span><span class="chev">${ic("chev",18)}</span></summary><div class="chips">${g.items.map(chip).join("")}</div></details>`).join("")}</div>
+  <div id="groups">${SYMPTOM_GROUPS.map(g => `<details class="group" id="g-${g.id}" style="--gc:${GCOL[g.id]}"><summary><span class="ico" style="background:color-mix(in srgb,var(--gc) 16%,var(--card));color:var(--gc)">${ic(g.id)}</span><span class="gt"><h3>${g.t}</h3><small>${g.items.length} symptomer</small></span><span class="gcount" ${groupCount(g)?"":"hidden"}>${groupCount(g)}</span><span class="chev">${ic("chev",18)}</span></summary><div class="chips">${g.items.map(chip).join("")}</div></details>`).join("")}</div>
   <div class="selbar" id="selbar"></div>`;
 
 function selbar() {
