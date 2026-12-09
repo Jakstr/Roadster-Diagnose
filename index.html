@@ -518,7 +518,6 @@ V.arsak = id => {
     <div class="row" style="gap:8px"><span class="tag nodot" style="background:color-mix(in srgb,${col} 18%,transparent);color:${col}">${ic(c.sys,14)} ${SYS[c.sys]}</span><span class="tag sev${c.sev}">${sevTxt[c.sev]}</span></div>
     <h1 style="margin-top:14px;font-size:clamp(32px,6vw,44px)">${c.t}</h1>
     <p>${c.desc}</p>
-    ${verdict(c.sev)}
     <div class="facts"><div><small>Gjør det selv</small>${c.diy}</div><div><small>Kostnad</small>${c.cost}</div>${c.km?`<div><small>Typisk fra</small>ca. ${c.km.toLocaleString("no")} km</div>`:""}</div>
   </div>
   ${mine.length ? `<div class="mine" style="margin-top:16px">${mine.map(k=>`<span>${SYM[k].t}<i>${lvlName(k, lvlOf(k))}</i></span>`).join("")}</div>` : ""}
