@@ -76,14 +76,15 @@ main{padding:20px 0 40px}
 a.rowlink:hover{background:color-mix(in srgb,var(--soft) 50%,transparent)}
 .rows>:first-child{border-radius:24px 24px 0 0}.rows>:last-child{border-radius:0 0 24px 24px}.rows>:only-child{border-radius:24px}
 .empty{text-align:center;padding:40px 20px}
-.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:16px}
-.tile2{position:relative;display:flex;flex-direction:column;justify-content:space-between;gap:18px;aspect-ratio:1/0.82;padding:18px;border-radius:26px;background:var(--card);box-shadow:var(--sh);text-decoration:none;transition:transform .15s}
+.tiles{display:grid;gap:14px;margin-top:18px}
+.tile2{position:relative;display:flex;align-items:center;gap:18px;min-height:clamp(120px,22vh,170px);padding:22px;border-radius:26px;background:var(--card);box-shadow:var(--sh);text-decoration:none;transition:transform .15s}
 .tile2:active{transform:scale(.97)}
-@media(min-width:700px){.tiles{grid-template-columns:repeat(4,minmax(0,1fr))}.tile2{aspect-ratio:1/1}}
+
 .tile2 .ti{width:54px;height:54px;border-radius:18px;display:grid;place-items:center;background:color-mix(in srgb,var(--tc) 15%,transparent);color:var(--tc)}
 .tile2 .ti svg{width:28px;height:28px}
-.tile2 b{font-family:"Barlow Semi Condensed",Inter,sans-serif;font-size:clamp(24px,6vw,30px);font-weight:700;line-height:1}
-.tile2 em{position:absolute;top:16px;right:16px;font-style:normal;font-size:13px;font-weight:700;color:#fff;background:var(--acc);border-radius:99px;padding:3px 10px}
+.tile2 b{flex:1;font-family:"Barlow Semi Condensed",Inter,sans-serif;font-size:clamp(24px,6.3vw,36px);font-weight:700;line-height:1.05;overflow-wrap:anywhere}
+.tile2 .ti{width:64px;height:64px;border-radius:22px}.tile2 .ti svg{width:32px;height:32px}
+.tile2 em{position:absolute;top:14px;right:16px;font-style:normal;font-size:13px;font-weight:700;color:#fff;background:var(--acc);border-radius:99px;padding:3px 10px}
 .warnpill{display:flex;align-items:center;gap:8px;margin-top:12px;padding:12px 16px;border-radius:18px;background:var(--bad-soft);color:var(--bad);font-weight:600;text-decoration:none}
 .morelink{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:18px;padding:14px;color:var(--mut);text-decoration:none;font-size:15px;font-weight:500}
 .cab{position:relative;border-radius:28px;overflow:hidden;background:#15171a;box-shadow:var(--sh)}
@@ -353,7 +354,7 @@ const ic = (k, sz) => `<svg viewBox="0 0 24 24" ${sz?`width="${sz}" height="${sz
 const chev = `<span class="chev">${ic("chev",18)}</span>`;
 const SYSCOL = {el:"#e0a400", vann:"#2f8fe0", gir:"#8a63d2", motor:"#ff5a1f", turbo:"#ff7a3d", kjol:"#e0453a", start:"#f08c00", tak:"#3aa58a", understell:"#5f6b7a", brems:"#d63b3b", lys:"#d4a300"};
 
-const NAV = [["hjem","Hjem","hjem"],["symptomer","Finn feil","symptomer"],["akutt","Akutt","akutt"],["bil","Min bil","bil"],["mer","Oppslag","mer"]];
+const NAV = [["hjem","Hjem","hjem"],["symptomer","Feilsøking","symptomer"],["akutt","Akutt","akutt"],["bil","Min bil","bil"],["mer","Info","mer"]];
 const TAB = {hjem:"hjem", symptomer:"symptomer", resultat:"symptomer", arsak:"symptomer", rapport:"symptomer", akutt:"akutt", bil:"bil", logg:"bil", backup:"bil",
   mer:"mer", feil:"mer", sam:"mer", innsiden:"mer", sjekklister:"mer", liste:"mer", display:"mer", koder:"mer", spesifikasjoner:"mer", kilder:"mer"};
 function nav(cur) {
@@ -454,15 +455,12 @@ V.hjem = () => {
   const n = st.sym.length, oil = dues()[0], eu = euLeft();
   const warn = [!oil.none && oil.state === "over" ? ["Oljeskift forfalt", "#logg"] : null, eu != null && eu < 0 ? ["EU-kontroll forfalt", "#bil"] : null].filter(Boolean);
   const T = [
-    ["symptomer", "Finn feil", "symptomer", "var(--acc)", n ? `${n} valgt` : ""],
-    ["akutt", "Akutt", "akutt", "#d63b3b", ""],
-    ["innsiden", "Innsiden", "bil", "#2f8fe0", ""],
-    ["bil", "Min bil", "logg", "#3aa58a", ""],
+    ["bil", "Min bil", "bil", "#3aa58a", ""],
+    ["mer", "Informasjonsbase", "mer", "#2f8fe0", ""],
+    ["symptomer", "Feilsøking", "symptomer", "var(--acc)", n ? `${n} valgt` : ""],
   ];
-  return `<a class="stage small" href="#bil" style="display:block;margin-top:6px;--car:${carColor()}" aria-label="Min bil">${st.photo ? `<img class="photo" src="${st.photo}" alt="Bilde av bilen din">` : carSvg()}</a>
-  ${warn.map(([t, h]) => `<a class="warnpill" href="${h}">${ic("akutt", 16)} ${t}</a>`).join("")}
-  <nav class="tiles" aria-label="Hovedvalg">${T.map(([h, t, i, c, b]) => `<a class="tile2" href="#${h}" style="--tc:${c}"><span class="ti">${ic(i)}</span><b>${t}</b>${b ? `<em>${b}</em>` : ""}</a>`).join("")}</nav>
-  <a class="morelink" href="#mer">Oppslag: feil, koder, SAM, sjekklister ${chev}</a>`;
+  return `${warn.map(([t, h]) => `<a class="warnpill" href="${h}">${ic("akutt", 16)} ${t}</a>`).join("")}
+  <nav class="tiles" aria-label="Hovedvalg">${T.map(([h, t, i, c, b]) => `<a class="tile2" href="#${h}" style="--tc:${c}"><span class="ti">${ic(i)}</span><b>${t}</b>${b ? `<em>${b}</em>` : ""}${chev}</a>`).join("")}</nav>`;
 };
 
 const groupCount = g => g.items.filter(([id]) => st.sym.includes(id)).length;
@@ -527,7 +525,7 @@ V.arsak = id => {
 };
 
 const ringP = (d, n) => `<span class="ring" style="--p:${n?Math.round(d/n*100):0};width:46px;height:46px"><span style="width:36px;height:36px;font-size:12px">${d}/${n}</span></span>`;
-V.sjekklister = () => `<a class="back" href="#mer">← Oppslag</a><h1>Sjekklister</h1><p class="lead">Kryss av underveis – fremdriften huskes på denne enheten.</p>
+V.sjekklister = () => `<a class="back" href="#mer">← Informasjonsbase</a><h1>Sjekklister</h1><p class="lead">Kryss av underveis – fremdriften huskes på denne enheten.</p>
   <div class="panel rows" style="margin-top:20px">${CHECKLISTS.map(l => { const d = Object.values(st.lists[l.id]||{}).filter(Boolean).length; return `<a class="rowlink" href="#liste-${l.id}"><span class="ico">${ic(l.id)}</span><span class="txt"><b>${l.t}</b><small>${l.d}</small></span>${ringP(d,l.items.length)}</a>`; }).join("")}</div>`;
 
 V.liste = id => {
@@ -539,11 +537,11 @@ V.liste = id => {
   ${d ? `<div class="cta"><button class="btn sm" id="lrst" data-l="${l.id}">Nullstill listen</button></div>` : ""}`;
 };
 
-V.display = () => `<a class="back" href="#mer">← Oppslag</a><h1>Display og varsellys</h1><p class="lead">Hva prøver bilen å si deg?</p>
+V.display = () => `<a class="back" href="#mer">← Informasjonsbase</a><h1>Display og varsellys</h1><p class="lead">Hva prøver bilen å si deg?</p>
   <div class="panel rows flat" style="margin-top:20px">${DISPLAY.map(d => `<div class="drow"><span class="disp" ${d.code.length>6?'style="font-size:11px;letter-spacing:-1px"':""}>${d.code}</span><span class="txt"><b>${d.t}</b><small>${d.m}</small>
   ${d.sym.length||d.causes.length?`<span class="acts">${d.sym.map(s => `<button class="btn sm ${st.sym.includes(s)?"":"acc"}" data-add="${s}">${st.sym.includes(s)?"✓ Lagt til":"Legg til symptom"}</button>`).join("")}${d.causes.map(c => `<a class="btn sm" href="#arsak-${hid(c)}">${CAUSE[c].t}</a>`).join("")}</span>`:""}</span></div>`).join("")}</div>`;
 
-V.koder = () => `<a class="back" href="#mer">← Oppslag</a><h1>Feilkoder</h1><p class="lead">smart brukte mange egne koder, så generiske OBD-II-forklaringer er bare et hint. Merkede koder er kjent på 450/Roadster.</p>
+V.koder = () => `<a class="back" href="#mer">← Informasjonsbase</a><h1>Feilkoder</h1><p class="lead">smart brukte mange egne koder, så generiske OBD-II-forklaringer er bare et hint. Merkede koder er kjent på 450/Roadster.</p>
   <div class="search" style="margin:20px 0 16px">${ic("search")}<input id="cq" type="search" placeholder="Skriv kode, f.eks. P0300" autocomplete="off" aria-label="Søk i koder"></div>
   <div class="panel rows flat" id="clist"></div>`;
 function codeList(q) {
@@ -552,7 +550,7 @@ function codeList(q) {
   $("#clist").innerHTML = rows.length ? rows.map(([c, t, cs, n]) => `<div class="drow"><span class="code" style="width:58px;flex:none;padding-top:2px">${c}</span><span class="txt"><b style="font-weight:500">${t}</b>${n?`<small style="color:var(--acc)">${n}</small>`:""}${cs.length?`<span class="acts">${cs.map(x=>`<a class="btn sm" href="#arsak-${hid(x)}">${CAUSE[x].t}</a>`).join("")}</span>`:""}</span></div>`).join("") : `<div style="color:var(--mut)">Ingen treff på «${esc(q)}». Bruk symptomene – eller få bilen lest med MB Star.</div>`;
 }
 
-V.spesifikasjoner = () => `<a class="back" href="#mer">← Oppslag</a><h1>Spesifikasjoner</h1><p class="lead">Nøkkeltall og hvor ting sitter. Kontroller alltid mot instruksjonsboka.</p>
+V.spesifikasjoner = () => `<a class="back" href="#mer">← Informasjonsbase</a><h1>Spesifikasjoner</h1><p class="lead">Nøkkeltall og hvor ting sitter. Kontroller alltid mot instruksjonsboka.</p>
   <div class="panel rows flat" style="margin-top:20px">${SPECS.map(([k, v]) => `<div class="kv"><b>${k}</b><span>${v}</span></div>`).join("")}</div>`;
 
 V.bil = () => { const p = st.profile, oil = dues()[0];
@@ -593,7 +591,7 @@ V.rapport = () => `${stepper("rapport")}<h1>Rapport til verksted</h1><p class="l
   <textarea class="inp" id="rep" readonly style="margin-top:20px;min-height:360px;font-family:ui-monospace,Menlo,monospace;font-size:14px;border-radius:24px;padding:18px;background:var(--card);box-shadow:var(--sh)">${esc(report())}</textarea>
   <div class="cta"><button class="btn acc" id="cp">Kopier rapport</button><span style="color:var(--mut);font-size:14px;align-self:center" id="cpm"></span></div>`;
 
-V.mer = () => `<h1>Oppslag</h1><p class="lead">Slå opp feil, lamper, koder og tall – uten å starte en feilsøking.</p>
+V.mer = () => `<h1>Informasjonsbase</h1><p class="lead">Slå opp feil, lamper, koder og tall – uten å starte en feilsøking.</p>
   <div class="panel rows" style="margin-top:20px">
   ${[["innsiden","Innsiden av bilen","Trykk på dashbordet, radioen, SAM og mer","bil"],["feil","Alle kjente feil",`${CAUSES.length} feil med tester og løsninger`,"forebygg"],["sam","SAM-enheten","Kontaktene og hva de styrer","el"],["sjekklister","Sjekklister","Bruktbil, vannlekkasje, EU-kontroll, vedlikehold","sjekklister"],["display","Display og varsellys","Tre streker, seks streker, nøkkelsymbol …","display"],["koder","Feilkoder","Søk i OBD-koder","koder"],["spesifikasjoner","Spesifikasjoner","Olje, batteri, dekktrykk, hvor ting sitter","spesifikasjoner"],["kilder","Kilder og om appen","Hvor informasjonen kommer fra","kilder"]].map(([h,t,d,i])=>`<a class="rowlink" href="#${h}"><span class="ico">${ic(i)}</span><span class="txt"><b>${t}</b><small>${d}</small></span>${chev}</a>`).join("")}</div>`;
 
@@ -601,11 +599,11 @@ const SYSORDER = ["el","vann","start","motor","turbo","kjol","gir","lys","tak","
 const feilList = q => { q = (q || "").trim().toLowerCase();
   return SYSORDER.map(s => { const cs = CAUSES.filter(c => c.sys === s && (!q || (c.t + " " + c.desc).toLowerCase().includes(q)));
     return cs.length ? `<section class="sec" style="margin-top:24px"><header style="display:flex;align-items:center;gap:10px;margin-bottom:10px"><span class="ico" style="width:34px;height:34px;background:color-mix(in srgb,${SYSCOL[s]} 16%,var(--card));color:${SYSCOL[s]}">${ic(s,18)}</span><h3>${SYS[s]}</h3></header><div class="panel rows flat">${cs.map(c => `<a class="rowlink" href="#arsak-${hid(c.id)}"><span class="txt"><b>${c.t}</b></span><span class="tag sev${c.sev}">${sevTxt[c.sev]}</span></a>`).join("")}</div></section>` : ""; }).join("") || `<p style="color:var(--mut);margin-top:20px">Ingen treff.</p>`; };
-V.feil = () => `<a class="back" href="#mer">← Oppslag</a><h1>Alle kjente feil</h1><p class="lead">Gruppert etter system. Fargen viser hvor alvorlig feilen er.</p>
+V.feil = () => `<a class="back" href="#mer">← Informasjonsbase</a><h1>Alle kjente feil</h1><p class="lead">Gruppert etter system. Fargen viser hvor alvorlig feilen er.</p>
   <div class="search" style="margin-top:20px">${ic("search")}<input id="fq" type="search" placeholder="Søk, f.eks. «clutch» eller «lekkasje»" autocomplete="off" aria-label="Søk i feil"></div>
   <div id="flist">${feilList("")}</div>`;
 
-V.kilder = () => `<a class="back" href="#mer">← Oppslag</a><h1>Kilder og om appen</h1>
+V.kilder = () => `<a class="back" href="#mer">← Informasjonsbase</a><h1>Kilder og om appen</h1>
   <p class="lead">Uoffisiell hjelpeapp for smart roadster (452), ikke tilknyttet smart eller Mercedes-Benz. Informasjonen er samlet fra entusiastsider, kjøpsguider og britisk kontrollstatistikk. Priser er britiske estimater. Bremser, styring og sikkerhetsutstyr bør sjekkes av verksted.</p>
   <div class="panel rows" style="margin-top:20px">${SOURCES.map(([t, u]) => `<a class="rowlink" href="${u}" target="_blank" rel="noopener"><span class="ico">${ic("link",18)}</span><span class="txt"><b>${t}</b><small>${host(u)}</small></span>${chev}</a>`).join("")}</div>
   <section class="sec"><h3>Dine data</h3><p style="color:var(--mut);font-size:15px;margin:6px 0 12px">Alt lagres lokalt i nettleseren.</p>
@@ -692,7 +690,7 @@ const samSvg = () => {
     ${blocks}
   </svg>`;
 };
-V.sam = () => `<a class="back" href="#mer">← Oppslag</a><h1>SAM-enheten</h1>
+V.sam = () => `<a class="back" href="#mer">← Informasjonsbase</a><h1>SAM-enheten</h1>
   <p class="lead">SAM er bilens sikringsboks og elektroniske sentral. Den styrer nesten alt elektrisk og sitter under dashbordet på førersiden.</p>
   <section class="sec"><div class="samfig">${samSvg()}
     <div class="row" style="gap:14px;margin-top:12px;font-size:13px;color:var(--mut)">${Object.entries(SAMCOL).map(([k,c])=>`<span style="display:inline-flex;align-items:center;gap:6px"><i style="width:10px;height:10px;border-radius:3px;background:${c}"></i>${k}</span>`).join("")}</div>
@@ -839,7 +837,7 @@ const sheetHtml = c => {
 V.innsiden = id => {
   const c = id && CMP[id];
   if (c) { document.body.style.overflow = "hidden"; }
-  return `<a class="back" href="#mer">← Oppslag</a><h1>Innsiden av bilen</h1>
+  return `<a class="back" href="#mer">← Informasjonsbase</a><h1>Innsiden av bilen</h1>
   <p class="lead">Trykk på en del for å se hva den gjør, hva du kan sjekke og hvordan du tar den ut. Velg et område for å komme nærmere.</p>
   <nav class="ztabs" aria-label="Område">${IZONES.map(z => `<button data-zone="${z.id}" aria-pressed="${izone===z.id}">${z.t}</button>`).join("")}</nav>
   <div class="cab" style="margin-top:12px">${intSvg()}</div>
