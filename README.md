@@ -12,6 +12,10 @@ En uoffisiell feilsøkingsapp for smart roadster og roadster-coupé (452), 2003�
 - **Feilkoder** – søkbare OBD-koder koblet til sannsynlige årsaker.
 - **Spesifikasjoner** – olje, batteri, dekktrykk og hvor ting sitter.
 - **Servicelogg** – før inn service og reparasjoner; appen regner ut neste oljeskift m.m.
+- **Innsiden, Motorrommet og Under bilen** – klikkbare tegninger med zoom; hver del har sjekk, demontering, verktøy og guider.
+- **Verktøy og deler + handleliste** – legg det du trenger for en jobb rett i handlelista.
+- **Momenter og væsker** – kildebelagte tall for olje, kjølevæske, girolje og tiltrekkingsmomenter.
+- **Reparasjonslogg** – hva var feil, hva løste det, kostnad, deler og bilder.
 - **Eget bilde** – bruk et bilde av din egen bil på forsiden (lagres bare lokalt).
 - **Sikkerhetskopi** – eksporter/importer alle data som tekst.
 
@@ -25,7 +29,9 @@ Den er en statisk side uten byggesteg. Åpne `index.html` i nettleseren, eller s
 ## Filer
 
 - `index.html` – grensesnitt, stil og logikk
-- `data.js` – kunnskapsbasen (symptomer, årsaker, tester, koder, sjekklister, kilder)
+- `data.js` – kunnskapsbasen (symptomer, årsaker, tester, koder, sjekklister, verktøy, momenter, kilder)
+- `interior.js` – komponentene i kupeen
+- `scenes.js` – komponentene i motorrommet og under bilen
 
 Nye feil legges inn i `CAUSES` i `data.js`, med symptomvekter fra 1 til 3 og testene som steg.
 

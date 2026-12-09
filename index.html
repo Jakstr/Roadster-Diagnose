@@ -76,6 +76,20 @@ main{padding:20px 0 40px}
 a.rowlink:hover{background:color-mix(in srgb,var(--soft) 50%,transparent)}
 .rows>:first-child{border-radius:24px 24px 0 0}.rows>:last-child{border-radius:0 0 24px 24px}.rows>:only-child{border-radius:24px}
 .empty{text-align:center;padding:40px 20px}
+.tp{display:grid;gap:8px}
+.tp h4{margin:12px 0 2px;font-size:14px;color:var(--mut);font-weight:600}
+.tpi{display:flex;align-items:center;gap:12px;padding:10px 12px 10px 16px;border-radius:16px;background:var(--card);box-shadow:var(--sh)}
+.tpi span{flex:1;font-size:15px}
+.tpi button{flex:none;border:0;border-radius:99px;min-height:36px;padding:0 14px;font-size:13px;font-weight:600;cursor:pointer;background:var(--soft)}
+.tpi button.in{background:var(--ok-soft);color:var(--ok)}
+.fixcard{padding:16px 18px}
+.fixcard .ph{display:flex;gap:8px;margin-top:10px;overflow-x:auto}
+.fixcard .ph img{width:96px;height:96px;object-fit:cover;border-radius:14px;flex:none}
+.tbl{width:100%;border-collapse:collapse}
+.tbl td{padding:12px 16px;border-top:1px solid var(--line);vertical-align:top}
+.tbl tr:first-child td{border-top:0}
+.tbl td:nth-child(2){white-space:nowrap;font-weight:700;text-align:right}
+.tbl small{display:block;color:var(--mut);font-size:13px;margin-top:2px}
 .tiles{display:grid;gap:14px;margin-top:18px}
 .tile2{position:relative;display:flex;align-items:center;gap:18px;min-height:clamp(120px,22vh,170px);padding:22px;border-radius:26px;background:var(--card);box-shadow:var(--sh);text-decoration:none;transition:transform .15s}
 .tile2:active{transform:scale(.97)}
@@ -289,14 +303,15 @@ textarea.inp{min-height:120px;resize:vertical}
 
 <script src="data.js"></script>
 <script src="interior.js"></script>
+<script src="scenes.js"></script>
 <script>
 {
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const KEY = "roadster-diagnose-v1";
-const blank = () => ({ profile: {model:"",power:"",year:"",km:"",notes:"",color:"",eu:""}, sym: [], lvl: {}, det: {}, tests: {}, lists: {}, log: [], photo: "" });
+const blank = () => ({ profile: {model:"",power:"",year:"",km:"",notes:"",color:"",eu:""}, sym: [], lvl: {}, det: {}, tests: {}, lists: {}, log: [], photo: "", shop: [], fixes: [] });
 let st = blank();
-const load = raw => { const o = Object.assign(blank(), JSON.parse(raw)); o.profile = Object.assign(blank().profile, o.profile); ['lvl','det','tests','lists'].forEach(k => o[k] = o[k] && typeof o[k] === 'object' ? o[k] : {}); o.sym = Array.isArray(o.sym) ? o.sym : []; o.log = Array.isArray(o.log) ? o.log : []; o.photo = typeof o.photo === 'string' && o.photo.startsWith('data:image/') ? o.photo : ''; return o; };
+const load = raw => { const o = Object.assign(blank(), JSON.parse(raw)); o.profile = Object.assign(blank().profile, o.profile); ['lvl','det','tests','lists'].forEach(k => o[k] = o[k] && typeof o[k] === 'object' ? o[k] : {}); o.sym = Array.isArray(o.sym) ? o.sym : []; o.log = Array.isArray(o.log) ? o.log : []; o.shop = Array.isArray(o.shop) ? o.shop : []; o.fixes = Array.isArray(o.fixes) ? o.fixes : []; o.photo = typeof o.photo === 'string' && o.photo.startsWith('data:image/') ? o.photo : ''; return o; };
 try { const raw = localStorage.getItem(KEY); if (raw) st = load(raw); } catch (e) {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); return true; } catch (e) { return false; } };
 const pad = n => String(n).padStart(2, '0');
@@ -364,7 +379,7 @@ const SYSCOL = {el:"#e0a400", vann:"#2f8fe0", gir:"#8a63d2", motor:"#ff5a1f", tu
 
 const NAV = [["hjem","Hjem","hjem"],["symptomer","Feilsøking","symptomer"],["bil","Min bil","bil"],["mer","Info","mer"]];
 const TAB = {hjem:"hjem", symptomer:"symptomer", resultat:"symptomer", arsak:"symptomer",  bil:"bil", logg:"bil", backup:"bil",
-  mer:"mer", feil:"mer", sam:"mer", innsiden:"mer", sjekklister:"mer", liste:"mer", display:"mer", koder:"mer", spesifikasjoner:"mer", kilder:"mer"};
+  mer:"mer", feil:"mer", sam:"mer", innsiden:"mer", motorrom:"mer", under:"mer", momenter:"mer", handleliste:"bil", reparasjoner:"bil", sjekklister:"mer", liste:"mer", display:"mer", koder:"mer", spesifikasjoner:"mer", kilder:"mer"};
 function nav(cur) {
   const act = TAB[cur.split("-")[0]] || "hjem", n = st.sym.length;
   const item = (id, t, icon, top) => `<a href="#${id}" ${act===id?'aria-current="page"':''}>${top?"":ic(icon)}${t}${id==="symptomer"&&n?(top?` · ${n}`:`<span class="badge">${n}</span>`):""}</a>`;
@@ -524,6 +539,8 @@ V.arsak = id => {
   <ol class="tl">${c.steps.map(([h, d], i) => `<li class="${t[i]||""}"><span class="n">${t[i]==="ok"?ic("check",18):t[i]==="fail"?"!":i+1}</span><h4>${h}</h4><p>${d}</p>
     <div class="seg" data-c="${c.id}" data-i="${i}"><button class="k" data-v="ok" aria-pressed="${t[i]==="ok"}">OK</button><button class="f" data-v="fail" aria-pressed="${t[i]==="fail"}">Fant feil</button></div></li>`).join("")}</ol></section>
   <div class="fix"><span class="ico">${ic("forebygg")}</span><div><b>Løsning</b><div style="margin-top:2px">${c.fix}</div></div></div>
+  ${(() => { const T = TOOLS[c.id]; return T ? `<section class="sec">${toolsHtml(T.tools, T.parts, c.t).replace("<h3>", "<h2 style=\"margin-bottom:14px\">").replace("</h3>", "</h2>")}</section>` : ""; })()}
+  ${(() => { const f = st.fixes.filter(x => x.cause === c.id); return `<div class="cta"><button class="btn acc" data-fixed="${c.id}">Jeg har fikset dette</button>${f.length ? `<a class="btn sm ghost" href="#reparasjoner">Fikset ${f.length} gang${f.length > 1 ? "er" : ""} før – se loggen</a>` : ""}</div>`; })()}
   ${SAM_CONN.some(k => k.causes.includes(c.id)) ? `<a class="panel prof sec" href="#sam" style="margin-top:14px"><span class="ico">${ic("el")}</span><span class="txt"><b>Sjekk SAM-kontaktene</b><small style="color:var(--mut);font-size:14px">${SAM_CONN.filter(k => k.causes.includes(c.id)).map(k => k.id).join(", ")} – se oversikt og koblingstabell</small></span>${chev}</a>` : ""}
   <section class="sec"><h2>Guider og videoer</h2><div class="panel rows">
     ${links.map(([n,u])=>`<a class="rowlink" href="${u}" target="_blank" rel="noopener"><span class="ico web">${ic("link",18)}</span><span class="txt"><b>${n}</b><small>${host(u)}</small></span>${chev}</a>`).join("")}
@@ -579,12 +596,14 @@ V.bil = () => { const p = st.profile, oil = dues()[0];
   <p style="color:var(--mut);font-size:13px;margin:12px 4px 0" id="saved">Lagres automatisk.</p></div></section>
   <section class="sec"><div class="panel rows">
     <a class="rowlink" href="#logg"><span class="ico">${ic("logg")}</span><span class="txt"><b>Servicelogg</b><small>${oil.none ? "Før inn service – få varsel om neste oljeskift" : "Oljeskift " + oil.txt}</small></span>${chev}</a>
+    <a class="rowlink" href="#reparasjoner"><span class="ico">${ic("forebygg")}</span><span class="txt"><b>Reparasjonslogg</b><small>${st.fixes.length ? st.fixes.length + " reparasjoner lagret" : "Hva var feil, og hva løste det"}</small></span>${chev}</a>
+    <a class="rowlink" href="#handleliste"><span class="ico">${ic("rapport")}</span><span class="txt"><b>Handleliste</b><small>${st.shop.length ? st.shop.filter(x => !x.done).length + " igjen å skaffe" : "Verktøy og deler du trenger"}</small></span>${chev}</a>
     <a class="rowlink" href="#backup"><span class="ico">${ic("backup")}</span><span class="txt"><b>Sikkerhetskopi</b><small>Flytt dataene til en ny telefon</small></span>${chev}</a>
   </div></section>`; };
 
 V.mer = () => `<h1>Informasjonsbase</h1><p class="lead">Slå opp feil, lamper, koder og tall – uten å starte en feilsøking.</p>
   <div class="panel rows" style="margin-top:20px">
-  ${[["innsiden","Innsiden av bilen","Trykk på dashbordet, radioen, SAM og mer","bil"],["feil","Alle kjente feil",`${CAUSES.length} feil med tester og løsninger`,"forebygg"],["sam","SAM-enheten","Kontaktene og hva de styrer","el"],["sjekklister","Sjekklister","Bruktbil, vannlekkasje, EU-kontroll, vedlikehold","sjekklister"],["display","Display og varsellys","Tre streker, seks streker, nøkkelsymbol …","display"],["koder","Feilkoder","Søk i OBD-koder","koder"],["spesifikasjoner","Spesifikasjoner","Olje, batteri, dekktrykk, hvor ting sitter","spesifikasjoner"],["kilder","Kilder og om appen","Hvor informasjonen kommer fra","kilder"]].map(([h,t,d,i])=>`<a class="rowlink" href="#${h}"><span class="ico">${ic(i)}</span><span class="txt"><b>${t}</b><small>${d}</small></span>${chev}</a>`).join("")}</div>`;
+  ${[["innsiden","Innsiden av bilen","Trykk på dashbordet, radioen, SAM og mer","bil"],["motorrom","Motorrommet","Turbo, tennspole, plugger, intercooler og mer","motor"],["under","Under bilen","Clutch-aktuator, bremser, fjærer og eksos","understell"],["momenter","Momenter og væsker","Olje, kjølevæske, girolje og tiltrekkingsmomenter","spesifikasjoner"],["feil","Alle kjente feil",`${CAUSES.length} feil med tester og løsninger`,"forebygg"],["sam","SAM-enheten","Kontaktene og hva de styrer","el"],["sjekklister","Sjekklister","Bruktbil, vannlekkasje, EU-kontroll, vedlikehold","sjekklister"],["display","Display og varsellys","Tre streker, seks streker, nøkkelsymbol …","display"],["koder","Feilkoder","Søk i OBD-koder","koder"],["spesifikasjoner","Spesifikasjoner","Olje, batteri, dekktrykk, hvor ting sitter","spesifikasjoner"],["kilder","Kilder og om appen","Hvor informasjonen kommer fra","kilder"]].map(([h,t,d,i])=>`<a class="rowlink" href="#${h}"><span class="ico">${ic(i)}</span><span class="txt"><b>${t}</b><small>${d}</small></span>${chev}</a>`).join("")}</div>`;
 
 const SYSORDER = ["el","vann","start","motor","turbo","kjol","gir","lys","tak","understell","brems"];
 const feilList = q => { q = (q || "").trim().toLowerCase();
@@ -687,10 +706,15 @@ V.sam = () => `<a class="back" href="#mer">← Informasjonsbase</a><h1>SAM-enhet
   <p style="color:var(--mut);font-size:13px">Gjelder bare Roadster (452) – fortwo har annen SAM-kobling. Sammendraget bygger på fq101 og Evilution.</p>`;
 
 /* ---------- interiør ---------- */
-let izone = "alt";
-const CMP = Object.fromEntries(COMPONENTS.map(c => [c.id, c]));
+let scn = "innsiden";
+COMPONENTS.forEach(c => c.scene = "innsiden"); MCOMPONENTS.forEach(c => c.scene = "motorrom"); UCOMPONENTS.forEach(c => c.scene = "under");
+const CMP = Object.fromEntries([...COMPONENTS, ...MCOMPONENTS, ...UCOMPONENTS].map(c => [c.id, c]));
+const mkG = z => { const dr = (4.5 + 4.5 * z.vb[2] / 1000).toFixed(2);
+  return { g: (id, inner, hl, dot) => `<g class="cmp" tabindex="0" role="button" data-cmp="${id}" aria-label="${CMP[id].t}">${inner}${hl}${dot ? `<circle class="dot" cx="${dot[0]}" cy="${dot[1]}" r="${dr}"/>` : ""}</g>`,
+    R: (x, y, w, hh, r) => `<rect class="hl" x="${x-6}" y="${y-6}" width="${w+12}" height="${hh+12}" rx="${(r||10)+6}"/>`,
+    P: d => `<path class="hl" d="${d}" fill="none"/>`, C: (cx, cy, r) => `<circle class="hl" cx="${cx}" cy="${cy}" r="${r}"/>` }; };
 const intSvg = () => {
-  const z = IZONES.find(x => x.id === izone) || IZONES[0];
+  const z = IZONES.find(x => x.id === SC[scn].z) || IZONES[0];
   const dr = (4.5 + 4.5 * z.vb[2] / 1000).toFixed(2);
   const g = (id, inner, hl, dot) => `<g class="cmp" tabindex="0" role="button" data-cmp="${id}" aria-label="${CMP[id].t}">${inner}${hl}${dot ? `<circle class="dot" cx="${dot[0]}" cy="${dot[1]}" r="${dr}"/>` : ""}</g>`;
   const R = (x, y, w, hh, r) => `<rect class="hl" x="${x-6}" y="${y-6}" width="${w+12}" height="${hh+12}" rx="${(r||10)+6}"/>`;
@@ -781,7 +805,7 @@ const intSvg = () => {
 </svg>`;
 };
 const zoomTo = id => {
-  const svg = $("#isvg"), to = (IZONES.find(z => z.id === id) || IZONES[0]).vb; izone = id;
+  const svg = $("#isvg"), to = (SC[scn].zones.find(z => z.id === id) || SC[scn].zones[0]).vb; SC[scn].z = id;
   document.querySelectorAll(".ztabs button").forEach(b => b.setAttribute("aria-pressed", b.dataset.zone === id));
   const pl = $("#parts"); if (pl) pl.innerHTML = partsHtml();
   if (!svg) return;
@@ -792,9 +816,9 @@ const zoomTo = id => {
     svg.querySelectorAll(".hl").forEach(d => d.style.strokeWidth = (1.5 + 2.5 * vb[2] / 1000).toFixed(2)); if (k < 1) requestAnimationFrame(step); };
   requestAnimationFrame(step);
 };
-const partsHtml = () => COMPONENTS.filter(c => izone === "alt" || c.z === izone).map(c => `<button data-open="${c.id}"><i></i>${c.t.split(":")[0].split(" (")[0]}</button>`).join("");
+const partsHtml = () => SC[scn].comps.filter(c => SC[scn].z === "alt" || c.z === SC[scn].z).map(c => `<button data-open="${c.id}"><i></i>${c.t.split(":")[0].split(" (")[0]}</button>`).join("");
 const sheetHtml = c => {
-  const zn = (IZONES.find(z => z.id === c.z) || IZONES[0]).t;
+  const zs = SC[c.scene].zones, zn = (zs.find(z => z.id === c.z) || zs[0]).t;
   const iss = c.issues.map(([t, a]) => {
     if (a.tip) return `<details class="issue"><summary><span class="txt">${t}<small>Tips</small></span>${chev}</summary><p>${a.tip}</p></details>`;
     if (a.sym) return `<button class="issue" data-addsym="${a.sym}"><span class="txt">${t}<small>${st.sym.includes(a.sym) ? "Allerede lagt til – se årsakene" : "Legg til som symptom og se årsakene"}</small></span>${chev}</button>`;
@@ -810,20 +834,152 @@ const sheetHtml = c => {
     ${c.remove && c.remove.length ? `<h3>Demontering</h3>${tl(c.remove)}` : ""}
     ${c.plugs ? `<h3>Koblinger</h3><p style="margin:0;color:var(--mut)">${c.plugs}</p>` : ""}
     ${c.upgrade ? `<h3>Bytte til ettermarkedsløsning</h3><div class="upg">${c.upgrade.map(([t, d]) => `<div><b>${t}</b><span>${d}</span></div>`).join("")}</div>` : ""}
+    ${toolsHtml(c.tools, c.parts, c.t)}
     ${c.links && c.links.length ? `<h3>Guider</h3><div class="panel rows">${c.links.map(([n, u]) => { const ext = u.startsWith("http"); return `<a class="rowlink" href="${u}" ${ext ? 'target="_blank" rel="noopener"' : ""}><span class="ico ${ext ? "web" : ""}">${ic(ext ? "link" : "chev", 18)}</span><span class="txt"><b>${n}</b>${ext ? `<small>${host(u)}</small>` : ""}</span>${chev}</a>`; }).join("")}</div>` : ""}
   </div>`;
 };
-V.innsiden = id => {
-  const c = id && CMP[id];
+const inShop = t => st.shop.some(x => x.t === t);
+const toolsHtml = (tools, parts, from) => {
+  tools = tools || []; parts = parts || [];
+  if (!tools.length && !parts.length) return "";
+  const row = t => `<div class="tpi"><span>${t}</span><button data-shop="${esc(t)}" data-from="${esc(from)}" class="${inShop(t) ? "in" : ""}">${inShop(t) ? "✓ På lista" : "+ Handleliste"}</button></div>`;
+  return `<h3>Verktøy og deler</h3><div class="tp">${tools.length ? `<h4>Verktøy</h4>${tools.map(row).join("")}` : ""}${parts.length ? `<h4>Deler og forbruk</h4>${parts.map(row).join("")}` : ""}</div>
+    <div class="cta" style="margin-top:12px"><button class="btn sm" data-shopall="${esc(from)}">Legg alt i handlelista</button><a class="btn sm ghost" href="#handleliste">Åpne handlelista</a></div>`;
+};
+const DEFS2 = `<defs>
+  <linearGradient id="mt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5b6169"/><stop offset="1" stop-color="#383d43"/></linearGradient>
+  <linearGradient id="al" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c9ced4"/><stop offset="1" stop-color="#7f868e"/></linearGradient>
+  <linearGradient id="hot" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b38a6a"/><stop offset="1" stop-color="#6e4f3a"/></linearGradient>
+  <linearGradient id="rub" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b2e33"/><stop offset="1" stop-color="#16181b"/></linearGradient>
+  <radialGradient id="tyr"><stop offset=".6" stop-color="#2a2d31"/><stop offset="1" stop-color="#0e0f11"/></radialGradient>
+  <pattern id="fins" width="8" height="8" patternUnits="userSpaceOnUse"><path d="M0 4h8" stroke="#8d949b" stroke-width="1.5"/></pattern>
+  <pattern id="mesh" width="10" height="10" patternUnits="userSpaceOnUse"><circle cx="5" cy="5" r="2" fill="#0c0d0f"/></pattern>
+</defs>`;
+const motorSvg = () => {
+  const S = SC.motorrom, z = S.zones.find(x => x.id === S.z) || S.zones[0], { g, R, P, C } = mkG(z);
+  return `<svg id="isvg" viewBox="${z.vb.join(" ")}" role="img" aria-label="Motorrommet sett ovenfra">${DEFS2}
+  <rect width="1000" height="720" fill="#15171a"/>
+  <path d="M20 40h960v650H20z" fill="#1d2024" stroke="#2c3035" stroke-width="4"/>
+  <path d="M20 40h960v26H20z" fill="#2a2e33"/><text x="500" y="58" text-anchor="middle" font-size="13" font-family="Inter,sans-serif" font-weight="700" fill="#6a7078" letter-spacing="3">MOT KUPEEN</text>
+  <path d="M20 664h960v26H20z" fill="#2a2e33"/><text x="500" y="682" text-anchor="middle" font-size="13" font-family="Inter,sans-serif" font-weight="700" fill="#6a7078" letter-spacing="3">BAKERST</text>
+  ${g("motordeksel", `<rect x="250" y="80" width="500" height="34" rx="10" fill="none" stroke="#4a5058" stroke-width="3" stroke-dasharray="10 8"/><circle cx="500" cy="97" r="11" fill="url(#al)"/><path d="M494 97h12" stroke="#2a2d31" stroke-width="3"/>`, R(250,80,500,34,10), [760,97])}
+  ${g("bensinfilter", `<rect x="34" y="150" width="56" height="120" rx="10" fill="url(#mesh)" stroke="#3a3f46" stroke-width="3"/><rect x="44" y="290" width="36" height="70" rx="12" fill="#3a3f46"/><path d="M62 290v-20M62 360v30" stroke="#5b6169" stroke-width="5"/>`, R(34,150,56,240,10), [96,300])}
+  ${g("intercooler", `<rect x="110" y="200" width="190" height="230" rx="14" fill="url(#fins)" stroke="#8d949b" stroke-width="4"/><circle cx="205" cy="315" r="78" fill="#1b1e22" opacity=".85"/><circle cx="205" cy="315" r="70" fill="none" stroke="#5b6169" stroke-width="4"/>${[0,1,2,3,4].map(i=>`<path d="M205 315l${Math.cos(i*1.257)*62} ${Math.sin(i*1.257)*62}" stroke="#7f868e" stroke-width="10" stroke-linecap="round" transform="rotate(14 205 315)"/>`).join("")}<circle cx="205" cy="315" r="14" fill="url(#al)"/>`, R(110,200,190,230,14), [300,210])}
+  ${g("icslanger", `<path d="M300 400c60 0 70 80 140 120s140 40 170 40" fill="none" stroke="#111" stroke-width="30" stroke-linecap="round"/><path d="M300 400c60 0 70 80 140 120s140 40 170 40" fill="none" stroke="#2f343a" stroke-width="22" stroke-linecap="round"/><path d="M300 240c40 0 50-30 90-30h40" fill="none" stroke="#2f343a" stroke-width="22" stroke-linecap="round"/><rect x="318" y="226" width="8" height="30" rx="3" fill="url(#al)"/><rect x="320" y="386" width="8" height="30" rx="3" fill="url(#al)"/>`, P("M300 400c60 0 70 80 140 120s140 40 170 40M300 240c40 0 50-30 90-30h40"), [340,470])}
+  ${g("cyclevalve", `<rect x="346" y="196" width="34" height="40" rx="8" fill="url(#al)"/><rect x="352" y="186" width="22" height="12" rx="4" fill="#3a3f46"/>`, R(346,186,34,50,8), [386,190])}
+  <!-- motorblokk -->
+  <rect x="330" y="170" width="350" height="400" rx="34" fill="url(#mt)" stroke="#2a2d31" stroke-width="4"/>
+  <rect x="356" y="300" width="300" height="190" rx="22" fill="#4a5058" stroke="#2f343a" stroke-width="3"/>
+  ${[0,1,2,3,4].map(i=>`<path d="M376 ${320+i*34}h260" stroke="#3a3f46" stroke-width="3"/>`).join("")}
+  ${g("manifold", `<path d="M360 182h290c10 0 16 6 16 16v44c0 10-6 16-16 16H360c-10 0-16-6-16-16v-44c0-10 6-16 16-16z" fill="url(#al)"/>${[0,1,2].map(i=>`<rect x="${400+i*80}" y="240" width="40" height="40" rx="8" fill="#9aa1a9"/>`).join("")}<rect x="460" y="196" width="90" height="30" rx="8" fill="#6a7078"/><circle cx="430" cy="212" r="16" fill="#2f343a"/><circle cx="430" cy="212" r="8" fill="#8d949b"/>`, R(344,182,322,76,16), [672,196])}
+  ${g("ventilasjon", `<path d="M630 300c40-10 60-40 40-80" fill="none" stroke="#1a1c20" stroke-width="12" stroke-linecap="round"/>`, P("M630 300c40-10 60-40 40-80"), [690,262])}
+  ${g("tennspole", `<rect x="462" y="268" width="88" height="36" rx="7" fill="#1b1d21" stroke="#e0a400" stroke-width="2"/>${[0,1,2].map(i=>`<circle cx="${478+i*28}" cy="286" r="6" fill="#e0a400" opacity=".85"/>`).join("")}`, R(462,268,88,36,7), [556,272])}
+  ${g("plugger", `${[430,500,570].map(x=>`<circle cx="${x}" cy="338" r="13" fill="#1b1d21"/><circle cx="${x}" cy="338" r="6" fill="#c9ced4"/><path d="M${x} 325c0-12 20-28 ${520-x>0?20:-20}-36" stroke="#e0a400" stroke-width="4" fill="none" opacity=".7"/>`).join("")}${[440,505,570].map(x=>`<circle cx="${x}" cy="470" r="11" fill="#1b1d21" stroke="#e0a400" stroke-width="2" stroke-dasharray="3 3"/>`).join("")}`, `${C(500,338,90)}`, [600,330])}
+  ${g("oljelokk", `<circle cx="395" cy="415" r="22" fill="#e0a400"/><circle cx="395" cy="415" r="13" fill="#b07f00"/><text x="395" y="420" text-anchor="middle" font-size="13" font-family="Inter,sans-serif" font-weight="800" fill="#2a1d00">OIL</text><path d="M640 420v-38" stroke="#3a3f46" stroke-width="8"/><circle cx="640" cy="374" r="14" fill="none" stroke="#e0a400" stroke-width="7"/>`, `${C(395,415,30)}${C(640,380,24)}`, [430,396])}
+  <!-- turbo og eksos -->
+  ${g("eksosmanifold", `<path d="M420 560v40c0 20 20 30 60 30h90M500 560v30c0 14 20 24 60 24M580 560v34" fill="none" stroke="url(#hot)" stroke-width="20" stroke-linecap="round"/>`, P("M420 560v40c0 20 20 30 60 30h90M500 560v30c0 14 20 24 60 24"), [410,620])}
+  ${g("turbo", `<path d="M650 520a60 60 0 1 1-10 118" fill="#3a3f46" stroke="url(#hot)" stroke-width="16"/><circle cx="660" cy="580" r="38" fill="url(#al)"/><circle cx="660" cy="580" r="22" fill="#3a3f46"/><path d="M640 520c40-30 80-20 90 10" fill="none" stroke="#6a7078" stroke-width="5" stroke-dasharray="6 5"/>`, C(660,580,72), [700,520])}
+  ${g("wastegate", `<circle cx="790" cy="600" r="30" fill="url(#al)"/><circle cx="790" cy="600" r="14" fill="#6a7078"/><path d="M760 600h-50" stroke="#c9ced4" stroke-width="6" stroke-linecap="round"/><circle cx="716" cy="600" r="7" fill="#e0453a"/><path d="M790 570c0-30 40-40 60-20" fill="none" stroke="#1a1c20" stroke-width="6"/>`, `${C(780,600,44)}`, [826,572])}
+  <!-- høyre side -->
+  ${g("luftfilter", `<rect x="720" y="190" width="200" height="150" rx="16" fill="#2a2e33" stroke="#4a5058" stroke-width="4"/><rect x="740" y="210" width="160" height="110" rx="10" fill="url(#fins)" opacity=".5"/><path d="M720 250h-40" stroke="#2f343a" stroke-width="24" stroke-linecap="round"/>`, R(720,190,200,150,16), [924,200])}
+  ${g("reim", `<rect x="700" y="380" width="110" height="170" rx="20" fill="none" stroke="#4a5058" stroke-width="3" stroke-dasharray="8 7"/><circle cx="740" cy="420" r="20" fill="#2a2e33" stroke="#8d949b" stroke-width="3"/><circle cx="775" cy="500" r="26" fill="#2a2e33" stroke="#8d949b" stroke-width="3"/><circle cx="735" cy="520" r="14" fill="#2a2e33" stroke="#8d949b" stroke-width="3"/><path d="M722 410l30 112M758 410l42 80" stroke="#111" stroke-width="5"/>`, R(700,380,110,170,20), [814,388])}
+  ${g("baklys", `<path d="M40 620h120v40H40z" fill="#8c1020"/><path d="M48 628h50v24H48z" fill="#e0453a"/><path d="M840 620h120v40H840z" fill="#8c1020"/><path d="M902 628h50v24h-50z" fill="#e0453a"/>`, `${R(40,620,120,40,6)}${R(840,620,120,40,6)}`, [166,620])}
+</svg>`;
+};
+const underSvg = () => {
+  const S = SC.under, z = S.zones.find(x => x.id === S.z) || S.zones[0], { g, R, P, C } = mkG(z);
+  const wheel = (x, y) => `<rect x="${x-42}" y="${y-70}" width="84" height="140" rx="22" fill="url(#tyr)"/>${[0,1,2,3,4,5,6].map(i=>`<path d="M${x-40} ${y-58+i*19}h80" stroke="#22252a" stroke-width="4"/>`).join("")}`;
+  return `<svg id="isvg" viewBox="${z.vb.join(" ")}" role="img" aria-label="Undersiden av bilen, fronten øverst">${DEFS2}
+  <rect width="1000" height="720" fill="#15171a"/>
+  <path d="M260 40h480c50 0 80 30 80 80v480c0 50-30 80-80 80H260c-50 0-80-30-80-80V120c0-50 30-80 80-80z" fill="#202327" stroke="#2c3035" stroke-width="4"/>
+  <text x="500" y="30" text-anchor="middle" font-size="13" font-family="Inter,sans-serif" font-weight="700" fill="#6a7078" letter-spacing="3">FORAN</text>
+  <text x="500" y="712" text-anchor="middle" font-size="13" font-family="Inter,sans-serif" font-weight="700" fill="#6a7078" letter-spacing="3">BAK</text>
+  ${wheel(140,170)}${wheel(860,170)}${wheel(140,560)}${wheel(860,560)}
+  ${g("radiator", `<rect x="370" y="52" width="260" height="46" rx="8" fill="url(#fins)" stroke="#8d949b" stroke-width="3"/><circle cx="500" cy="75" r="18" fill="#1b1e22" stroke="#5b6169" stroke-width="3"/>`, R(370,52,260,46,8), [636,60])}
+  ${g("bremserForan", `${[140,860].map(x=>`<circle cx="${x+(x<500?52:-52)}" cy="170" r="34" fill="url(#al)"/><circle cx="${x+(x<500?52:-52)}" cy="170" r="12" fill="#5b6169"/><rect x="${x+(x<500?70:-90)}" y="146" width="20" height="48" rx="6" fill="#d63b3b"/>`).join("")}`, `${C(192,170,42)}${C(808,170,42)}`, [236,130])}
+  ${g("fjaerForan", `${[256,744].map(x=>`<circle cx="${x}" cy="200" r="26" fill="none" stroke="#3aa58a" stroke-width="5"/><circle cx="${x}" cy="200" r="16" fill="none" stroke="#3aa58a" stroke-width="5"/><circle cx="${x}" cy="200" r="6" fill="#3aa58a"/>`).join("")}`, `${C(256,200,34)}${C(744,200,34)}`, [290,214])}
+  ${g("baerearm", `<path d="M200 230l130-50v90zM800 230l-130-50v90z" fill="#3a3f46" stroke="#5b6169" stroke-width="3"/><circle cx="206" cy="230" r="9" fill="#8d949b"/><circle cx="794" cy="230" r="9" fill="#8d949b"/>`, P("M200 230l130-50v90zM800 230l-130-50v90z"), [340,250])}
+  ${g("styrestag", `<rect x="420" y="130" width="160" height="22" rx="10" fill="#3a3f46"/><path d="M420 141L210 150M580 141L790 150" stroke="#8d949b" stroke-width="7" stroke-linecap="round"/>`, R(420,130,160,22,10), [584,128])}
+  ${g("stabstag", `<path d="M250 296h500" stroke="#2f8fe0" stroke-width="10" stroke-linecap="round"/><path d="M256 296l-20-56M744 296l20-56" stroke="#8d949b" stroke-width="6"/>`, P("M250 296h500"), [520,310])}
+  ${g("kjolror", `<path d="M480 98v420M520 98v420" stroke="#4a5058" stroke-width="12" stroke-linecap="round"/><path d="M480 98v420M520 98v420" stroke="#2f8fe0" stroke-width="3" stroke-dasharray="10 12" opacity=".7"/>`, P("M480 98v420M520 98v420"), [534,360])}
+  ${g("bremseror", `<path d="M230 250v270M770 250v270" stroke="#b05a2a" stroke-width="4" stroke-dasharray="2 0"/>`, P("M230 250v270M770 250v270"), [216,390])}
+  ${g("scoop", `<path d="M300 380h110l-10 70H310z" fill="#2b2f34" stroke="#5b6169" stroke-width="3"/>${[0,1,2].map(i=>`<path d="M318 ${396+i*16}h76" stroke="#0c0d0f" stroke-width="5"/>`).join("")}`, R(300,380,110,70,6), [296,380])}
+  ${g("girkasse", `<rect x="330" y="460" width="120" height="110" rx="16" fill="url(#al)"/><path d="M350 480h80M350 500h80M350 520h80" stroke="#8d949b" stroke-width="3"/>`, R(330,460,120,110,16), [326,470])}
+  ${g("girmotor", `<rect x="412" y="446" width="34" height="26" rx="6" fill="#8a63d2"/><circle cx="429" cy="459" r="6" fill="#fff" opacity=".8"/>`, R(412,446,34,26,6), [456,440])}
+  ${g("clutchakt", `<rect x="344" y="574" width="80" height="32" rx="14" fill="#8a63d2"/><rect x="424" y="582" width="22" height="16" rx="4" fill="#5b6169"/>`, R(344,574,102,32,14), [340,610])}
+  ${g("bunnpanne", `<rect x="460" y="450" width="200" height="150" rx="20" fill="url(#mt)"/><rect x="486" y="476" width="148" height="98" rx="14" fill="#4a5058" stroke="#2f343a" stroke-width="3"/><circle cx="560" cy="560" r="10" fill="url(#al)"/>`, R(460,450,200,150,20), [664,500])}
+  ${g("oljefilter", `<rect x="596" y="458" width="46" height="34" rx="10" fill="#2f8fe0"/><circle cx="650" cy="452" r="7" fill="#e0a400"/>`, R(596,446,62,46,10), [600,440])}
+  ${g("drivaksel", `<path d="M340 560L184 560M650 560L816 560" stroke="#8d949b" stroke-width="12" stroke-linecap="round"/>${[220,300,700,780].map(x=>`<rect x="${x-14}" y="550" width="28" height="20" rx="8" fill="#1b1d21"/>`).join("")}`, P("M340 560L184 560M650 560L816 560"), [270,540])}
+  ${g("trommel", `${[192,808].map(x=>`<circle cx="${x}" cy="560" r="30" fill="#3a3f46" stroke="url(#al)" stroke-width="5"/><circle cx="${x}" cy="560" r="20" fill="none" stroke="#e0a400" stroke-width="3" stroke-dasharray="4 4"/>`).join("")}`, `${C(192,560,40)}${C(808,560,40)}`, [192,510])}
+  ${g("eksos", `<path d="M630 600c40 10 60 30 70 50" fill="none" stroke="url(#hot)" stroke-width="16"/><rect x="690" y="610" width="90" height="46" rx="18" fill="url(#hot)"/><circle cx="790" cy="660" r="10" fill="#2a2d31"/><rect x="644" y="606" width="12" height="20" rx="3" fill="#5b6169"/>`, R(630,600,160,60,18), [792,616])}
+  ${g("motorfester", `<path d="M300 620L700 440M300 440L700 620" stroke="#5b6169" stroke-width="6" opacity=".55"/>${[[300,620],[700,440],[300,440],[700,620]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="9" fill="#3aa58a"/>`).join("")}`, P("M300 620L700 440M300 440L700 620"), [706,640])}
+</svg>`;
+};
+V.handleliste = () => {
+  const groups = {}; st.shop.forEach((x, i) => (groups[x.from || "Egne"] = groups[x.from || "Egne"] || []).push([x, i]));
+  const done = st.shop.filter(x => x.done).length;
+  return `<a class="back" href="#bil">← Min bil</a><h1>Handleliste</h1><p class="lead">Verktøy og deler du har lagt til fra feilene og delene. Kryss av det du har.</p>
+  <form id="shopform" class="search" style="margin-top:20px">${ic("rapport")}<input id="shopin" placeholder="Legg til noe selv …" autocomplete="off" aria-label="Legg til i handlelista"><button class="btn sm acc" type="submit">Legg til</button></form>
+  ${st.shop.length ? Object.entries(groups).map(([g, items]) => `<section class="sec" style="margin-top:22px"><h3 style="margin-bottom:10px">${esc(g)}</h3><div class="panel rows flat">${items.map(([x, i]) => `<label class="check ${x.done ? "done" : ""}"><input type="checkbox" data-shopdone="${i}" ${x.done ? "checked" : ""}><span>${esc(x.t)}</span></label>`).join("")}</div></section>`).join("")
+    : `<div class="panel empty" style="margin-top:20px"><p style="margin:0;color:var(--mut)">Lista er tom. Trykk «+ Handleliste» på en feil eller en del for å legge til.</p></div>`}
+  ${st.shop.length ? `<div class="cta">${done ? `<button class="btn sm" id="shoprm">Fjern ${done} avkrysset</button>` : ""}<button class="btn sm ghost" id="shopclr">Tøm lista</button></div>` : ""}`;
+};
+
+let pendingFix = "";
+V.reparasjoner = () => {
+  const L = [...st.fixes].sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+  const total = st.fixes.reduce((s, f) => s + (+f.cost || 0), 0);
+  const opts = [...CAUSES].sort((a, b) => a.t.localeCompare(b.t, "no"));
+  const pre = pendingFix; pendingFix = "";
+  return `<a class="back" href="#bil">← Min bil</a><h1>Reparasjonslogg</h1><p class="lead">Hva var feil, hva løste det – så du vet det neste gang.</p>
+  <section class="sec"><h2>Ny reparasjon</h2><form class="panel pad" id="fixform" style="margin-top:14px"><div class="form">
+    <div><label class="f" for="fd">Dato</label><input class="inp" id="fd" type="date" value="${today()}"></div>
+    <div><label class="f" for="fc">Feil</label><select class="inp" id="fc"><option value="">Annet / egen beskrivelse</option>${opts.map(c => `<option value="${c.id}" ${pre === c.id ? "selected" : ""}>${c.t}</option>`).join("")}</select></div>
+    <div><label class="f" for="fk">Kostnad (kr)</label><input class="inp" id="fk" inputmode="numeric" placeholder="0"></div>
+  </div>
+  <div style="margin-top:14px"><label class="f" for="ft">Hva var problemet?</label><input class="inp" id="ft" placeholder="F.eks. tre streker etter regn"></div>
+  <div style="margin-top:14px"><label class="f" for="fx">Hva løste det?</label><textarea class="inp" id="fx" placeholder="F.eks. renset pluggen til girmotoren og byttet bremselyspære"></textarea></div>
+  <div style="margin-top:14px"><label class="f" for="fp">Deler brukt</label><input class="inp" id="fp" placeholder="F.eks. E-klips, 2 slangeklemmer"></div>
+  <div style="margin-top:14px"><label class="f" for="fi">Bilder (opptil 3)</label><input class="inp" id="fi" type="file" accept="image/*" multiple style="padding:12px"></div>
+  <div class="cta" style="margin-top:16px"><button class="btn acc" type="submit">Lagre</button><span id="fixmsg" style="color:var(--mut);font-size:14px;align-self:center"></span></div></form></section>
+  <section class="sec"><div class="row" style="justify-content:space-between;margin-bottom:14px"><h2>Tidligere reparasjoner</h2>${total ? `<span style="color:var(--mut);font-size:14px">Totalt ${nkm(total)} kr</span>` : ""}</div>
+  ${L.length ? L.map(f => `<div class="panel fixcard" style="margin-top:10px"><div class="row" style="justify-content:space-between;align-items:flex-start;flex-wrap:nowrap"><div><b style="font-size:17px">${esc(f.title || (CAUSE[f.cause] ? CAUSE[f.cause].t : "Reparasjon"))}</b><small style="display:block;color:var(--mut);font-size:13px">${fdate(f.date)}${f.cost ? " · " + nkm(+f.cost) + " kr" : ""}${f.cause && CAUSE[f.cause] && f.title ? " · " + CAUSE[f.cause].t : ""}</small></div><button class="x" data-fixdel="${esc(f.id)}" aria-label="Slett">×</button></div>
+    ${f.fix ? `<p style="margin:10px 0 0"><b>Løsning:</b> ${esc(f.fix)}</p>` : ""}${f.parts ? `<p style="margin:6px 0 0;color:var(--mut)"><b style="color:var(--ink)">Deler:</b> ${esc(f.parts)}</p>` : ""}
+    ${f.photos && f.photos.length ? `<div class="ph">${f.photos.filter(s => s.startsWith("data:image/")).map(s => `<img src="${s}" alt="Bilde fra reparasjonen">`).join("")}</div>` : ""}
+    ${f.cause && CAUSE[f.cause] ? `<a class="btn sm ghost" style="margin-top:8px;padding:0" href="#arsak-${hid(f.cause)}">Åpne feilen →</a>` : ""}</div>`).join("")
+    : `<div class="panel empty"><p style="margin:0;color:var(--mut)">Ingen reparasjoner ennå.</p></div>`}</section>`;
+};
+
+V.momenter = () => `<a class="back" href="#mer">← Informasjonsbase</a><h1>Momenter og væsker</h1>
+  <p class="lead">Tall for smart roadster (452) med kilde. Kontroller alltid mot verkstedhåndbok før du skrur.</p>
+  <section class="sec"><h2 style="margin-bottom:14px">Væsker</h2><div class="panel"><table class="tbl"><tbody>${FLUIDS.map(([k, v, s]) => `<tr><td><b>${k}</b><small>${v}</small>${s ? `<small style="opacity:.7">Kilde: ${s}</small>` : ""}</td></tr>`).join("")}</tbody></table></div></section>
+  <section class="sec"><h2 style="margin-bottom:14px">Tiltrekkingsmomenter</h2><div class="panel"><table class="tbl"><tbody>${TORQUES.map(([k, v, n, s]) => `<tr><td><b>${k}</b>${n ? `<small>${n}</small>` : ""}<small style="opacity:.7">Kilde: ${s}</small></td><td>${v}</td></tr>`).join("")}</tbody></table></div></section>
+  <div class="tip sec"><span class="ico">${ic("info")}</span><div><b>Bunnpluggen</b><div style="color:var(--mut);font-size:15px;margin-top:2px">Den sitter i bløte aluminiumsgjenger som lett ødelegges, og bunnpanna kan sprekke. Mange suger derfor ut oljen gjennom peilepinnerøret i stedet.</div></div></div>
+  <section class="sec"><div class="panel rows"><a class="rowlink" href="https://fq101.co.uk/data-a-reference/50-tightening-torques" target="_blank" rel="noopener"><span class="ico web">${ic("link",18)}</span><span class="txt"><b>Full momenttabell (fq101)</b><small>Motor, girkasse og understell</small></span>${chev}</a><a class="rowlink" href="https://www.evilution.co.uk/?p=19026" target="_blank" rel="noopener"><span class="ico web">${ic("link",18)}</span><span class="txt"><b>Hjulbolt-moment (Evilution)</b><small>Alle smart-modeller</small></span>${chev}</a></div></section>`;
+
+const sceneView = name => id => {
+  scn = name; const S = SC[name], c = id && CMP[id] && CMP[id].scene === name ? CMP[id] : null;
   if (c) { document.body.style.overflow = "hidden"; }
-  return `<a class="back" href="#mer">← Informasjonsbase</a><h1>Innsiden av bilen</h1>
-  <p class="lead">Trykk på en del for å se hva den gjør, hva du kan sjekke og hvordan du tar den ut. Velg et område for å komme nærmere.</p>
-  <nav class="ztabs" aria-label="Område">${IZONES.map(z => `<button data-zone="${z.id}" aria-pressed="${izone===z.id}">${z.t}</button>`).join("")}</nav>
-  <div class="cab" style="margin-top:12px">${intSvg()}</div>
+  return `<a class="back" href="#mer">← Informasjonsbase</a><h1>${S.t}</h1>
+  <p class="lead">${S.lead}</p>
+  <nav class="ztabs" aria-label="Område">${S.zones.map(z => `<button data-zone="${z.id}" aria-pressed="${S.z===z.id}">${z.t}</button>`).join("")}</nav>
+  <div class="cab" style="margin-top:12px">${S.draw()}</div>
   <div class="parts" id="parts">${partsHtml()}</div>
-  <p style="color:var(--mut);font-size:13px;margin-top:16px">Skjematisk tegning av en Roadster med venstreratt. Plasseringer bygger på instruksjonsboka, Evilution og fq101.</p>
+  <p style="color:var(--mut);font-size:13px;margin-top:16px">${S.note}</p>
   ${c ? sheetHtml(c) : ""}`;
 };
+const SC = {
+  innsiden: { t: "Innsiden av bilen", zones: IZONES, comps: COMPONENTS, z: "alt", draw: () => intSvg(),
+    lead: "Trykk på en del for å se hva den gjør, hva du kan sjekke og hvordan du tar den ut. Velg et område for å komme nærmere.",
+    note: "Skjematisk tegning av en Roadster med venstreratt. Plasseringer bygger på instruksjonsboka, Evilution og fq101." },
+  motorrom: { t: "Motorrommet", zones: MZONES, comps: MCOMPONENTS, z: "alt", draw: () => motorSvg(),
+    lead: "Sett ovenfra med teppet og motordekselet tatt av. Trykk på en del for sjekk, demontering og verktøy.",
+    note: "Skjematisk tegning – plasseringen er omtrentlig. Bygger på Evilution, fq101 og Haynes." },
+  under: { t: "Under bilen", zones: UZONES, comps: UCOMPONENTS, z: "alt", draw: () => underSvg(),
+    lead: "Sett nedenfra med fronten øverst. Trykk på en del for sjekk, demontering og verktøy.",
+    note: "Skjematisk tegning – plasseringen er omtrentlig. Bruk alltid bukker, aldri bare jekk, når du ligger under bilen." },
+};
+V.innsiden = sceneView("innsiden"); V.motorrom = sceneView("motorrom"); V.under = sceneView("under");
 
 V.nf = () => `<h1>Fant ikke siden</h1><p><a href="#hjem">Til forsiden</a></p>`;
 
@@ -831,9 +987,9 @@ V.nf = () => `<h1>Fant ikke siden</h1><p><a href="#hjem">Til forsiden</a></p>`;
 function render(keep) {
   const h = (location.hash || "#hjem").slice(1) || "hjem";
   const [base, ...rest] = h.split("-"), arg = rest.join("-");
-  const ok = V[base] && (arg ? ["arsak","liste","innsiden"].includes(base) : !["arsak","liste","nf"].includes(base));
+  const ok = V[base] && (arg ? ["arsak","liste","innsiden","motorrom","under"].includes(base) : !["arsak","liste","nf"].includes(base));
   const y = scrollY;
-  if (base === "innsiden" && render.last === "innsiden") keep = true;
+  if (SC[base] && render.last === base) keep = true;
   render.last = base;
   document.body.style.overflow = "";
   $("#app").innerHTML = ok ? V[base](arg) : V.nf();
@@ -843,7 +999,21 @@ function render(keep) {
   scrollTo(0, keep ? y : 0);
 }
 window.addEventListener("hashchange", () => render());
-document.addEventListener("submit", e => {
+const shrink = f => new Promise(res => { const url = URL.createObjectURL(f), img = new Image();
+  img.onload = () => { const W = Math.min(900, img.naturalWidth), H = Math.round(img.naturalHeight * W / img.naturalWidth), cv = document.createElement("canvas"); cv.width = W; cv.height = H; cv.getContext("2d").drawImage(img, 0, 0, W, H); URL.revokeObjectURL(url); res(cv.toDataURL("image/jpeg", .72)); };
+  img.onerror = () => { URL.revokeObjectURL(url); res(""); }; img.src = url; });
+document.addEventListener("submit", async e => {
+  if (e.target.id === "shopform") { e.preventDefault(); const v = $("#shopin").value.trim(); if (v && !inShop(v)) { st.shop.push({ t: v, from: "Egne", done: false }); save(); render(true); } return; }
+  if (e.target.id === "fixform") {
+    e.preventDefault(); const m = $("#fixmsg"), cause = $("#fc").value, title = $("#ft").value.trim();
+    if (!cause && !title) { m.textContent = "Velg en feil eller skriv hva problemet var."; return; }
+    const files = [...($("#fi").files || [])].slice(0, 3); m.textContent = files.length ? "Lagrer bilder …" : "";
+    const photos = (await Promise.all(files.map(shrink))).filter(Boolean);
+    const f = { id: Date.now().toString(36), date: $("#fd").value || today(), cause, title, fix: $("#fx").value.trim(), cost: $("#fk").value.replace(/\D/g, ""), parts: $("#fp").value.trim(), photos };
+    st.fixes.push(f);
+    if (!save()) { f.photos = []; if (!save()) { st.fixes.pop(); m.textContent = "Kunne ikke lagre – lagringsplassen er full."; return; } m.textContent = "Lagret uten bilder – lagringsplassen er full."; render(true); return; }
+    render(true); return;
+  }
   if (e.target.id !== "logform") return;
   e.preventDefault();
   const km = $("#lk").value.replace(/\D/g, ""), cost = $("#lc").value.replace(/\D/g, "");
@@ -875,11 +1045,22 @@ document.addEventListener("click", e => {
   if (zb) { zoomTo(zb.dataset.zone); return; }
   const cm = e.target.closest("[data-cmp],[data-open]");
   if (cm) { const id = cm.dataset.cmp || cm.dataset.open; const c = CMP[id];
-    if (cm.dataset.cmp && izone === "alt" && c.z !== "alt") { zoomTo(c.z); return; }
-    location.hash = "#innsiden-" + id; return; }
-  if (e.target.closest("[data-close]")) { location.hash = "#innsiden"; return; }
+    if (cm.dataset.cmp && SC[scn].z === "alt" && c.z !== "alt") { zoomTo(c.z); return; }
+    location.hash = "#" + c.scene + "-" + id; return; }
+  if (e.target.closest("[data-close]")) { location.hash = "#" + scn; return; }
   const as = e.target.closest("[data-addsym]");
   if (as) { const s = as.dataset.addsym; if (!st.sym.includes(s)) { st.sym.push(s); st.lvl[s] = 2; } save(); location.hash = "#resultat"; return; }
+  const sh = e.target.closest("[data-shop]");
+  if (sh) { const t = sh.dataset.shop; if (!inShop(t)) st.shop.push({ t, from: sh.dataset.from, done: false }); else st.shop = st.shop.filter(x => x.t !== t); save(); sh.classList.toggle("in", inShop(t)); sh.textContent = inShop(t) ? "✓ På lista" : "+ Handleliste"; return; }
+  const sa = e.target.closest("[data-shopall]");
+  if (sa) { (sa.closest("section,.sheet") || document).querySelectorAll("[data-shop]").forEach(b => { if (!inShop(b.dataset.shop)) { st.shop.push({ t: b.dataset.shop, from: b.dataset.from, done: false }); b.classList.add("in"); b.textContent = "✓ På lista"; } }); save(); sa.textContent = "Lagt til ✓"; return; }
+  if (e.target.closest("#shoprm")) { st.shop = st.shop.filter(x => !x.done); save(); render(true); return; }
+  const sc = e.target.closest("#shopclr");
+  if (sc) { if (sc.dataset.arm) { st.shop = []; save(); render(true); } else { sc.dataset.arm = 1; sc.textContent = "Trykk igjen for å tømme"; } return; }
+  const fxd = e.target.closest("[data-fixed]");
+  if (fxd) { pendingFix = fxd.dataset.fixed; location.hash = "#reparasjoner"; return; }
+  const fdl = e.target.closest("[data-fixdel]");
+  if (fdl) { if (fdl.classList.contains("arm")) { st.fixes = st.fixes.filter(f => f.id !== fdl.dataset.fixdel); save(); render(true); } else { fdl.classList.add("arm"); fdl.textContent = "✓"; } return; }
   const blk = e.target.closest("[data-conn]");
   if (blk) { const el = document.getElementById("c-" + blk.dataset.conn); el && el.scrollIntoView({behavior:"smooth"}); return; }
   const jp = e.target.closest("[data-jump]");
@@ -935,8 +1116,10 @@ document.addEventListener("click", e => {
     else { w.dataset.arm = 1; w.textContent = "Trykk igjen for å bekrefte"; }
   }
 });
-document.addEventListener("keydown", e => { if (e.key === "Escape" && $(".sheet")) { location.hash = "#innsiden"; return; } const cmk = e.target.closest && e.target.closest("[data-cmp]"); if (cmk && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); cmk.dispatchEvent(new MouseEvent("click", {bubbles:true})); return; } const bk = e.target.closest && e.target.closest("[data-conn]"); if (bk && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); bk.dispatchEvent(new MouseEvent("click", {bubbles:true})); return; } const hs = e.target.closest && e.target.closest(".hs"); if (hs && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); hs.dispatchEvent(new MouseEvent("click", {bubbles:true})); } });
+document.addEventListener("keydown", e => { if (e.key === "Escape" && $(".sheet")) { location.hash = "#" + scn; return; } const cmk = e.target.closest && e.target.closest("[data-cmp]"); if (cmk && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); cmk.dispatchEvent(new MouseEvent("click", {bubbles:true})); return; } const bk = e.target.closest && e.target.closest("[data-conn]"); if (bk && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); bk.dispatchEvent(new MouseEvent("click", {bubbles:true})); return; } const hs = e.target.closest && e.target.closest(".hs"); if (hs && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); hs.dispatchEvent(new MouseEvent("click", {bubbles:true})); } });
 document.addEventListener("change", e => {
+  const sd = e.target.closest("[data-shopdone]");
+  if (sd) { const x = st.shop[+sd.dataset.shopdone]; if (x) { x.done = sd.checked; save(); render(true); } return; }
   if (e.target.id === "photoin" && e.target.files[0]) {
     const f = e.target.files[0], msg = $("#photomsg"), url = URL.createObjectURL(f), img = new Image();
     img.onload = () => {
