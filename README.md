@@ -11,7 +11,6 @@ En uoffisiell feilsøkingsapp for smart roadster og roadster-coupé (452), 2003�
 - **Display og varsellys** – tre streker, seks blinkende streker, nøkkelsymbol, 9 blink m.m.
 - **Feilkoder** – søkbare OBD-koder koblet til sannsynlige årsaker.
 - **Spesifikasjoner** – olje, batteri, dekktrykk og hvor ting sitter.
-- **Rapport til verksted** – kopier alle funnene som tekst.
 - **Servicelogg** – før inn service og reparasjoner; appen regner ut neste oljeskift m.m.
 - **Eget bilde** – bruk et bilde av din egen bil på forsiden (lagres bare lokalt).
 - **Sikkerhetskopi** – eksporter/importer alle data som tekst.

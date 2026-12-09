@@ -363,7 +363,7 @@ const chev = `<span class="chev">${ic("chev",18)}</span>`;
 const SYSCOL = {el:"#e0a400", vann:"#2f8fe0", gir:"#8a63d2", motor:"#ff5a1f", turbo:"#ff7a3d", kjol:"#e0453a", start:"#f08c00", tak:"#3aa58a", understell:"#5f6b7a", brems:"#d63b3b", lys:"#d4a300"};
 
 const NAV = [["hjem","Hjem","hjem"],["symptomer","Feilsøking","symptomer"],["bil","Min bil","bil"],["mer","Info","mer"]];
-const TAB = {hjem:"hjem", symptomer:"symptomer", resultat:"symptomer", arsak:"symptomer", rapport:"symptomer",  bil:"bil", logg:"bil", backup:"bil",
+const TAB = {hjem:"hjem", symptomer:"symptomer", resultat:"symptomer", arsak:"symptomer",  bil:"bil", logg:"bil", backup:"bil",
   mer:"mer", feil:"mer", sam:"mer", innsiden:"mer", sjekklister:"mer", liste:"mer", display:"mer", koder:"mer", spesifikasjoner:"mer", kilder:"mer"};
 function nav(cur) {
   const act = TAB[cur.split("-")[0]] || "hjem", n = st.sym.length;
@@ -372,7 +372,7 @@ function nav(cur) {
   $("#tnav").innerHTML = NAV.slice(1).map(([id, t, i]) => item(id, t, i, true)).join("");
 }
 const stepper = cur => { const n = st.sym.length;
-  return `<nav class="steps3" aria-label="Trinn">${[["symptomer","Symptomer"],["resultat","Årsaker"],["rapport","Rapport"]].map(([id,t],i)=>`<a href="#${id}" ${cur===id?'aria-current="step"':''} class="${cur!==id && i===0 && n ? "done" : ""}"><i>${cur!==id && i===0 && n ? "✓" : i+1}</i>${t}</a>`).join("")}</nav>`; };
+  return `<nav class="steps3" aria-label="Trinn">${[["symptomer","Symptomer"],["resultat","Årsaker"]].map(([id,t],i)=>`<a href="#${id}" ${cur===id?'aria-current="step"':''} class="${cur!==id && i===0 && n ? "done" : ""}"><i>${cur!==id && i===0 && n ? "✓" : i+1}</i>${t}</a>`).join("")}</nav>`; };
 
 /* ---------- rangering ---------- */
 const detOf = id => DETAILS[id] && st.det[id] != null ? DETAILS[id][1][st.det[id]] : null;
@@ -503,8 +503,7 @@ V.resultat = () => {
   <div class="mine">${st.sym.map(s=>`<span>${SYM[s].t}<i>${lvlName(s, lvlOf(s))}${detName(s) ? " · " + detName(s) : ""}</i></span>`).join("")}<a class="btn sm ghost" href="#symptomer">Endre</a></div>
   <div class="panel rows" style="margin-top:16px">${top.map(resRow).join("")}</div>
   ${rest.length ? `<details style="margin-top:14px"><summary class="btn sm" style="list-style:none">Vis ${rest.length} mindre sannsynlige</summary><div class="panel rows" style="margin-top:12px">${rest.map(resRow).join("")}</div></details>` : ""}
-  ${unexplained.length ? `<div class="tip sec"><span class="ico">${ic("info")}</span><div><b>Kan være mer enn én feil</b><div style="color:var(--mut);font-size:15px;margin-top:2px">Ikke forklart av topp 5: ${unexplained.map(s=>SYM[s].t.toLowerCase()).join("; ")}. Mange elektriske feil på en gang skyldes ofte vann.</div></div></div>` : ""}
-  <div class="cta"><a class="btn" href="#rapport">Neste: rapport til verksted</a></div>`;
+  ${unexplained.length ? `<div class="tip sec"><span class="ico">${ic("info")}</span><div><b>Kan være mer enn én feil</b><div style="color:var(--mut);font-size:15px;margin-top:2px">Ikke forklart av topp 5: ${unexplained.map(s=>SYM[s].t.toLowerCase()).join("; ")}. Mange elektriske feil på en gang skyldes ofte vann.</div></div></div>` : ""}`;
 };
 
 V.arsak = id => {
@@ -582,25 +581,6 @@ V.bil = () => { const p = st.profile, oil = dues()[0];
     <a class="rowlink" href="#logg"><span class="ico">${ic("logg")}</span><span class="txt"><b>Servicelogg</b><small>${oil.none ? "Før inn service – få varsel om neste oljeskift" : "Oljeskift " + oil.txt}</small></span>${chev}</a>
     <a class="rowlink" href="#backup"><span class="ico">${ic("backup")}</span><span class="txt"><b>Sikkerhetskopi</b><small>Flytt dataene til en ny telefon</small></span>${chev}</a>
   </div></section>`; };
-
-function report() {
-  const p = st.profile, r = ranked().slice(0, 6), L = [];
-  L.push("FEILSØKINGSRAPPORT – smart roadster (452)", "Dato: " + new Date().toLocaleDateString("no"), "");
-  const pd = [p.model, p.power, p.year && "årsmodell " + p.year, p.km && (+p.km).toLocaleString("no") + " km"].filter(Boolean).join(", ");
-  if (pd) L.push("Bil: " + pd);
-  if (p.notes) L.push("Notater: " + p.notes);
-  L.push("", "SYMPTOMER:"); st.sym.length ? st.sym.forEach(s => L.push(`- ${SYM[s].t} (${lvlName(s, lvlOf(s)).toLowerCase()}${detName(s) ? ", " + detName(s).toLowerCase() : ""})`)) : L.push("- (ingen valgt)");
-  L.push("", "SANNSYNLIGE ÅRSAKER:");
-  r.forEach((o, i) => { L.push(`${i+1}. ${o.c.t} – ${o.lvl}`); const t = st.tests[o.c.id] || {}; o.c.steps.forEach(([h], j) => { if (t[j]) L.push(`   ${t[j]==="ok"?"[OK]":"[FEIL]"} ${h}`); }); });
-  const lists = CHECKLISTS.map(l => [l, Object.values(st.lists[l.id]||{}).filter(Boolean).length]).filter(x => x[1]);
-  if (lists.length) { L.push("", "SJEKKLISTER:"); lists.forEach(([l, d]) => L.push(`- ${l.t}: ${d}/${l.items.length}`)); }
-  const recent = [...st.log].sort((x, y) => (y.date || "").localeCompare(x.date || "")).slice(0, 8);
-  if (recent.length) { L.push("", "SERVICEHISTORIKK:"); recent.forEach(l => L.push(`- ${l.date} ${l.type}${l.km ? " @ " + l.km + " km" : ""}${l.note ? " – " + l.note : ""}`)); }
-  return L.join("\n");
-}
-V.rapport = () => `${stepper("rapport")}<h1>Rapport til verksted</h1><p class="lead">Kopier og send til mekanikeren, eller vis den fram på telefonen.</p>
-  <textarea class="inp" id="rep" readonly style="margin-top:20px;min-height:360px;font-family:ui-monospace,Menlo,monospace;font-size:14px;border-radius:24px;padding:18px;background:var(--card);box-shadow:var(--sh)">${esc(report())}</textarea>
-  <div class="cta"><button class="btn acc" id="cp">Kopier rapport</button><span style="color:var(--mut);font-size:14px;align-self:center" id="cpm"></span></div>`;
 
 V.mer = () => `<h1>Informasjonsbase</h1><p class="lead">Slå opp feil, lamper, koder og tall – uten å starte en feilsøking.</p>
   <div class="panel rows" style="margin-top:20px">
@@ -930,12 +910,6 @@ document.addEventListener("click", e => {
   if (lr) { delete st.lists[lr.dataset.l]; save(); render(true); return; }
   const add = e.target.closest("[data-add]");
   if (add) { const s = add.dataset.add; if (!st.sym.includes(s)) { st.sym.push(s); st.lvl[s] = 2; } save(); render(true); return; }
-  if (e.target.closest("#cp")) {
-    const ta = $("#rep"), m = $("#cpm");
-    try { navigator.clipboard.writeText(ta.value).then(() => m.textContent = "Kopiert ✓", () => { ta.select(); m.textContent = "Marker teksten og kopier manuelt."; }); }
-    catch (err) { ta.select(); m.textContent = "Marker teksten og kopier manuelt."; }
-    return;
-  }
   if (e.target.closest("#photorm")) { st.photo = ""; save(); render(true); return; }
   const del = e.target.closest("[data-del]");
   if (del) {
