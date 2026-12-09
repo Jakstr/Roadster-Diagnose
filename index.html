@@ -76,6 +76,16 @@ main{padding:20px 0 40px}
 a.rowlink:hover{background:color-mix(in srgb,var(--soft) 50%,transparent)}
 .rows>:first-child{border-radius:24px 24px 0 0}.rows>:last-child{border-radius:0 0 24px 24px}.rows>:only-child{border-radius:24px}
 .empty{text-align:center;padding:40px 20px}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:16px}
+.tile2{position:relative;display:flex;flex-direction:column;justify-content:space-between;gap:18px;aspect-ratio:1/0.82;padding:18px;border-radius:26px;background:var(--card);box-shadow:var(--sh);text-decoration:none;transition:transform .15s}
+.tile2:active{transform:scale(.97)}
+@media(min-width:700px){.tiles{grid-template-columns:repeat(4,minmax(0,1fr))}.tile2{aspect-ratio:1/1}}
+.tile2 .ti{width:54px;height:54px;border-radius:18px;display:grid;place-items:center;background:color-mix(in srgb,var(--tc) 15%,transparent);color:var(--tc)}
+.tile2 .ti svg{width:28px;height:28px}
+.tile2 b{font-family:"Barlow Semi Condensed",Inter,sans-serif;font-size:clamp(24px,6vw,30px);font-weight:700;line-height:1}
+.tile2 em{position:absolute;top:16px;right:16px;font-style:normal;font-size:13px;font-weight:700;color:#fff;background:var(--acc);border-radius:99px;padding:3px 10px}
+.warnpill{display:flex;align-items:center;gap:8px;margin-top:12px;padding:12px 16px;border-radius:18px;background:var(--bad-soft);color:var(--bad);font-weight:600;text-decoration:none}
+.morelink{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:18px;padding:14px;color:var(--mut);text-decoration:none;font-size:15px;font-weight:500}
 .cab{position:relative;border-radius:28px;overflow:hidden;background:#15171a;box-shadow:var(--sh)}
 .cab svg{display:block;width:100%;height:auto;aspect-ratio:1000/720;touch-action:manipulation}
 .cmp{cursor:pointer;outline:none}
@@ -441,33 +451,18 @@ const resRow = o => `<a class="rowlink res ${o.status==="utelukket"?"ruled":""}"
   <span class="txt"><b>${o.c.t}</b><span class="meta"><span style="color:var(--ink);font-weight:600">${o.lvl}</span><span>${SYS[o.c.sys]}</span><span>forklarer ${o.matched.length} av ${st.sym.length}</span>${o.status==="delvis"?`<span>${o.oks}/${o.c.steps.length} tester OK</span>`:""}</span></span>${chev}</a>`;
 
 V.hjem = () => {
-  const p = st.profile, n = st.sym.length, top = n ? ranked()[0] : null;
-  const pdesc = [p.model, p.power, p.year, p.km ? nkm(+p.km) + " km" : ""].filter(Boolean).join(" · ");
-  const funn = CAUSES.filter(c => Object.values(st.tests[c.id] || {}).includes("fail")).length;
-  const oil = dues()[0], eu = euLeft(), hasStatus = funn || !oil.none || eu != null;
-  return `<h1>Hva feiler det<br>Roadsteren din?</h1>
-  <p class="lead">Feilsøking for smart roadster og roadster-coupé (452), 2003–2005.</p>
-  <a class="stage small" href="#bil" style="display:block;--car:${carColor()}" aria-label="Min bil">${st.photo ? `<img class="photo" src="${st.photo}" alt="Bilde av bilen din">` : carSvg()}</a>
-
-  <div class="big">
-    <a class="bigc a" href="#symptomer"><span class="ico">${ic("symptomer")}</span><span class="txt"><b>${n ? "Fortsett feilsøkingen" : "Finn feilen"}</b><small>${n ? `${n} symptom${n>1?"er":""} valgt${top ? ` · mest sannsynlig: ${top.c.t.toLowerCase()}` : ""}` : "Fortell hva som er galt – få sannsynlige årsaker og tester steg for steg"}</small></span>${chev}</a>
-    <a class="panel prof" href="#innsiden" style="border-radius:26px"><span class="ico">${ic("bil")}</span><span class="txt"><b>Utforsk innsiden av bilen</b><small style="color:var(--mut);font-size:14px">Trykk på dashbordet, radioen, SAM og mer</small></span>${chev}</a>
-    <a class="bigc b" href="#akutt"><span class="ico">${ic("akutt")}</span><span class="txt"><b>Bilen har stoppet</b><small>Akutthjelp i veikanten – kan du kjøre videre?</small></span>${chev}</a>
-  </div>
-
-  ${n ? "" : `<section class="sec"><h2>Slik fungerer det</h2><div class="how">
-    <div><i>1</i><b>Velg symptomer</b><small>Alt som er galt, og hvor ille det er.</small></div>
-    <div><i>2</i><b>Se årsakene</b><small>Rangert etter hvor godt de passer.</small></div>
-    <div><i>3</i><b>Test steg for steg</b><small>Merk funn – listen oppdateres.</small></div>
-  </div></section>`}
-
-  ${hasStatus ? `<section class="sec"><h2>Status</h2><div class="stats">
-      <a class="stat ${funn ? "warn" : "good"}" href="#resultat"><small>Funn i tester</small><b>${funn}</b><span>${funn ? "bekreftede feil" : "ingen bekreftet"}</span></a>
-      <a class="stat ${oil.none ? "" : oil.state === "over" ? "warn" : ""}" href="#logg"><small>Oljeskift</small><b>${oil.none ? "–" : oil.state === "over" ? "Forfalt" : oil.state === "soon" ? "Snart" : "OK"}</b><span>${oil.none ? "Ikke registrert" : oil.txt}</span></a>
-      <a class="stat ${eu != null && eu < 0 ? "warn" : ""}" href="#bil"><small>EU-kontroll</small><b>${eu == null ? "–" : eu < 0 ? "Forfalt" : eu + " d"}</b><span>${eu == null ? "Ikke lagt inn" : fdate(st.profile.eu)}</span></a>
-    </div></section>` : ""}
-
-  <a class="panel prof sec" href="#bil"><span class="ico">${ic("bil")}</span><span class="txt"><b>${pdesc ? esc(pdesc) : "Legg inn bilen din"}</b><small style="color:var(--mut);font-size:14px">${pdesc ? "Min bil – farge, servicelogg og frister" : "Kilometerstand gir mer presise svar"}</small></span>${chev}</a>`;
+  const n = st.sym.length, oil = dues()[0], eu = euLeft();
+  const warn = [!oil.none && oil.state === "over" ? ["Oljeskift forfalt", "#logg"] : null, eu != null && eu < 0 ? ["EU-kontroll forfalt", "#bil"] : null].filter(Boolean);
+  const T = [
+    ["symptomer", "Finn feil", "symptomer", "var(--acc)", n ? `${n} valgt` : ""],
+    ["akutt", "Akutt", "akutt", "#d63b3b", ""],
+    ["innsiden", "Innsiden", "bil", "#2f8fe0", ""],
+    ["bil", "Min bil", "logg", "#3aa58a", ""],
+  ];
+  return `<a class="stage small" href="#bil" style="display:block;margin-top:6px;--car:${carColor()}" aria-label="Min bil">${st.photo ? `<img class="photo" src="${st.photo}" alt="Bilde av bilen din">` : carSvg()}</a>
+  ${warn.map(([t, h]) => `<a class="warnpill" href="${h}">${ic("akutt", 16)} ${t}</a>`).join("")}
+  <nav class="tiles" aria-label="Hovedvalg">${T.map(([h, t, i, c, b]) => `<a class="tile2" href="#${h}" style="--tc:${c}"><span class="ti">${ic(i)}</span><b>${t}</b>${b ? `<em>${b}</em>` : ""}</a>`).join("")}</nav>
+  <a class="morelink" href="#mer">Oppslag: feil, koder, SAM, sjekklister ${chev}</a>`;
 };
 
 const groupCount = g => g.items.filter(([id]) => st.sym.includes(id)).length;
