@@ -517,7 +517,7 @@ V.arsak = id => {
     <div class="row" style="gap:8px"><span class="tag nodot" style="background:color-mix(in srgb,${col} 18%,transparent);color:${col}">${ic(c.sys,14)} ${SYS[c.sys]}</span><span class="tag sev${c.sev}">${sevTxt[c.sev]}</span></div>
     <h1 style="margin-top:14px;font-size:clamp(32px,6vw,44px)">${c.t}</h1>
     <p>${c.desc}</p>
-    <div class="facts"><div><small>Gjør det selv</small>${c.diy}</div><div><small>Kostnad</small>${c.cost}</div>${c.km?`<div><small>Typisk fra</small>ca. ${c.km.toLocaleString("no")} km</div>`:""}</div>
+    <div class="facts"><div><small>Gjør det selv</small>${c.diy}</div><div><small>Kostnad</small>${c.cost}${c.cn ? `<span style="display:block;font-size:12.5px;color:var(--mut);margin-top:4px">${c.cn}</span>` : ""}</div>${c.km?`<div><small>Typisk fra</small>ca. ${c.km.toLocaleString("no")} km</div>`:""}</div>
   </div>
   ${mine.length ? `<div class="mine" style="margin-top:16px">${mine.map(k=>`<span>${SYM[k].t}<i>${lvlName(k, lvlOf(k))}</i></span>`).join("")}</div>` : ""}
   <section class="sec"><div class="row" style="justify-content:space-between;margin-bottom:18px"><h2>Test steg for steg</h2><span style="color:var(--mut);font-size:14px">${done} av ${c.steps.length} merket</span></div>
@@ -595,7 +595,7 @@ V.feil = () => `<a class="back" href="#mer">← Informasjonsbase</a><h1>Alle kje
   <div id="flist">${feilList("")}</div>`;
 
 V.kilder = () => `<a class="back" href="#mer">← Informasjonsbase</a><h1>Kilder og om appen</h1>
-  <p class="lead">Uoffisiell hjelpeapp for smart roadster (452), ikke tilknyttet smart eller Mercedes-Benz. Informasjonen er samlet fra entusiastsider, kjøpsguider og britisk kontrollstatistikk. Priser er britiske estimater. Bremser, styring og sikkerhetsutstyr bør sjekkes av verksted.</p>
+  <p class="lead">Uoffisiell hjelpeapp for smart roadster (452), ikke tilknyttet smart eller Mercedes-Benz. Informasjonen er samlet fra entusiastsider, kjøpsguider og britisk kontrollstatistikk. Priser er vanlige reparasjonskostnader i England, omregnet til kroner. Bremser, styring og sikkerhetsutstyr bør sjekkes av verksted.</p>
   <div class="panel rows" style="margin-top:20px">${SOURCES.map(([t, u]) => `<a class="rowlink" href="${u}" target="_blank" rel="noopener"><span class="ico">${ic("link",18)}</span><span class="txt"><b>${t}</b><small>${host(u)}</small></span>${chev}</a>`).join("")}</div>
   <section class="sec"><h3>Dine data</h3><p style="color:var(--mut);font-size:15px;margin:6px 0 12px">Alt lagres lokalt i nettleseren.</p>
   <div class="row"><button class="btn sm" id="wipe">Slett alle data</button><span style="color:var(--mut);font-size:14px" id="wipem"></span></div></section>`;

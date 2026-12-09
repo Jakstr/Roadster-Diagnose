@@ -1,6 +1,8 @@
 /* Roadster Diagnose – kunnskapsbase for smart roadster / roadster-coupé (452), 2003–2005.
    Samlet fra offentlige kilder (se KILDER nederst). Uoffisiell app. */
 
+const UKN = "Vanlig reparasjonskostnad i England, omregnet til kroner (ca. 13 kr per pund).";
+
 const SYMPTOM_GROUPS = [
   { id: "start", t: "Start, nøkkel og lås", items: [
     ["nostart_crank", "Motoren dreier rundt, men starter ikke"],
@@ -91,7 +93,7 @@ const SYS = {
    steps: [tittel, detaljer] */
 const CAUSES = [
   { id: "sam_water", t: "SAM-modulen er vannskadet", sys: "el", sev: 3, diy: "Middels",
-    cost: "Rens: billig. Ny SAM + koding: ca. £900 i UK (kilde: Classics World).",
+    cost: "Rens: billig. Ny SAM + koding: ca. 12 000 kr.", cn: UKN,
     desc: "SAM (styreenheten for lys, låser, viskere m.m.) sitter i førerens fotbrønn rett under viskerbrettet. Vann renner langs ledningene og inn i kontaktene. Mange «tilfeldige» feil på en gang peker nesten alltid hit. Kan også få tørre loddepunkter.",
     s: { random_elec: 3, six_dashes: 3, wet_carpet: 3, lock_random: 2, wiper: 2, brake_lights: 2, speedo_dead: 1, nostart_crank: 1, fog: 1, heater_fan: 1, boot_noopen: 1 },
     steps: [
@@ -131,7 +133,7 @@ const CAUSES = [
     fix: "Sett avløpet på plass og sikre det." },
 
   { id: "body_seals", t: "Lekkasje fra tak-, dør- eller speilpakninger", sys: "vann", sev: 2, diy: "Middels",
-    cost: "Fra billig (pakningspleie) til dyrt (nytt tak-trekk ca. £400).",
+    cost: "Fra billig (pakningspleie) til dyrt (nytt tak-trekk ca. 5 000 kr).", cn: UKN,
     desc: "Roadster lekker mange steder: takpakninger, rundt speilene, dørpakninger, takavløpstuter og bak på taket. Fabrikken lakkerte tridion-rammen før tetningsmassen var tørr, så tettingen er ofte svak.",
     s: { roof_leak: 3, wet_carpet: 2, boot_damp: 2, fog: 1, light_condensation: 1 },
     steps: [
@@ -144,7 +146,7 @@ const CAUSES = [
     fix: "Finn kilden med vanntest, fiks én om gangen." },
 
   { id: "roof_cables", t: "Takets drivkabler eller motor svikter", sys: "tak", sev: 1, diy: "Verksted",
-    cost: "Nye drivkabler ca. £400 inkl. arbeid (UK).",
+    cost: "Nye drivkabler ca. 5 000 kr inkl. arbeid.", cn: UKN,
     desc: "Det elektriske stofftaket trekkes av kabler. Slitte kabler/drev gir klikking og et tak som stopper. Taket kan ikke skyves manuelt fordi låsene foran åpnes av kablene.",
     s: { roof_stuck: 3, roof_noise: 3 },
     steps: [
@@ -169,7 +171,7 @@ const CAUSES = [
     fix: "Smøring, ledningsreparasjon eller bytte av motor/sensor." },
 
   { id: "clutch_actuator", t: "Clutch-aktuatoren svikter", sys: "gir", sev: 2, diy: "Middels",
-    cost: "Ny aktuator ca. £450 (UK). Reparasjon/overhaling finnes billigere.",
+    cost: "Ny aktuator ca. 6 000 kr. Reparasjon/overhaling finnes billigere.", cn: UKN,
     desc: "Samme del som i fortwo 450, men sitter mye lavere på Roadster og tar mer juling. Mangler luftinntaket til intercooleren, kan det ha slått i aktuatoren.",
     s: { bunny: 3, three_lines: 2, no_gear: 2, slam: 2, jerky: 2, high_rev: 1, slow_shift: 1 },
     steps: [
@@ -182,7 +184,7 @@ const CAUSES = [
     fix: "Service eller bytte av aktuator + innlæring." },
 
   { id: "clutch_adjust", t: "Clutchen trenger justering/innlæring", sys: "gir", sev: 1, diy: "Verksted",
-    cost: "Ca. £100 (UK) hvis det tas separat.",
+    cost: "Ca. 1 300 kr hvis det tas separat.", cn: UKN,
     desc: "Clutchen trenger jevnlig justering. Dårlig justering gir rykk og «kaninhopp» i lav fart. Noen spesialister gjør det på hver service.",
     s: { bunny: 3, jerky: 3, high_rev: 2, slow_shift: 2 },
     steps: [
@@ -194,7 +196,7 @@ const CAUSES = [
     fix: "Juster og lær inn clutchen." },
 
   { id: "clutch_worn", t: "Slitt clutch", sys: "gir", sev: 2, diy: "Verksted", km: 100000,
-    cost: "Clutchbytte ca. £650 hos spesialist (UK).",
+    cost: "Clutchbytte ca. 8 500 kr hos spesialist.", cn: UKN,
     desc: "Clutchen varer typisk 100 000–160 000 km. Slitasje gir høyt turtall før den tar og trege skift.",
     s: { high_rev: 3, slow_shift: 2, slam: 1, three_lines: 1 },
     steps: [
@@ -288,7 +290,7 @@ const CAUSES = [
     fix: "Avhenger av funn." },
 
   { id: "headgasket", t: "Topplakkpakning / vridd topp", sys: "kjol", sev: 3, diy: "Verksted",
-    cost: "Ca. €500–1 200 – og motoren kan være tapt hvis det oppdages sent.",
+    cost: "Ca. 6 000–14 000 kr – og motoren kan være tapt hvis det oppdages sent.", cn: "Omregnet fra europeiske verkstedpriser i euro.",
     desc: "Har motoren gått varm (lite kjølevæske), kan toppen vri seg og pakningen slippe. Kjølevæske og olje blandes.",
     s: { overheat: 3, coolant_loss: 3, milky: 3, oil_in_coolant: 3, white_smoke: 3, misfire: 1, power_loss: 1 },
     steps: [
@@ -393,7 +395,7 @@ const CAUSES = [
     fix: "Rens kontakt eller bytt føler." },
 
   { id: "timing_chain", t: "Slitt registerkjede", sys: "motor", sev: 3, diy: "Verksted", km: 100000,
-    cost: "Ca. £500 i arbeid hos spesialist (UK). Bruk ettermarkedsdeler – Mercedes leverer ikke lenger.",
+    cost: "Ca. 6 500 kr i arbeid hos spesialist. Bruk ettermarkedsdeler – Mercedes leverer ikke lenger.", cn: UKN,
     desc: "Kjent problem. Forebyggende bytte anbefales sterkt.",
     s: { rattle_start: 3, cel: 1, misfire: 1 },
     steps: [
@@ -436,7 +438,7 @@ const CAUSES = [
     fix: "Nytt CR1225." },
 
   { id: "key_sync", t: "Nøkkelen har mistet synkronisering", sys: "start", sev: 2, diy: "Verksted",
-    cost: "Omkoding ca. £75 (UK).",
+    cost: "Omkoding ca. 1 000 kr.", cn: UKN,
     desc: "Blinker blinklysene konstant eller tilfeldig, eller bilen slutter å reagere på fjernkontrollen, kan nøkkelen være ute av synk. Låses døra ikke opp, slås heller ikke startsperren av.",
     s: { remote_dead: 3, nostart_crank: 2, key_icon: 2, lock_random: 1 },
     steps: [
@@ -516,7 +518,7 @@ const CAUSES = [
     fix: "Rens/stram jord." },
 
   { id: "cluster", t: "Instrumentet (speedometer) svikter", sys: "el", sev: 1, diy: "Middels",
-    cost: "Spesialistreparasjon ca. £150 (UK).",
+    cost: "Spesialistreparasjon ca. 2 000 kr.", cn: UKN,
     desc: "Instrumentet kan svikte av seg selv eller på grunn av SAM-feil. Tegn: blank kilometerteller, dødt speedometer, varsellamper som ikke virker. «3 lines on the speedo» er et eget kjent Roadster-problem.",
     s: { speedo_dead: 3, six_dashes: 1 },
     steps: [
@@ -603,7 +605,7 @@ const CAUSES = [
     fix: "Reparasjon/bytte – diagnose med Star." },
 
   { id: "suspension_bushes", t: "Slitte bærearmsforinger/kuleledd", sys: "understell", sev: 2, diy: "Middels",
-    cost: "Foringer billige, hel bærearm ca. £30–40.",
+    cost: "Foringer billige, hel bærearm ca. 400–500 kr.", cn: UKN,
     desc: "Slitte foringer og kuleledd er den vanligste årsaken til at Roadster stryker på EU-kontroll i UK. Bærearmene ruster.",
     s: { knock_bumps: 3, tyre_wear: 2, pull: 1 },
     steps: [

@@ -32,5 +32,5 @@ Nye feil legges inn i `CAUSES` i `data.js`, med symptomvekter fra 1 til 3 og tes
 ## Ansvarsfraskrivelse
 
 Ikke tilknyttet smart eller Mercedes-Benz. Informasjonen er samlet fra entusiastsider (Evilution, fq101),
-kjøpsguider og britisk kontrollstatistikk – se «Kilder» i appen. Priser er britiske estimater.
+kjøpsguider og britisk kontrollstatistikk – se «Kilder» i appen. Priser er vanlige reparasjonskostnader i England, omregnet til kroner.
 Bremser, styring og sikkerhetsutstyr bør sjekkes av verksted.
