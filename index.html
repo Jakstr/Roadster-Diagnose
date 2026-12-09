@@ -213,7 +213,14 @@ details.issue p{margin:0;padding:0 16px 14px;color:var(--mut);font-weight:400}
 .jump{display:flex;gap:8px;overflow-x:auto;padding:16px 2px 4px;scrollbar-width:none}
 .jump a{flex:none;text-decoration:none;font-size:14px;font-weight:500;padding:8px 14px;border-radius:99px;background:var(--soft);white-space:nowrap}
 .jump a b{color:var(--acc);margin-left:6px}
-.group{scroll-margin-top:80px;margin-top:28px}
+.group{scroll-margin-top:80px;margin-top:10px;background:var(--card);border-radius:24px;box-shadow:var(--sh)}
+.group>summary{display:flex;align-items:center;gap:14px;padding:14px 16px;list-style:none;cursor:pointer;min-height:68px}
+.group>summary::-webkit-details-marker{display:none}
+.group .gt{flex:1}.group .gt small{display:block;color:var(--mut);font-size:13px;margin-top:2px}
+.group .gcount{flex:none;background:var(--acc);color:#fff;font-size:13px;font-weight:700;border-radius:99px;padding:2px 10px}
+.group .chev{transition:transform .2s}.group[open] .chev{transform:rotate(90deg)}
+.group .chips{padding:2px 14px 16px}
+#groups{margin-top:18px}
 .group header{display:flex;align-items:center;gap:12px;margin-bottom:12px}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{display:inline-flex;flex-direction:column;border-radius:22px;background:var(--card);box-shadow:var(--sh);overflow:hidden;transition:background .15s}
@@ -224,6 +231,7 @@ details.issue p{margin:0;padding:0 16px 14px;color:var(--mut);font-weight:400}
 .lv{display:flex;flex-wrap:wrap;gap:4px;padding:0 6px 6px}
 .lv button{flex:1 1 auto;border:0;border-radius:99px;padding:6px 12px;font-size:13px;line-height:1.25;font-weight:600;cursor:pointer;background:color-mix(in srgb,var(--bg) 14%,transparent);color:inherit;opacity:.75;min-height:32px}
 .lv button[aria-pressed=true]{background:var(--acc);color:#fff;opacity:1}
+.lv.dt button[aria-pressed=true]{background:#2f8fe0}
 .selbar{position:sticky;bottom:calc(92px + env(safe-area-inset-bottom));margin-top:28px;display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--ink);color:var(--bg);border-radius:99px;padding:8px 8px 8px 22px;box-shadow:0 10px 30px -10px rgb(0 0 0/.4)}
 .selbar .btn{background:color-mix(in srgb,var(--bg) 16%,transparent);color:inherit}.selbar .btn.acc{background:var(--acc);color:#fff}
 @media(min-width:761px){.selbar{bottom:18px}}
@@ -286,9 +294,9 @@ textarea.inp{min-height:120px;resize:vertical}
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const KEY = "roadster-diagnose-v1";
-const blank = () => ({ profile: {model:"",power:"",year:"",km:"",notes:"",color:"",eu:""}, sym: [], lvl: {}, tests: {}, lists: {}, log: [], photo: "" });
+const blank = () => ({ profile: {model:"",power:"",year:"",km:"",notes:"",color:"",eu:""}, sym: [], lvl: {}, det: {}, tests: {}, lists: {}, log: [], photo: "" });
 let st = blank();
-const load = raw => { const o = Object.assign(blank(), JSON.parse(raw)); o.profile = Object.assign(blank().profile, o.profile); ['lvl','tests','lists'].forEach(k => o[k] = o[k] && typeof o[k] === 'object' ? o[k] : {}); o.sym = Array.isArray(o.sym) ? o.sym : []; o.log = Array.isArray(o.log) ? o.log : []; o.photo = typeof o.photo === 'string' && o.photo.startsWith('data:image/') ? o.photo : ''; return o; };
+const load = raw => { const o = Object.assign(blank(), JSON.parse(raw)); o.profile = Object.assign(blank().profile, o.profile); ['lvl','det','tests','lists'].forEach(k => o[k] = o[k] && typeof o[k] === 'object' ? o[k] : {}); o.sym = Array.isArray(o.sym) ? o.sym : []; o.log = Array.isArray(o.log) ? o.log : []; o.photo = typeof o.photo === 'string' && o.photo.startsWith('data:image/') ? o.photo : ''; return o; };
 try { const raw = localStorage.getItem(KEY); if (raw) st = load(raw); } catch (e) {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); return true; } catch (e) { return false; } };
 const pad = n => String(n).padStart(2, '0');
@@ -354,8 +362,8 @@ const ic = (k, sz) => `<svg viewBox="0 0 24 24" ${sz?`width="${sz}" height="${sz
 const chev = `<span class="chev">${ic("chev",18)}</span>`;
 const SYSCOL = {el:"#e0a400", vann:"#2f8fe0", gir:"#8a63d2", motor:"#ff5a1f", turbo:"#ff7a3d", kjol:"#e0453a", start:"#f08c00", tak:"#3aa58a", understell:"#5f6b7a", brems:"#d63b3b", lys:"#d4a300"};
 
-const NAV = [["hjem","Hjem","hjem"],["symptomer","Feilsøking","symptomer"],["akutt","Akutt","akutt"],["bil","Min bil","bil"],["mer","Info","mer"]];
-const TAB = {hjem:"hjem", symptomer:"symptomer", resultat:"symptomer", arsak:"symptomer", rapport:"symptomer", akutt:"akutt", bil:"bil", logg:"bil", backup:"bil",
+const NAV = [["hjem","Hjem","hjem"],["symptomer","Feilsøking","symptomer"],["bil","Min bil","bil"],["mer","Info","mer"]];
+const TAB = {hjem:"hjem", symptomer:"symptomer", resultat:"symptomer", arsak:"symptomer", rapport:"symptomer",  bil:"bil", logg:"bil", backup:"bil",
   mer:"mer", feil:"mer", sam:"mer", innsiden:"mer", sjekklister:"mer", liste:"mer", display:"mer", koder:"mer", spesifikasjoner:"mer", kilder:"mer"};
 function nav(cur) {
   const act = TAB[cur.split("-")[0]] || "hjem", n = st.sym.length;
@@ -367,11 +375,15 @@ const stepper = cur => { const n = st.sym.length;
   return `<nav class="steps3" aria-label="Trinn">${[["symptomer","Symptomer"],["resultat","Årsaker"],["rapport","Rapport"]].map(([id,t],i)=>`<a href="#${id}" ${cur===id?'aria-current="step"':''} class="${cur!==id && i===0 && n ? "done" : ""}"><i>${cur!==id && i===0 && n ? "✓" : i+1}</i>${t}</a>`).join("")}</nav>`; };
 
 /* ---------- rangering ---------- */
+const detOf = id => DETAILS[id] && st.det[id] != null ? DETAILS[id][1][st.det[id]] : null;
+const detName = id => { const d = detOf(id); return d ? d[0] : ""; };
+const detBonus = cid => st.sym.reduce((s, id) => { const d = detOf(id); return s + (d && d[1][cid] ? d[1][cid] : 0); }, 0);
 function ranked() {
   const sel = new Set(st.sym), km = +st.profile.km || 0, out = [];
   for (const c of CAUSES) {
     let score = 0, total = 0; const matched = [];
     for (const [k, w] of Object.entries(c.s)) { total += w; if (sel.has(k)) { score += w * LEVELS[lvlOf(k) - 1][1]; matched.push(k); } }
+    score += detBonus(c.id);
     if (!score) continue;
     const cov = Math.min(1, score / total);
     let r = score * (0.6 + 0.4 * cov);
@@ -466,14 +478,13 @@ V.hjem = () => {
 const groupCount = g => g.items.filter(([id]) => st.sym.includes(id)).length;
 const jumpHtml = () => SYMPTOM_GROUPS.map(g=>`<a href="#symptomer" data-jump="${g.id}">${g.t.split(/,| og /)[0]}${groupCount(g)?`<b>${groupCount(g)}</b>`:""}</a>`).join("");
 const chip = ([id, t]) => { const on = st.sym.includes(id), l = lvlOf(id);
-  return `<div class="chip ${on?"on":""}" data-s="${id}"><button class="ct" aria-pressed="${on}">${t}</button>${on?`<div class="lvq">${levelQ(id)[0]}</div><div class="lv" role="group" aria-label="${levelQ(id)[0]}">${levelQ(id)[1].map((n,i)=>`<button data-lv="${i+1}" aria-pressed="${l===i+1}">${n}</button>`).join("")}</div>`:""}</div>`; };
+  return `<div class="chip ${on?"on":""}" data-s="${id}"><button class="ct" aria-pressed="${on}">${t}</button>${on?`<div class="lvq">${levelQ(id)[0]}</div><div class="lv" role="group" aria-label="${levelQ(id)[0]}">${levelQ(id)[1].map((n,i)=>`<button data-lv="${i+1}" aria-pressed="${l===i+1}">${n}</button>`).join("")}</div>${DETAILS[id]?`<div class="lvq">${DETAILS[id][0]}</div><div class="lv dt" role="group" aria-label="${DETAILS[id][0]}">${DETAILS[id][1].map(([n],i)=>`<button data-dt="${i}" aria-pressed="${st.det[id]===i}">${n}</button>`).join("")}</div>`:""}`:""}</div>`; };
 
 V.symptomer = () => `${stepper("symptomer")}<h1>Hva er galt?</h1>
-  <p class="lead">Trykk på alt som passer, og svar på oppfølgingsspørsmålet. Jo mer du forteller, jo bedre treff.</p>
-  <div class="hint"><span class="demo"><span>Nær rødt</span><span class="on">Koker</span></span>Når du velger et symptom, får du et oppfølgingsspørsmål</div>
+  <p class="lead">Velg alt som passer og svar på spørsmålene. Jo mer du forteller, jo bedre treff.</p>
+  <div class="hint"><span class="demo"><span>Nær rødt</span><span class="on">Koker</span></span>Åpne en kategori og trykk på det som passer</div>
   <div class="search" style="margin-top:20px">${ic("search")}<input id="q" type="search" placeholder="Søk – «røyk», «gir», «vått» …" autocomplete="off" aria-label="Søk i symptomer"></div>
-  <nav class="jump" id="jump" aria-label="Hopp til gruppe">${jumpHtml()}</nav>
-  <div id="groups">${SYMPTOM_GROUPS.map(g => `<section class="group" id="g-${g.id}"><header><span class="ico">${ic(g.id)}</span><h3>${g.t}</h3></header><div class="chips">${g.items.map(chip).join("")}</div></section>`).join("")}</div>
+  <div id="groups">${SYMPTOM_GROUPS.map(g => `<details class="group" id="g-${g.id}"><summary><span class="ico">${ic(g.id)}</span><span class="gt"><h3>${g.t}</h3><small>${g.items.length} symptomer</small></span><span class="gcount" ${groupCount(g)?"":"hidden"}>${groupCount(g)}</span><span class="chev">${ic("chev",18)}</span></summary><div class="chips">${g.items.map(chip).join("")}</div></details>`).join("")}</div>
   <div class="selbar" id="selbar"></div>`;
 
 function selbar() {
@@ -488,7 +499,7 @@ V.resultat = () => {
   const unexplained = st.sym.filter(s => !r.slice(0, 5).some(o => o.matched.includes(s)));
   return `${stepper("resultat")}<h1>Sannsynlige årsaker</h1>
   <p class="lead">Åpne den øverste og følg testene. Tallet viser hvor godt årsaken passer med symptomene dine – 100 er beste treff.</p>
-  <div class="mine">${st.sym.map(s=>`<span>${SYM[s].t}<i>${lvlName(s, lvlOf(s))}</i></span>`).join("")}<a class="btn sm ghost" href="#symptomer">Endre</a></div>
+  <div class="mine">${st.sym.map(s=>`<span>${SYM[s].t}<i>${lvlName(s, lvlOf(s))}${detName(s) ? " · " + detName(s) : ""}</i></span>`).join("")}<a class="btn sm ghost" href="#symptomer">Endre</a></div>
   <div class="panel rows" style="margin-top:16px">${top.map(resRow).join("")}</div>
   ${rest.length ? `<details style="margin-top:14px"><summary class="btn sm" style="list-style:none">Vis ${rest.length} mindre sannsynlige</summary><div class="panel rows" style="margin-top:12px">${rest.map(resRow).join("")}</div></details>` : ""}
   ${unexplained.length ? `<div class="tip sec"><span class="ico">${ic("info")}</span><div><b>Kan være mer enn én feil</b><div style="color:var(--mut);font-size:15px;margin-top:2px">Ikke forklart av topp 5: ${unexplained.map(s=>SYM[s].t.toLowerCase()).join("; ")}. Mange elektriske feil på en gang skyldes ofte vann.</div></div></div>` : ""}
@@ -578,7 +589,7 @@ function report() {
   const pd = [p.model, p.power, p.year && "årsmodell " + p.year, p.km && (+p.km).toLocaleString("no") + " km"].filter(Boolean).join(", ");
   if (pd) L.push("Bil: " + pd);
   if (p.notes) L.push("Notater: " + p.notes);
-  L.push("", "SYMPTOMER:"); st.sym.length ? st.sym.forEach(s => L.push(`- ${SYM[s].t} (${lvlName(s, lvlOf(s)).toLowerCase()})`)) : L.push("- (ingen valgt)");
+  L.push("", "SYMPTOMER:"); st.sym.length ? st.sym.forEach(s => L.push(`- ${SYM[s].t} (${lvlName(s, lvlOf(s)).toLowerCase()}${detName(s) ? ", " + detName(s).toLowerCase() : ""})`)) : L.push("- (ingen valgt)");
   L.push("", "SANNSYNLIGE ÅRSAKER:");
   r.forEach((o, i) => { L.push(`${i+1}. ${o.c.t} – ${o.lvl}`); const t = st.tests[o.c.id] || {}; o.c.steps.forEach(([h], j) => { if (t[j]) L.push(`   ${t[j]==="ok"?"[OK]":"[FEIL]"} ${h}`); }); });
   const lists = CHECKLISTS.map(l => [l, Object.values(st.lists[l.id]||{}).filter(Boolean).length]).filter(x => x[1]);
@@ -608,18 +619,6 @@ V.kilder = () => `<a class="back" href="#mer">← Informasjonsbase</a><h1>Kilder
   <div class="panel rows" style="margin-top:20px">${SOURCES.map(([t, u]) => `<a class="rowlink" href="${u}" target="_blank" rel="noopener"><span class="ico">${ic("link",18)}</span><span class="txt"><b>${t}</b><small>${host(u)}</small></span>${chev}</a>`).join("")}</div>
   <section class="sec"><h3>Dine data</h3><p style="color:var(--mut);font-size:15px;margin:6px 0 12px">Alt lagres lokalt i nettleseren.</p>
   <div class="row"><button class="btn sm" id="wipe">Slett alle data</button><span style="color:var(--mut);font-size:14px" id="wipem"></span></div></section>`;
-
-V.akutt = id => {
-  if (!id) return `<h1>Akutthjelp</h1>
-    <p class="lead">Hva skjer akkurat nå? Velg det som passer best. Står du på en farlig plass: sett på varselblinken, ta på refleksvest og kom deg bak autovernet.</p>
-    <div class="panel rows" style="margin-top:20px">${ROADSIDE.map(r => `<a class="rowlink" href="#akutt-${r.id}"><span class="ico" style="background:var(--${r.v==="stopp"?"bad":r.v==="ok"?"ok":"warn"}-soft);color:var(--${r.v==="stopp"?"bad":r.v==="ok"?"ok":"warn"})">${ic(r.v)}</span><span class="txt"><b>${r.t}</b><small>${r.d}</small></span>${chev}</a>`).join("")}</div>
-    <div class="tip sec"><span class="ico">${ic("info")}</span><div><b>Nødnumre i Norge</b><div style="color:var(--mut);font-size:15px;margin-top:2px">Brann 110 · Politi 112 · Ambulanse 113. For bilberging: ring veihjelpen som følger med forsikringen eller medlemskapet ditt.</div></div></div>`;
-  const r = ROADSIDE.find(x => x.id === id); if (!r) return V.nf();
-  return `<a class="back" href="#akutt">← Akutthjelp</a><h1>${r.t}</h1><p class="lead">${r.d}</p>
-    ${verdict(0, r.v)}
-    <section class="sec"><h2 style="margin-bottom:18px">Gjør dette</h2><ol class="tl">${r.steps.map(([t, d], i) => `<li><span class="n">${i+1}</span><h4>${t}</h4><p>${d}</p></li>`).join("")}</ol></section>
-    <section class="sec"><h2>Mulige årsaker</h2><div class="panel rows">${r.causes.map(id => { const c = CAUSE[id]; return `<a class="rowlink" href="#arsak-${hid(id)}"><span class="ico" style="background:color-mix(in srgb,${SYSCOL[c.sys]} 16%,var(--card));color:${SYSCOL[c.sys]}">${ic(c.sys)}</span><span class="txt"><b>${c.t}</b><small>${SYS[c.sys]}</small></span><span class="tag sev${c.sev}">${sevTxt[c.sev]}</span></a>`; }).join("")}</div></section>`;
-};
 
 V.logg = () => {
   const L = [...st.log].sort((a, b) => (b.date || "").localeCompare(a.date || "") || (+b.km || 0) - (+a.km || 0));
@@ -852,7 +851,7 @@ V.nf = () => `<h1>Fant ikke siden</h1><p><a href="#hjem">Til forsiden</a></p>`;
 function render(keep) {
   const h = (location.hash || "#hjem").slice(1) || "hjem";
   const [base, ...rest] = h.split("-"), arg = rest.join("-");
-  const ok = V[base] && (arg ? ["arsak","liste","akutt","innsiden"].includes(base) : !["arsak","liste","nf"].includes(base));
+  const ok = V[base] && (arg ? ["arsak","liste","innsiden"].includes(base) : !["arsak","liste","nf"].includes(base));
   const y = scrollY;
   if (base === "innsiden" && render.last === "innsiden") keep = true;
   render.last = base;
@@ -884,13 +883,14 @@ function setColor(c) {
 function refreshChip(id) {
   const el = document.querySelector(`.chip[data-s="${id}"]`);
   if (el) el.outerHTML = chip([id, SYM[id].t]);
-  const j = $("#jump"); if (j) j.innerHTML = jumpHtml();
+  const g = SYMPTOM_GROUPS.find(x => x.id === SYM[id].g), gc = document.querySelector(`#g-${g.id} .gcount`);
+  if (gc) { const n = groupCount(g); gc.textContent = n; gc.hidden = !n; }
   selbar(); nav("symptomer");
 }
 document.addEventListener("click", e => {
   const hs = e.target.closest(".hs,.hs-l");
   if (hs && hs.matches(".hs-l")) e.preventDefault();
-  if (hs) { location.hash = "#symptomer"; setTimeout(() => { const g = document.getElementById("g-" + hs.dataset.g); g && g.scrollIntoView({behavior:"smooth"}); }, 40); return; }
+  if (hs) { location.hash = "#symptomer"; setTimeout(() => { const g = document.getElementById("g-" + hs.dataset.g); if (g) { g.open = true; g.scrollIntoView({behavior:"smooth"}); } }, 40); return; }
   const zb = e.target.closest("[data-zone]");
   if (zb) { zoomTo(zb.dataset.zone); return; }
   const cm = e.target.closest("[data-cmp],[data-open]");
@@ -906,15 +906,17 @@ document.addEventListener("click", e => {
   if (jp) { e.preventDefault(); const g = document.getElementById("g-" + jp.dataset.jump); g && g.scrollIntoView({behavior:"smooth"}); return; }
   const sw = e.target.closest(".sw[data-col]");
   if (sw) { setColor(sw.dataset.col); return; }
+  const dt = e.target.closest("[data-dt]");
+  if (dt) { const id = dt.closest(".chip").dataset.s, i = +dt.dataset.dt; st.det[id] === i ? delete st.det[id] : st.det[id] = i; save(); refreshChip(id); return; }
   const lv = e.target.closest(".lv button");
   if (lv) { const id = lv.closest(".chip").dataset.s; st.lvl[id] = +lv.dataset.lv; save(); refreshChip(id); return; }
   const ct = e.target.closest(".chip .ct");
   if (ct) {
     const id = ct.parentElement.dataset.s, i = st.sym.indexOf(id);
-    if (i < 0) { st.sym.push(id); st.lvl[id] = st.lvl[id] || 2; } else { st.sym.splice(i, 1); delete st.lvl[id]; }
+    if (i < 0) { st.sym.push(id); st.lvl[id] = st.lvl[id] || 2; } else { st.sym.splice(i, 1); delete st.lvl[id]; delete st.det[id]; }
     save(); refreshChip(id); return;
   }
-  if (e.target.closest("#clr")) { st.sym = []; st.lvl = {}; save(); render(true); return; }
+  if (e.target.closest("#clr")) { st.sym = []; st.lvl = {}; st.det = {}; save(); render(true); return; }
   const sb = e.target.closest(".seg button");
   if (sb) {
     const {c, i} = sb.parentElement.dataset, v = sb.dataset.v;
@@ -981,7 +983,7 @@ document.addEventListener("input", e => {
   if (e.target.id === "q") {
     const q = e.target.value.trim().toLowerCase();
     document.querySelectorAll(".chip").forEach(c => c.hidden = !!q && !c.textContent.toLowerCase().includes(q));
-    document.querySelectorAll(".group").forEach(g => g.hidden = !g.querySelector(".chip:not([hidden])"));
+    document.querySelectorAll(".group").forEach(g => { g.hidden = !g.querySelector(".chip:not([hidden])"); g.open = !!q && !g.hidden; });
   }
   if (e.target.id === "cq") codeList(e.target.value);
   if (e.target.id === "fq") $("#flist").innerHTML = feilList(e.target.value);

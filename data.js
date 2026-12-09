@@ -1294,3 +1294,153 @@ const SAM_CONN = [
   { id: "N11-11", pins: 1, kind: "Hovedstrøm", d: "Hovedforsyningen fra batteriet – en tykk 16 mm²-kabel.", causes: ["battery_weak"] },
   { id: "R", pins: 9, kind: "Ekstra", d: "Ekstra sikringsplasser på siden av SAM (R1–R9). På Roadster brukes bare R9, til setevarme.", causes: [] },
 ];
+
+/* ===================== v7: Flere symptomer, feil og detaljspørsmål ===================== */
+addSym("start", [
+  ["alarm", "Alarmen går av seg selv / bilen vil ikke låse"],
+  ["stall_stop", "Motoren dør når jeg stopper i gir"],
+]);
+addSym("motor", [
+  ["high_idle", "Høyt turtall på tomgang"],
+  ["boost_low", "Turbotrykkmåleren viser lite trykk"],
+  ["boost_high", "Turbotrykket går for høyt / motoren kutter"],
+  ["surge", "Bilen rykker eller hakker i jevn fart"],
+]);
+addSym("gir", [
+  ["creep", "Bilen kryper eller drar når den står i gir"],
+]);
+addSym("el", [
+  ["fuel_gauge", "Drivstoffmåleren viser feil"],
+  ["interior_light", "Kupélyset slukker ikke / tennes ikke"],
+  ["mirrors", "Sidespeilene kan ikke justeres"],
+  ["seat_heat", "Setevarmen virker ikke"],
+]);
+addSym("understell", [
+  ["pedal_pulse", "Bremsepedalen vibrerer når jeg bremser"],
+  ["brake_squeal", "Bremsene piper eller skraper"],
+]);
+
+addW("boost_leak", { boost_low: 3, high_idle: 2, surge: 1 });
+addW("wastegate_clip", { boost_low: 3 });
+addW("cycle_valve", { boost_low: 2, boost_high: 2 });
+addW("turbo", { boost_low: 2 });
+addW("breather", { high_idle: 1 });
+addW("throttle_body", { high_idle: 2, stall_stop: 2 });
+addW("lambda", { surge: 2 });
+addW("clutch_adjust", { creep: 3, stall_stop: 2 });
+addW("clutch_actuator", { creep: 2 });
+addW("sam_water", { alarm: 2, interior_light: 1 });
+addW("brakes", { brake_squeal: 2 });
+addW("fuel_pump", { fuel_gauge: 1 });
+addW("key_sync", { alarm: 1 });
+
+CAUSES.push(
+  { id: "wastegate_hose", t: "Vakuumslange til wastegate-aktuatoren", sys: "turbo", sev: 2, diy: "Lett",
+    cost: "Billig slange.",
+    desc: "Wastegate-aktuatoren styres via tynne vakuumslanger. Sprekker, løse eller feilkoblede slanger gir for lavt eller for høyt turtrykk. Evilution har et fargekart over riktig kobling.",
+    s: { boost_high: 3, boost_low: 2, power_loss: 1, cel: 1 },
+    steps: [
+      ["Følg slangene", "Fra wastegate-aktuatoren på turboen til ventilen(e)."],
+      ["Sjekk for sprekker", "Bøy slangene forsiktig – gammel gummi sprekker i endene."],
+      ["Riktig kobling", "Sammenlign med slangekartet for Roadster."],
+    ], fix: "Bytt slanger og koble riktig." },
+  { id: "fuel_sender", t: "Nivågiveren i tanken", sys: "el", sev: 1, diy: "Middels",
+    cost: "Middels.",
+    desc: "Drivstoffmåleren får signal fra en nivågiver i tanken (koblet via SAM-kontakt N11-3). Slitt giver gir hopping eller feil visning.",
+    s: { fuel_gauge: 3 },
+    steps: [
+      ["Fyll helt opp", "Viser den fullt? Kjør og se om nålen faller jevnt."],
+      ["Hopper visningen?", "Hopping i svinger tyder på slitt motstandsbane i giveren."],
+      ["Sjekk pluggen", "Korrosjon ved giveren eller i SAM-pluggen."],
+    ], fix: "Bytt nivågiver eller rens plugg." },
+  { id: "door_switch", t: "Dørbryter / mikrobryter", sys: "el", sev: 1, diy: "Lett",
+    cost: "Billig.",
+    desc: "Mikrobryterne i dører, tak og bagasjerom forteller SAM om noe står åpent. En defekt bryter kan holde kupélyset på, hindre låsing eller utløse alarmen.",
+    s: { interior_light: 3, alarm: 3, lock_random: 1 },
+    steps: [
+      ["Se på kupélyset", "Slukker det når du trykker inn bryteren i dørkarmen for hånd?"],
+      ["Én dør om gangen", "Åpne og lukk hver dør og bagasjeluka – reagerer lyset på alle?"],
+      ["Rens og test", "Rens bryteren og pluggen. Bytt bryteren hvis den henger."],
+    ], fix: "Rens eller bytt bryteren." },
+  { id: "mirror_motor", t: "Speilmotor eller speilbryter", sys: "el", sev: 1, diy: "Middels",
+    cost: "Rimelig–middels.",
+    desc: "Speilene justeres med vippebryteren bak girspaken, og bare med tenningen på.",
+    s: { mirrors: 3 },
+    steps: [
+      ["Tenningen på?", "Speilene virker bare med tenning."],
+      ["Begge eller ett?", "Ingen av dem → bryter eller strøm (SAM N11-3). Bare ett → motoren i det speilet."],
+      ["Hør etter motoren", "Summer det uten bevegelse, er det mekanisk."],
+    ], fix: "Bytt bryter eller speilmotor." },
+  { id: "seat_heater", t: "Setevarme: sikring, bryter eller element", sys: "el", sev: 1, diy: "Middels",
+    cost: "Rimelig–middels.",
+    desc: "Setevarmen har egen sikring på R-plassene på siden av SAM (R9 på Roadster).",
+    s: { seat_heat: 3 },
+    steps: [
+      ["Sjekk sikringen", "R9 på siden av SAM."],
+      ["Begge seter?", "Virker ingen: sikring eller strøm. Virker ett: bryter eller varmeelement i setet."],
+      ["Mål elementet", "Plugg under setet – brudd betyr nytt element."],
+    ], fix: "Bytt sikring, bryter eller element." },
+  { id: "brake_discs", t: "Skjeve eller slitte bremseskiver", sys: "brems", sev: 2, diy: "Middels",
+    cost: "Rimelig: skiver og klosser.",
+    desc: "Skjeve skiver gir vibrerende pedal og ratt ved bremsing. Slitte klosser piper eller skraper.",
+    s: { pedal_pulse: 3, brake_squeal: 2, vibration: 1, pull: 1 },
+    steps: [
+      ["Kjenn etter", "Vibrerer pedalen mest ved bremsing fra høy fart? Typisk skjev skive."],
+      ["Se på skivene", "Kant ytterst, riller eller blå varmeflekker."],
+      ["Mål klossene", "Skraping = metall mot metall – bytt straks."],
+    ], fix: "Nye skiver og klosser, parvis." },
+);
+LINKS.wastegate_hose = [["Slangekart for wastegate-aktuator", "https://www.evilution.co.uk/mod/roadster-wastegate-actuator-hoses.htm"]];
+LINKS.door_switch = [["SAM-kontaktene (N11-8)", "#sam"]];
+LINKS.seat_heater = [["SAM-kontaktene (R-plassene)", "#sam"]];
+Object.assign(YT, { wastegate_hose: "smart roadster wastegate actuator hose", fuel_sender: "smart roadster fuel gauge sender", door_switch: "smart roadster interior light stays on",
+  mirror_motor: "smart roadster mirror motor", seat_heater: "smart roadster heated seats not working", brake_discs: "smart roadster front brake discs pads" });
+Object.assign(LEVEL_TEXT, {
+  alarm: OFTEN, stall_stop: OFTEN, creep: ["Hvor mye?", ["Litt", "Tydelig", "Må holde bremsen hardt"]],
+  high_idle: ["Hvor høyt?", ["Litt over normalt", "Rundt 1500 o/min", "Over 2000 o/min"]],
+  boost_low: ["Hvor lavt?", ["Litt lavere enn før", "Halvparten", "Nesten ingenting"]],
+  boost_high: ["Hvor ofte?", ["Av og til", "Ofte", "Hver gang ved full gass"]],
+  surge: ["Hvor kraftig?", ["Svakt", "Tydelig", "Kraftige rykk"]],
+  fuel_gauge: ["Hvordan?", ["Hopper litt", "Viser feil", "Står fast / død"]],
+  interior_light: OFTEN, mirrors: ["Hvor mye virker?", ["Går tregt", "Bare ett speil", "Ingen"]],
+  seat_heat: ["Hvor mye virker?", ["Svak varme", "Bare ett sete", "Ingen"]],
+  pedal_pulse: ["Hvor kraftig?", ["Svakt", "Tydelig", "Rister i rattet"]],
+  brake_squeal: ["Hva hører du?", ["Svak piping", "Høy piping", "Metallisk skraping"]],
+});
+
+/* Detaljspørsmål: [spørsmål, [[svar, {årsak: bonuspoeng}], ...]] */
+const DETAILS = {
+  low_side: ["Hvilket hjørne?", [["Venstre foran", {coil_spring:2}], ["Høyre foran", {coil_spring:2}], ["Venstre bak", {}], ["Høyre bak", {}]]],
+  wet_carpet: ["Hvor er det vått?", [["Førersiden", {sam_water:1, pas_controller:1, scuttle_leak:1}], ["Passasjersiden", {ac_drain:2}], ["Begge sider", {scuttle_leak:1, body_seals:1}]]],
+  overheat: ["Når blir den varm?", [["I kø / stillestående", {cooling_fan:3}], ["I jevn fart", {water_pump:1, headgasket:1}], ["Etter kjølevæskebytte", {airlock:3}]]],
+  coolant_loss: ["Hvor blir den av?", [["Synlig lekkasje under bilen", {water_pump:2}], ["Ingen synlig lekkasje", {headgasket:3}], ["Vet ikke", {}]]],
+  fast_indicator: ["Hvilken side?", [["Venstre", {}], ["Høyre", {}], ["Begge", {}]]],
+  rear_lights: ["Hvilket lys?", [["Skiltlys", {rear_light_connectors:2}], ["Baklys", {rear_light_connectors:1}], ["Blinklys bak", {bulb_indicator:2}], ["Bremselys", {brake_light_3lines:2}]]],
+  pull: ["Hvilken vei?", [["Mot venstre", {}], ["Mot høyre", {}], ["Bare ved bremsing", {brakes:2, brake_discs:1}]]],
+  knock_bumps: ["Hvor kommer lyden fra?", [["Foran", {suspension_bushes:1, drop_links:1, coil_spring:1}], ["Bak", {engine_mount:2}], ["Vet ikke", {}]]],
+  hum_speed: ["Endrer lyden seg i sving?", [["Høyere i venstresving", {wheel_bearing:2}], ["Høyere i høyresving", {wheel_bearing:2}], ["Ingen endring", {}]]],
+  click_turn: ["I hvilken retning?", [["Venstresving", {cv_joint:1}], ["Høyresving", {cv_joint:1}], ["Begge", {cv_joint:1}]]],
+  twang: ["I hvilken retning?", [["Venstresving", {}], ["Høyresving", {}], ["Begge", {splash_plate:1}]]],
+  window: ["Hvilket vindu?", [["Førersiden", {window_reg:1}], ["Passasjersiden", {window_reg:1}], ["Begge", {sam_water:2}]]],
+  door_lock_one: ["Hvilken dør?", [["Førersiden", {}], ["Passasjersiden", {}]]],
+  door_handle: ["Hvilken dør?", [["Førersiden", {}], ["Passasjersiden", {}]]],
+  mirrors: ["Hvilket speil?", [["Venstre", {}], ["Høyre", {}], ["Begge", {}]]],
+  abs_light: ["Når lyser den?", [["Hele tiden", {abs_unit:1}], ["Først etter litt kjøring", {abs_ring:2}], ["Etter regn eller vask", {abs_unit:2}]]],
+  three_lines: ["Når skjer det?", [["Ved start", {gear_actuator:1}], ["Under kjøring", {clutch_actuator:1}], ["Etter regn eller vask", {gear_actuator:1, clutch_actuator:1, brake_light_3lines:1}], ["Når jeg bremser", {brake_light_3lines:3}]]],
+  nostart_crank: ["Hva skjer?", [["Hoster, men tar ikke", {spark_plugs:1, coil_pack:1}], ["Ingen tegn til tenning", {fuel_pump:2, crank_sensor:1}], ["Bare når motoren er varm", {crank_sensor:3}]]],
+  nocrank: ["Hva hører du?", [["Ett klikk", {starter:3}], ["Rask klikking", {battery_weak:3}], ["Ingenting, lysene er svake", {battery_weak:3}], ["Ingenting, lysene er sterke", {immobiliser:1, starter:1}]]],
+  power_loss: ["Hvordan kom det?", [["Plutselig", {wastegate_clip:2, boost_leak:2}], ["Gradvis over tid", {turbo:1, rings_bores:1, fuel_filter:1}], ["Bare på høyt turtall", {fuel_filter:2, fuel_pump:1}]]],
+  misfire: ["Når er det verst?", [["Kald motor", {coil_pack:1, spark_plugs:1}], ["I regn eller fukt", {coil_pack:3}], ["I høy fart", {abs_ring:2}]]],
+  blue_smoke: ["Når kommer røyken?", [["Ved start etter stillstand", {turbo:1}], ["Ved gass etter tomgang", {turbo:2}], ["Hele tiden", {rings_bores:2}]]],
+  black_smoke: ["Er noe endret nylig?", [["Motoren er remappet", {rich_running:2}], ["Byttet sensor eller filter", {iat_sensor:1}], ["Ingenting", {}]]],
+  battery_flat: ["Når går det flatt?", [["Når bilen står ubrukt", {battery_weak:2}], ["Også ved daglig bruk", {alternator:2}], ["Etter regn", {sam_water:2}]]],
+  heater_fan: ["Hva virker?", [["Ingen trinn", {heater_switch:1}], ["Bare høyeste trinn", {heater_switch:3}], ["Vifta støyer", {}]]],
+  roof_stuck: ["Hvordan oppfører det seg?", [["Går ikke i det hele tatt", {}], ["Stopper halvveis", {roof_cables:2}], ["Går skjevt", {roof_cables:3}]]],
+  speedo_dead: ["Hva er dødt?", [["Bare speedometeret", {abs_ring:1}], ["Hele instrumentet", {cluster:2}], ["Sammen med andre elektriske feil", {sam_water:3}]]],
+  oil_leak: ["Hvor sitter oljen?", [["Ved peilepinnen", {oil_leak_common:2}], ["Rundt turboen", {turbo:1, boost_leak:1}], ["Under motoren", {oil_leak_common:1}]]],
+  pas: ["Når er den tung?", [["Etter regn", {pas_controller:3}], ["Kommer og går", {pas_controller:1}], ["Hele tiden", {}]]],
+  tyre_wear: ["Hvor slites dekket?", [["Innerkanten", {track_rod:1, suspension_bushes:1}], ["Ytterkanten", {track_rod:1}], ["Midten", {}], ["Flekkvis", {suspension_bushes:1}]]],
+  brake_lights: ["Hvilke lys?", [["Ett lys", {rear_light_connectors:1}], ["Alle lyser ikke", {brake_light_3lines:2}], ["Lyser hele tiden", {brake_light_3lines:2}]]],
+  boost_low: ["Hvordan kom det?", [["Plutselig", {wastegate_clip:2, boost_leak:2}], ["Gradvis", {turbo:2}], ["Etter arbeid i motorrommet", {wastegate_hose:2, boost_leak:1}]]],
+  seat_heat: ["Hvilket sete?", [["Førersetet", {}], ["Passasjersetet", {}], ["Begge", {}]]],
+};
