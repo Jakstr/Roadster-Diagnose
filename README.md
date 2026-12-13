@@ -4,20 +4,22 @@ En uoffisiell feilsøkingsapp for smart roadster og roadster-coupé (452), 2003�
 
 ## Funksjoner
 
-- **Symptomvelger** – 93 symptomer i lukkbare kategorier, hver med eget oppfølgingsspørsmål; 33 har i tillegg detaljspørsmål (side, hjørne, når) som peker mot riktig årsak.
-- **Rangerte årsaker** – 74 kjente feil vurderes ut fra symptomene, kilometerstanden og testresultatene dine.
-- **Steg-for-steg-tester** – merk hvert steg «OK» eller «Fant feil», og rangeringen justeres.
-- **Sjekklister** – bruktbilsjekk, jakt på vannlekkasje, før EU-kontroll og forebyggende vedlikehold.
+- **Symptomvelger** – 94 symptomer i lukkbare kategorier, hver med eget oppfølgingsspørsmål; 33 har i tillegg detaljspørsmål (side, hjørne, når) som peker mot riktig årsak.
+- **Rangerte årsaker** – 75 kjente feil vurderes ut fra symptomene, kilometerstanden og testresultatene dine, med tips om hva som er lettest å sjekke først.
+- **Steg-for-steg-tester** – merk hvert steg «OK» eller «Fant feil»; appen viser neste test, løsningen når du finner noe, og egne notater per feil.
+- **Sjekklister** – bruktbilsjekk, vannlekkasje, EU-kontroll, vedlikehold, sesongstart og vinterlagring.
+- **Søk i alt** – ett søkefelt i Informasjonsbasen finner feil, symptomer, deler, koder, momenter og væsker.
 - **Display og varsellys** – tre streker, seks blinkende streker, nøkkelsymbol, 9 blink m.m.
 - **Feilkoder** – søkbare OBD-koder koblet til sannsynlige årsaker.
 - **Spesifikasjoner** – olje, batteri, dekktrykk og hvor ting sitter.
 - **Servicelogg** – før inn service og reparasjoner; appen regner ut neste oljeskift m.m.
-- **Innsiden, Motorrommet og Under bilen** – klikkbare tegninger med zoom; hver del har sjekk, demontering, verktøy og guider.
+- **Innsiden, Motorrommet og Under bilen** – oversiktskart med områder og mulighet for egne bilder med punkter; hver del har sjekk, demontering, verktøy og guider.
 - **Verktøy og deler + handleliste** – legg det du trenger for en jobb rett i handlelista.
 - **Momenter og væsker** – kildebelagte tall for olje, kjølevæske, girolje og tiltrekkingsmomenter.
 - **Reparasjonslogg** – hva var feil, hva løste det, kostnad, deler og bilder.
-- **Eget bilde** – bruk et bilde av din egen bil på forsiden (lagres bare lokalt).
-- **Sikkerhetskopi** – eksporter/importer alle data som tekst.
+- **Min bil** – kallenavn, regnr., nøkkeltall (km, oljeskift, EU-kontroll, kostnader) og eget bilde.
+- **Sikkerhetskopi** – lagre og gjenopprett som fil eller tekst, med påminnelse når kopien er gammel.
+- **Angre** – sletting og tømming kan angres i noen sekunder.
 
 Alt lagres lokalt i nettleseren (localStorage).
 

@@ -1515,3 +1515,46 @@ const TORQUES = [
   ["Oljepumpe, tannhjul", "20 Nm", "", "fq101"],
   ["Topplokkbolt til registerdeksel (2 stk)", "27 Nm", "Topplokkbolter skal alltid være nye.", "fq101 / Evilution"],
 ];
+
+/* ---- tillegg: kjølelekkasje og sesong-sjekklister ---- */
+addSym("kjoling", [["coolant_puddle", "Søt lukt, damp eller grønne/rosa dråper under bilen"]]);
+CAUSES.push(
+  { id: "coolant_leak", t: "Lekkasje fra radiator, kjølerør eller slanger", sys: "kjol", sev: 3, diy: "Middels",
+    cost: "Ca. 500–4 000 kr – slangeklemme er billig, ny radiator eller rør koster mer.", cn: UKN,
+    desc: "Radiatoren sitter foran og motoren bak, med lange kjølerør og slanger under bilen. Mange skjøter og mye veisalt gir mange steder å lekke.",
+    s: { coolant_loss: 3, coolant_puddle: 3, overheat: 2, weak_heat: 1 },
+    steps: [
+      ["Kald motor", "Åpne aldri ekspansjonstanken på varm motor – kjølevæsken står under trykk."],
+      ["Merk nivået", "Merk nivået i ekspansjonstanken kald. Kjør en tur og sjekk igjen når den er kald."],
+      ["Papp under bilen", "Legg papp under bilen over natta. Dråpene viser omtrent hvor lekkasjen er."],
+      ["Følg rørene", "Bilen på bukker: se og kjenn langs kjølerør og slanger fra radiatoren foran til motoren bak. Se etter fukt, skorpe og rust."],
+      ["Sjekk lokket", "Et slitt lokk på ekspansjonstanken slipper ut damp. Se etter tørkede spor rundt tanken."],
+      ["Trykktest", "Et verksted kan trykkteste systemet og finne små lekkasjer raskt."],
+    ],
+    fix: "Stram eller bytt slangeklemmer, bytt sprukne slanger, rustne rør, lokket eller radiatoren. Lufte systemet etterpå." },
+);
+YT.coolant_leak = "smart roadster coolant leak pipes";
+CHECKLISTS.push(
+  { id: "sesong", t: "Sesongstart", d: "Når bilen tas fram etter vinteren.", items: [
+    "Lad batteriet eller sjekk spenningen (over 12,4 V i hvile)",
+    "Sjekk dekktrykk og se etter sprekker i dekkene",
+    "Kjenn etter fukt i fotbrønner og bagasjerom",
+    "Sjekk oljenivå og kjølevæskenivå (kald motor)",
+    "Se under bilen etter flekker etter vinteren",
+    "Test bremsene forsiktig – rust på skivene slipes bort etter noen oppbremsinger",
+    "Test alle lys, blinklys og bremselys",
+    "Kjør taket helt opp og ned et par ganger",
+    "Test vindusviskere og spylervæske",
+    "Synkroniser nøkkelen hvis låsen ikke svarer",
+  ]},
+  { id: "lagring", t: "Vinterlagring", d: "Før bilen settes bort for vinteren.", items: [
+    "Vask bilen og la den tørke helt, også under",
+    "Fyll tanken for å unngå kondens",
+    "Bytt olje før lagring hvis det nærmer seg",
+    "Pump dekkene litt hardere enn vanlig",
+    "Koble til vedlikeholdslader – eller koble fra batteriet",
+    "Ikke trekk håndbrekket hvis bilen står lenge – bruk klosser",
+    "Sett i et tørt rom, gjerne med luftavfukter, og bruk et pustende trekk",
+    "Legg merke til kilometerstand og dato i serviceloggen",
+  ]},
+);

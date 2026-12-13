@@ -4,6 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Roadster Diagnose</title>
+<meta name="theme-color" content="#f3f2ef" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0e0f10" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-title" content="Roadster">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -123,6 +127,27 @@ a.rowlink:hover{background:color-mix(in srgb,var(--soft) 50%,transparent)}
 .tile2 b{flex:1;font-family:"Barlow Semi Condensed",Inter,sans-serif;font-size:clamp(24px,6.3vw,36px);font-weight:700;line-height:1.05;overflow-wrap:anywhere}
 .tile2 .ti{width:64px;height:64px;border-radius:22px}.tile2 .ti svg{width:32px;height:32px}
 .tile2 em{position:absolute;top:14px;right:16px;font-style:normal;font-size:13px;font-weight:700;color:#fff;background:var(--acc);border-radius:99px;padding:3px 10px}
+.tile2 .tt{flex:1;min-width:0}.tile2 .tt b{display:block;overflow-wrap:normal;hyphens:manual}
+.tile2 .tt small{display:block;margin-top:6px;color:var(--mut);font-size:14.5px;line-height:1.35}
+.tile2 .tt small strong{color:var(--ink);font-weight:600}
+.toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translate(-50%,20px);opacity:0;z-index:60;display:flex;align-items:center;gap:14px;max-width:min(92vw,480px);padding:12px 12px 12px 18px;border-radius:18px;background:light-dark(#1d1f22,#f0eee9);color:light-dark(#fff,#141517);box-shadow:0 10px 30px -8px rgb(0 0 0/.4);transition:opacity .2s,transform .2s;pointer-events:none;font-size:15px}
+.toast.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+.toast button{border:0;border-radius:12px;padding:8px 14px;font:inherit;font-weight:700;background:var(--acc);color:#fff;cursor:pointer;display:inline-flex;gap:6px;align-items:center}
+.kstats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
+.kstats a{display:block;padding:14px 16px;border-radius:20px;background:var(--card);box-shadow:var(--sh);text-decoration:none;color:inherit}
+.kstats small{display:block;color:var(--mut);font-size:12.5px;font-weight:600;letter-spacing:.3px;text-transform:uppercase}
+.kstats b{display:block;font-family:"Barlow Semi Condensed",Inter,sans-serif;font-size:24px;line-height:1.15;margin-top:2px}
+.kstats i{display:block;font-style:normal;font-size:13px;color:var(--mut)}
+.kstats .over b{color:var(--bad)}.kstats .soon b{color:var(--warn)}
+.plate{display:inline-block;margin-top:6px;padding:3px 10px;border-radius:8px;border:2px solid var(--ink);font:700 15px/1.2 ui-monospace,Menlo,monospace;letter-spacing:1px}
+.found{margin-top:18px;padding:16px 18px;border-radius:22px;background:var(--bad-soft);color:var(--ink);display:flex;gap:14px;align-items:flex-start}
+.found .ico{background:var(--bad);color:#fff;flex:none}
+.found a{color:var(--bad);font-weight:700}
+.tl li.next{outline:2px solid var(--acc);outline-offset:6px;border-radius:14px}
+.gres h3{margin:22px 4px 8px;font-size:13px;letter-spacing:.6px;text-transform:uppercase;color:var(--mut);font-family:Inter,sans-serif}
+.gres mark{background:var(--acc-soft);color:inherit;border-radius:3px;padding:0}
+.diy{display:inline-flex;align-items:center;gap:4px}
+.diy.Lett{color:var(--ok)}.diy.Verksted{color:var(--warn)}
 .warnpill{display:flex;align-items:center;gap:8px;margin-top:12px;padding:12px 16px;border-radius:18px;background:var(--bad-soft);color:var(--bad);font-weight:600;text-decoration:none}
 .morelink{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:18px;padding:14px;color:var(--mut);text-decoration:none;font-size:15px;font-weight:500}
 .cab{position:relative;border-radius:28px;overflow:hidden;background:#15171a;box-shadow:var(--sh)}
@@ -333,9 +358,9 @@ textarea.inp{min-height:120px;resize:vertical}
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const KEY = "roadster-diagnose-v1";
-const blank = () => ({ profile: {model:"",power:"",year:"",km:"",notes:"",color:"",eu:""}, sym: [], lvl: {}, det: {}, tests: {}, lists: {}, log: [], photo: "", shop: [], fixes: [], pics: {} });
+const blank = () => ({ profile: {model:"",power:"",year:"",km:"",notes:"",color:"",eu:"",nick:"",reg:""}, sym: [], lvl: {}, det: {}, tests: {}, lists: {}, log: [], photo: "", shop: [], fixes: [], pics: {}, notes: {}, lastBackup: "" });
 let st = blank();
-const load = raw => { const o = Object.assign(blank(), JSON.parse(raw)); o.profile = Object.assign(blank().profile, o.profile); ['lvl','det','tests','lists'].forEach(k => o[k] = o[k] && typeof o[k] === 'object' ? o[k] : {}); o.sym = Array.isArray(o.sym) ? o.sym : []; o.log = Array.isArray(o.log) ? o.log : []; o.shop = Array.isArray(o.shop) ? o.shop : []; o.fixes = Array.isArray(o.fixes) ? o.fixes : []; o.pics = o.pics && typeof o.pics === 'object' ? o.pics : {}; o.photo = typeof o.photo === 'string' && o.photo.startsWith('data:image/') ? o.photo : ''; return o; };
+const load = raw => { const o = Object.assign(blank(), JSON.parse(raw)); o.profile = Object.assign(blank().profile, o.profile); ['lvl','det','tests','lists'].forEach(k => o[k] = o[k] && typeof o[k] === 'object' ? o[k] : {}); o.sym = Array.isArray(o.sym) ? o.sym : []; o.log = Array.isArray(o.log) ? o.log : []; o.shop = Array.isArray(o.shop) ? o.shop : []; o.fixes = Array.isArray(o.fixes) ? o.fixes : []; o.pics = o.pics && typeof o.pics === 'object' ? o.pics : {}; o.notes = o.notes && typeof o.notes === 'object' ? o.notes : {}; o.lastBackup = typeof o.lastBackup === 'string' ? o.lastBackup : ''; o.photo = typeof o.photo === 'string' && o.photo.startsWith('data:image/') ? o.photo : ''; return o; };
 try { const raw = localStorage.getItem(KEY); if (raw) st = load(raw); } catch (e) {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); return true; } catch (e) { return false; } };
 const pad = n => String(n).padStart(2, '0');
@@ -395,6 +420,9 @@ const P = {
   kjop:'<path d="M5 7h14l-1 12H6zM9 7a3 3 0 0 1 6 0"/>',
   lekkasje:'<path d="M12 3s6 7 6 11a6 6 0 0 1-12 0c0-4 6-11 6-11z"/>',
   eu:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/>',
+  sesong:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+  lagring:'<path d="M12 2v20M4 6l16 12M20 6L4 18"/>',
+  undo:'<path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/>',
   forebygg:'<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/>'
 };
 const ic = (k, sz) => `<svg viewBox="0 0 24 24" ${sz?`width="${sz}" height="${sz}"`:""} fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[k]||P.info}</svg>`;
@@ -412,6 +440,21 @@ function nav(cur) {
 }
 const stepper = cur => { const n = st.sym.length;
   return `<nav class="steps3" aria-label="Trinn">${[["symptomer","Symptomer"],["resultat","Årsaker"]].map(([id,t],i)=>`<a href="#${id}" ${cur===id?'aria-current="step"':''} class="${cur!==id && i===0 && n ? "done" : ""}"><i>${cur!==id && i===0 && n ? "✓" : i+1}</i>${t}</a>`).join("")}</nav>`; };
+
+/* ---------- angre ---------- */
+let toastT;
+function toast(msg, undoFn) {
+  let t = $("#toast"); if (!t) { t = document.createElement("div"); t.id = "toast"; t.className = "toast"; t.setAttribute("role", "status"); document.body.append(t); }
+  t.innerHTML = `<span>${msg}</span>${undoFn ? `<button type="button">${ic("undo",16)} Angre</button>` : ""}`;
+  if (undoFn) t.querySelector("button").onclick = () => { undoFn(); t.classList.remove("show"); };
+  t.classList.add("show"); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("show"), 6000);
+}
+function undoable(msg, fn) {
+  const snap = JSON.stringify(st); fn(); save(); render(true);
+  toast(msg, () => { st = load(snap); save(); render(true); });
+}
+const backupAge = () => { const d = pdate(st.lastBackup); return d ? Math.floor((new Date() - d) / 864e5) : null; };
+const hasData = () => st.log.length || st.fixes.length || st.photo || Object.keys(st.pics).length || st.profile.km || st.profile.notes;
 
 /* ---------- rangering ---------- */
 const detOf = id => DETAILS[id] && st.det[id] != null ? DETAILS[id][1][st.det[id]] : null;
@@ -500,18 +543,22 @@ const verdict = (sev, vv) => { const [v, t, d] = vv ? [vv, ...Object.values(DRIV
   return `<div class="verdict v-${v}"><span class="ico">${ic(v, 20)}</span><div><b>Kan jeg kjøre? ${t}</b><small>${d}</small></div></div>`; };
 const resRow = o => `<a class="rowlink res ${o.status==="utelukket"?"ruled":""}" href="#arsak-${hid(o.c.id)}">
   <span class="ring" style="--p:${o.pct};--rc:${o.status==="funn"?"var(--bad)":o.status==="utelukket"?"var(--mut)":"var(--acc)"}"><span>${o.pct}</span></span>
-  <span class="txt"><b>${o.c.t}</b><span class="meta"><span style="color:var(--ink);font-weight:600">${o.lvl}</span><span>${SYS[o.c.sys]}</span><span>forklarer ${o.matched.length} av ${st.sym.length}</span>${o.status==="delvis"?`<span>${o.oks}/${o.c.steps.length} tester OK</span>`:""}</span></span>${chev}</a>`;
+  <span class="txt"><b>${o.c.t}</b><span class="meta"><span style="color:var(--ink);font-weight:600">${o.lvl}</span><span>${SYS[o.c.sys]}</span><span class="diy ${o.c.diy}">${o.c.diy === "Verksted" ? "Verksted" : "Selv: " + o.c.diy.toLowerCase()}</span><span>forklarer ${o.matched.length} av ${st.sym.length}</span>${o.status==="delvis"?`<span>${o.oks}/${o.c.steps.length} tester OK</span>`:""}</span></span>${chev}</a>`;
 
 V.hjem = () => {
   const n = st.sym.length, oil = dues()[0], eu = euLeft();
   const warn = [!oil.none && oil.state === "over" ? ["Oljeskift forfalt", "#logg"] : null, eu != null && eu < 0 ? ["EU-kontroll forfalt", "#bil"] : null].filter(Boolean);
+  const p = st.profile, name = p.nick || p.model || "", top = n ? ranked()[0] : null;
+  const carSub = [name ? `<strong>${esc(name)}</strong>` : "Legg inn bilen din", !oil.none ? "olje " + oil.txt : (curKm() ? nkm(curKm()) + " km" : ""), eu != null && eu >= 0 && eu < 60 ? `EU-kontroll om ${eu} d` : ""].filter(Boolean).join(" · ");
   const T = [
-    ["bil", "Min bil", "bil", "#3aa58a", ""],
-    ["mer", "Informasjonsbase", "mer", "#2f8fe0", ""],
-    ["symptomer", "Feilsøking", "symptomer", "var(--acc)", n ? `${n} valgt` : ""],
+    ["bil", "Min bil", "bil", "#3aa58a", "", carSub],
+    ["mer", "Informasjons&shy;base", "mer", "#2f8fe0", "", `${CAUSES.length} feil, ${Object.keys(CMP).length} deler, koder og momenter`],
+    [n ? "resultat" : "symptomer", "Feilsøking", "symptomer", "var(--acc)", n ? `${n} valgt` : "", top ? `Mest sannsynlig: <strong>${top.c.t}</strong>` : "Velg symptomene – få årsaker og tester"],
   ];
+  const ba = backupAge(), needBk = hasData() && (ba == null || ba > 30);
   return `${warn.map(([t, h]) => `<a class="warnpill" href="${h}">${ic("akutt", 16)} ${t}</a>`).join("")}
-  <nav class="tiles" aria-label="Hovedvalg">${T.map(([h, t, i, c, b]) => `<a class="tile2" href="#${h}" style="--tc:${c}"><span class="ti">${ic(i)}</span><b>${t}</b>${b ? `<em>${b}</em>` : ""}${chev}</a>`).join("")}</nav>`;
+  <nav class="tiles" aria-label="Hovedvalg">${T.map(([h, t, i, c, b, s]) => `<a class="tile2" href="#${h}" style="--tc:${c}"><span class="ti">${ic(i)}</span><span class="tt"><b>${t}</b><small>${s}</small></span>${b ? `<em>${b}</em>` : ""}${chev}</a>`).join("")}</nav>
+  ${needBk ? `<a class="warnpill" style="background:var(--warn-soft);color:var(--warn)" href="#backup">${ic("backup", 16)} ${ba == null ? "Ta en sikkerhetskopi av dataene dine" : `Sikkerhetskopi er ${ba} dager gammel`}</a>` : ""}`;
 };
 
 const GCOL = {start:"#f08c00", motor:"#ff5a1f", kjoling:"#e0453a", gir:"#8a63d2", el:"#d9a000", vann:"#2f8fe0", understell:"#4f8a6a"};
@@ -540,6 +587,7 @@ V.resultat = () => {
   return `${stepper("resultat")}<h1>Sannsynlige årsaker</h1>
   <p class="lead">Åpne den øverste og følg testene. Tallet viser hvor godt årsaken passer med symptomene dine – 100 er beste treff.</p>
   <div class="mine">${st.sym.map(s=>`<span>${SYM[s].t}<i>${lvlName(s, lvlOf(s))}${detName(s) ? " · " + detName(s) : ""}</i></span>`).join("")}<a class="btn sm ghost" href="#symptomer">Endre</a></div>
+  ${(() => { const e = top.slice(0, 3).find((o, i) => i > 0 && o.c.diy === "Lett" && top[0].c.diy !== "Lett" && o.status !== "utelukket"); return e ? `<div class="tip" style="margin-top:16px"><span class="ico">${ic("info")}</span><div><b>Tips: sjekk «${e.c.t}» tidlig</b><div style="color:var(--mut);font-size:15px;margin-top:2px">Den er lett å teste selv og kan utelukkes raskt.</div></div></div>` : ""; })()}
   <div class="panel rows" style="margin-top:16px">${top.map(resRow).join("")}</div>
   ${rest.length ? `<details style="margin-top:14px"><summary class="btn sm" style="list-style:none">Vis ${rest.length} mindre sannsynlige</summary><div class="panel rows" style="margin-top:12px">${rest.map(resRow).join("")}</div></details>` : ""}
   ${unexplained.length ? `<div class="tip sec"><span class="ico">${ic("info")}</span><div><b>Kan være mer enn én feil</b><div style="color:var(--mut);font-size:15px;margin-top:2px">Ikke forklart av topp 5: ${unexplained.map(s=>SYM[s].t.toLowerCase()).join("; ")}. Mange elektriske feil på en gang skyldes ofte vann.</div></div></div>` : ""}`;
@@ -558,13 +606,15 @@ V.arsak = id => {
     <p>${c.desc}</p>
     <div class="facts"><div><small>Gjør det selv</small>${c.diy}</div><div><small>Kostnad</small>${c.cost}${c.cn ? `<span style="display:block;font-size:12.5px;color:var(--mut);margin-top:4px">${c.cn}</span>` : ""}</div>${c.km?`<div><small>Typisk fra</small>ca. ${c.km.toLocaleString("no")} km</div>`:""}</div>
   </div>
+  ${(() => { const fi = c.steps.findIndex((_, i) => t[i] === "fail"); return fi >= 0 ? `<div class="found"><span class="ico">${ic("akutt",20)}</span><div><b>Funn i test ${fi + 1}: ${c.steps[fi][0]}</b><div style="font-size:15px;margin-top:4px">${c.fix} <a href="#losning" data-scroll="losning">Se løsningen ↓</a></div></div></div>` : ""; })()}
   ${mine.length ? `<div class="mine" style="margin-top:16px">${mine.map(k=>`<span>${SYM[k].t}<i>${lvlName(k, lvlOf(k))}</i></span>`).join("")}</div>` : ""}
   <section class="sec"><div class="row" style="justify-content:space-between;margin-bottom:18px"><h2>Test steg for steg</h2><span style="color:var(--mut);font-size:14px">${done} av ${c.steps.length} merket</span></div>
-  <ol class="tl">${c.steps.map(([h, d], i) => `<li class="${t[i]||""}"><span class="n">${t[i]==="ok"?ic("check",18):t[i]==="fail"?"!":i+1}</span><h4>${h}</h4><p>${d}</p>
-    <div class="seg" data-c="${c.id}" data-i="${i}"><button class="k" data-v="ok" aria-pressed="${t[i]==="ok"}">OK</button><button class="f" data-v="fail" aria-pressed="${t[i]==="fail"}">Fant feil</button></div></li>`).join("")}</ol></section>
-  <div class="fix"><span class="ico">${ic("forebygg")}</span><div><b>Løsning</b><div style="margin-top:2px">${c.fix}</div></div></div>
+  <ol class="tl">${(() => { const nx = t && !Object.values(t).includes("fail") ? c.steps.findIndex((_, i) => !t[i]) : -1; return c.steps.map(([h, d], i) => `<li class="${t[i]||""}${i === nx && done ? " next" : ""}"><span class="n">${t[i]==="ok"?ic("check",18):t[i]==="fail"?"!":i+1}</span><h4>${h}</h4><p>${d}</p>
+    <div class="seg" data-c="${c.id}" data-i="${i}"><button class="k" data-v="ok" aria-pressed="${t[i]==="ok"}">OK</button><button class="f" data-v="fail" aria-pressed="${t[i]==="fail"}">Fant feil</button></div></li>`).join(""); })()}</ol></section>
+  <div class="fix" id="losning"><span class="ico">${ic("forebygg")}</span><div><b>Løsning</b><div style="margin-top:2px">${c.fix}</div></div></div>
   ${(() => { const T = TOOLS[c.id]; return T ? `<section class="sec">${toolsHtml(T.tools, T.parts, c.t).replace("<h3>", "<h2 style=\"margin-bottom:14px\">").replace("</h3>", "</h2>")}</section>` : ""; })()}
   ${(() => { const f = st.fixes.filter(x => x.cause === c.id); return `<div class="cta"><button class="btn acc" data-fixed="${c.id}">Jeg har fikset dette</button>${f.length ? `<a class="btn sm ghost" href="#reparasjoner">Fikset ${f.length} gang${f.length > 1 ? "er" : ""} før – se loggen</a>` : ""}</div>`; })()}
+  <section class="sec"><h2 style="margin-bottom:10px">Mine notater</h2><textarea class="inp" data-note="${c.id}" placeholder="F.eks. målte 12,1 V, pluggen var grønn, bestilt del …">${esc(st.notes[c.id] || "")}</textarea><p style="color:var(--mut);font-size:13px;margin:8px 4px 0" class="notesaved">Lagres automatisk.</p></section>
   ${SAM_CONN.some(k => k.causes.includes(c.id)) ? `<a class="panel prof sec" href="#sam" style="margin-top:14px"><span class="ico">${ic("el")}</span><span class="txt"><b>Sjekk SAM-kontaktene</b><small style="color:var(--mut);font-size:14px">${SAM_CONN.filter(k => k.causes.includes(c.id)).map(k => k.id).join(", ")} – se oversikt og koblingstabell</small></span>${chev}</a>` : ""}
   <section class="sec"><h2>Guider og videoer</h2><div class="panel rows">
     ${links.map(([n,u])=>`<a class="rowlink" href="${u}" target="_blank" rel="noopener"><span class="ico web">${ic("link",18)}</span><span class="txt"><b>${n}</b><small>${host(u)}</small></span>${chev}</a>`).join("")}
@@ -604,12 +654,22 @@ function codeList(q) {
 V.spesifikasjoner = () => `<a class="back" href="#mer">← Informasjonsbase</a><h1>Spesifikasjoner</h1><p class="lead">Nøkkeltall og hvor ting sitter. Kontroller alltid mot instruksjonsboka.</p>
   <div class="panel rows flat" style="margin-top:20px">${SPECS.map(([k, v]) => `<div class="kv"><b>${k}</b><span>${v}</span></div>`).join("")}</div>`;
 
-V.bil = () => { const p = st.profile, oil = dues()[0];
-  return `<h1>Min bil</h1><p class="lead">Alt om din bil samlet. Lagres bare på denne enheten.</p>
+V.bil = () => { const p = st.profile, oil = dues()[0], eu = euLeft(), ba = backupAge();
+  const spent = st.log.reduce((s, l) => s + (+l.cost || 0), 0) + st.fixes.reduce((s, f) => s + (+f.cost || 0), 0);
+  return `<h1>${p.nick ? esc(p.nick) : "Min bil"}</h1>${p.reg ? `<span class="plate">${esc(p.reg.toUpperCase())}</span>` : ""}<p class="lead">${[p.model, p.power, p.year].filter(Boolean).map(esc).join(" · ") || "Alt om din bil samlet. Lagres bare på denne enheten."}</p>
   <div class="stage ${st.photo?"has-photo":""}" style="--car:${carColor()}">${st.photo ? `<img class="photo" src="${st.photo}" alt="Bilde av bilen din">` : carSvg()}
     <div class="tray" role="group" aria-label="Bilens utseende">${st.photo ? "" : `<span>Farge</span>` + COLORS.map(([nm,c])=>`<button class="sw" data-col="${c}" title="${nm}" aria-label="${nm}" aria-pressed="${carColor()===c}" style="--c:${c}"></button>`).join("") + `<label class="sw cust" title="Egen farge" aria-label="Velg egen farge"><input type="color" id="colpick" value="${carColor()}"></label>`}<label class="camb">${ic("cam",16)} ${st.photo ? "Bytt bilde" : "Bruk eget bilde"}<input type="file" accept="image/*" id="photoin"></label>${st.photo ? `<button class="camb" id="photorm">Fjern</button>` : ""}<span id="photomsg" style="width:100%;margin:0"></span></div>
   </div>
+  <div class="kstats">
+    <a href="#bil" data-scroll="pk"><small>Kilometer</small><b>${curKm() ? nkm(curKm()) : "–"}</b><i>${curKm() ? "Trykk for å oppdatere" : "Legg inn under"}</i></a>
+    <a href="#logg" class="${oil.none ? "" : oil.state}"><small>Oljeskift</small><b>${oil.none ? "–" : oil.txt.split(" · ")[0]}</b><i>${oil.none ? "Før inn i serviceloggen" : "sist " + fdate(oil.last.date)}</i></a>
+    <a href="#bil" data-scroll="pe" class="${eu == null ? "" : eu < 0 ? "over" : eu < 60 ? "soon" : ""}"><small>EU-kontroll</small><b>${eu == null ? "–" : eu < 0 ? -eu + " d over" : eu + " dager"}</b><i>${eu == null ? "Legg inn frist" : fdate(p.eu)}</i></a>
+    <a href="#reparasjoner"><small>Brukt på bilen</small><b>${spent ? nkm(spent) + " kr" : "–"}</b><i>${st.log.length + st.fixes.length} oppføringer</i></a>
+  </div>
+  ${hasData() && (ba == null || ba > 30) ? `<a class="tip sec" href="#backup" style="text-decoration:none;color:inherit"><span class="ico">${ic("backup")}</span><div><b>${ba == null ? "Du har ingen sikkerhetskopi" : `Siste sikkerhetskopi er ${ba} dager gammel`}</b><div style="color:var(--mut);font-size:15px;margin-top:2px">Dataene ligger bare på denne telefonen. Lagre en kopi som fil – det tar ti sekunder.</div></div></a>` : ""}
   <section class="sec"><h2>Om bilen</h2><div class="panel pad"><div class="form">
+    <div><label class="f" for="pnk">Kallenavn</label><input class="inp" id="pnk" data-p="nick" value="${esc(p.nick)}" placeholder="F.eks. Appelsinen" maxlength="30"></div>
+    <div><label class="f" for="prg">Registreringsnummer</label><input class="inp" id="prg" data-p="reg" value="${esc(p.reg)}" placeholder="AB 12345" maxlength="10" autocapitalize="characters"></div>
     <div><label class="f" for="pm">Karosseri</label><select class="inp" id="pm" data-p="model">${["","Roadster","Roadster-coupé"].map(v=>`<option ${p.model===v?"selected":""} value="${v}">${v||"Velg"}</option>`).join("")}</select></div>
     <div><label class="f" for="pp">Motor</label><select class="inp" id="pp" data-p="power">${["","61 hk","82 hk","Brabus 101 hk"].map(v=>`<option ${p.power===v?"selected":""} value="${v}">${v||"Velg"}</option>`).join("")}</select></div>
     <div><label class="f" for="py">Årsmodell</label><input class="inp" id="py" data-p="year" inputmode="numeric" value="${esc(p.year)}" placeholder="2004"></div>
@@ -622,12 +682,37 @@ V.bil = () => { const p = st.profile, oil = dues()[0];
     <a class="rowlink" href="#logg"><span class="ico">${ic("logg")}</span><span class="txt"><b>Servicelogg</b><small>${oil.none ? "Før inn service – få varsel om neste oljeskift" : "Oljeskift " + oil.txt}</small></span>${chev}</a>
     <a class="rowlink" href="#reparasjoner"><span class="ico">${ic("forebygg")}</span><span class="txt"><b>Reparasjonslogg</b><small>${st.fixes.length ? st.fixes.length + " reparasjoner lagret" : "Hva var feil, og hva løste det"}</small></span>${chev}</a>
     <a class="rowlink" href="#handleliste"><span class="ico">${ic("rapport")}</span><span class="txt"><b>Handleliste</b><small>${st.shop.length ? st.shop.filter(x => !x.done).length + " igjen å skaffe" : "Verktøy og deler du trenger"}</small></span>${chev}</a>
-    <a class="rowlink" href="#backup"><span class="ico">${ic("backup")}</span><span class="txt"><b>Sikkerhetskopi</b><small>Flytt dataene til en ny telefon</small></span>${chev}</a>
+    <a class="rowlink" href="#backup"><span class="ico">${ic("backup")}</span><span class="txt"><b>Sikkerhetskopi</b><small>${ba == null ? "Ikke tatt ennå" : ba === 0 ? "Tatt i dag" : `Sist for ${ba} dager siden`}</small></span>${chev}</a>
   </div></section>`; };
 
-V.mer = () => `<h1>Informasjonsbase</h1><p class="lead">Slå opp feil, lamper, koder og tall – uten å starte en feilsøking.</p>
-  <div class="panel rows" style="margin-top:20px">
-  ${[["innsiden","Innsiden av bilen","Trykk på dashbordet, radioen, SAM og mer","bil"],["motorrom","Motorrommet","Turbo, tennspole, plugger, intercooler og mer","motor"],["under","Under bilen","Clutch-aktuator, bremser, fjærer og eksos","understell"],["momenter","Momenter og væsker","Olje, kjølevæske, girolje og tiltrekkingsmomenter","spesifikasjoner"],["feil","Alle kjente feil",`${CAUSES.length} feil med tester og løsninger`,"forebygg"],["sam","SAM-enheten","Kontaktene og hva de styrer","el"],["sjekklister","Sjekklister","Bruktbil, vannlekkasje, EU-kontroll, vedlikehold","sjekklister"],["display","Display og varsellys","Tre streker, seks streker, nøkkelsymbol …","display"],["koder","Feilkoder","Søk i OBD-koder","koder"],["spesifikasjoner","Spesifikasjoner","Olje, batteri, dekktrykk, hvor ting sitter","spesifikasjoner"],["kilder","Kilder og om appen","Hvor informasjonen kommer fra","kilder"]].map(([h,t,d,i])=>`<a class="rowlink" href="#${h}"><span class="ico">${ic(i)}</span><span class="txt"><b>${t}</b><small>${d}</small></span>${chev}</a>`).join("")}</div>`;
+let GIDX;
+const gIndex = () => GIDX || (GIDX = [
+  ...CAUSES.map(c => ({k: "Feil", t: c.t, d: SYS[c.sys] + " · " + sevTxt[c.sev], x: c.desc + " " + c.fix, h: "#arsak-" + hid(c.id), i: c.sys})),
+  ...Object.entries(SYM).map(([id, s]) => ({k: "Symptomer", t: s.t, d: (SYMPTOM_GROUPS.find(g => g.id === s.g) || {}).t, h: "#symptomer", g: s.g, i: "symptomer"})),
+  ...Object.values(CMP).map(c => ({k: "Deler", t: c.t, d: ({innsiden: "Innsiden", motorrom: "Motorrommet", under: "Under bilen"})[c.scene] + " · " + c.loc, x: (c.d || "") + " " + (c.issues || []).map(i => i[0]).join(" "), h: "#" + c.scene + "-" + c.id, i: c.scene === "innsiden" ? "bil" : c.scene === "motorrom" ? "motor" : "understell"})),
+  ...FLUIDS.map(([k, v]) => ({k: "Tall og momenter", t: k, d: v, h: "#momenter", i: "spesifikasjoner"})),
+  ...TORQUES.map(([k, v, n]) => ({k: "Tall og momenter", t: k, d: v + (n ? " · " + n : ""), h: "#momenter", i: "spesifikasjoner"})),
+  ...SPECS.map(([k, v]) => ({k: "Tall og momenter", t: k, d: v, h: "#spesifikasjoner", i: "spesifikasjoner"})),
+  ...DISPLAY.map(d => ({k: "Display og koder", t: d.code + " – " + d.t, d: d.m, h: "#display", i: "display"})),
+  ...CODES.map(([c, t, cs]) => ({k: "Display og koder", t: c + " – " + t, d: cs.length ? "Se " + cs.map(x => CAUSE[x].t).slice(0, 2).join(", ") : "", h: cs.length ? "#arsak-" + hid(cs[0]) : "#koder", i: "koder"})),
+  ...SAM_CONN.map(s => ({k: "SAM", t: "Kontakt " + s.id, d: s.d, h: "#sam", i: "el"})),
+  ...CHECKLISTS.map(l => ({k: "Sjekklister", t: l.t, d: l.d, x: l.items.join(" "), h: "#liste-" + l.id, i: l.id})),
+].filter((o, i, a) => a.findIndex(x => x.k === o.k && x.t === o.t && x.d === o.d) === i).map(o => (o.s = (o.t + " " + (o.d || "") + " " + (o.x || "")).toLowerCase(), o)));
+const hl = (s, ws) => { let r = esc(s); ws.forEach(w => { if (w.length > 1) r = r.replace(new RegExp("(" + w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + ")", "ig"), "<mark>$1</mark>"); }); return r; };
+function gSearch(q) {
+  const ws = q.trim().toLowerCase().split(/\s+/).filter(Boolean), menu = $("#menu"), out = $("#gres");
+  if (!ws.length) { out.innerHTML = ""; menu.hidden = false; return; }
+  menu.hidden = true;
+  const hits = gIndex().filter(o => ws.every(w => o.s.includes(w))).map(o => ({o, sc: ws.reduce((s, w) => s + (o.t.toLowerCase().includes(w) ? 3 : 0), 0)})).sort((a, b) => b.sc - a.sc).map(x => x.o);
+  if (!hits.length) { out.innerHTML = `<p style="color:var(--mut);margin:20px 4px">Ingen treff på «${esc(q)}». Prøv et annet ord, f.eks. «olje», «sikring» eller «clutch».</p>`; return; }
+  const groups = {}; hits.forEach(o => (groups[o.k] = groups[o.k] || []).push(o));
+  out.innerHTML = Object.entries(groups).map(([k, L]) => `<h3>${k} <span style="opacity:.6">${L.length}</span></h3><div class="panel rows">${L.slice(0, 8).map(o => `<a class="rowlink ${o.g ? "hs-l" : ""}" href="${o.h}" ${o.g ? `data-g="${o.g}"` : ""}><span class="ico">${ic(o.i, 20)}</span><span class="txt"><b>${hl(o.t, ws)}</b>${o.d ? `<small>${hl(o.d.length > 110 ? o.d.slice(0, 108) + "…" : o.d, ws)}</small>` : ""}</span>${chev}</a>`).join("")}</div>${L.length > 8 ? `<p style="color:var(--mut);font-size:13px;margin:8px 4px 0">+ ${L.length - 8} til – skriv mer for å snevre inn.</p>` : ""}`).join("");
+}
+V.mer = () => `<h1>Informasjonsbase</h1><p class="lead">Slå opp feil, deler, lamper, koder og tall – uten å starte en feilsøking.</p>
+  <div class="search" style="margin-top:20px">${ic("search")}<input id="gq" type="search" placeholder="Søk i alt – «sikring», «olje», «P0300» …" autocomplete="off" aria-label="Søk i informasjonsbasen"></div>
+  <div class="gres" id="gres" aria-live="polite"></div>
+  <div class="panel rows" id="menu" style="margin-top:20px">
+  ${[["innsiden","Innsiden av bilen","Trykk på dashbordet, radioen, SAM og mer","bil"],["motorrom","Motorrommet","Turbo, tennspole, plugger, intercooler og mer","motor"],["under","Under bilen","Clutch-aktuator, bremser, fjærer og eksos","understell"],["momenter","Momenter og væsker","Olje, kjølevæske, girolje og tiltrekkingsmomenter","spesifikasjoner"],["feil","Alle kjente feil",`${CAUSES.length} feil med tester og løsninger`,"forebygg"],["sam","SAM-enheten","Kontaktene og hva de styrer","el"],["sjekklister","Sjekklister","Bruktbil, sesongstart, vinterlagring, EU-kontroll","sjekklister"],["display","Display og varsellys","Tre streker, seks streker, nøkkelsymbol …","display"],["koder","Feilkoder","Søk i OBD-koder","koder"],["spesifikasjoner","Spesifikasjoner","Olje, batteri, dekktrykk, hvor ting sitter","spesifikasjoner"],["kilder","Kilder og om appen","Hvor informasjonen kommer fra","kilder"]].map(([h,t,d,i])=>`<a class="rowlink" href="#${h}"><span class="ico">${ic(i)}</span><span class="txt"><b>${t}</b><small>${d}</small></span>${chev}</a>`).join("")}</div>`;
 
 const SYSORDER = ["el","vann","start","motor","turbo","kjol","gir","lys","tak","understell","brems"];
 const feilList = q => { q = (q || "").trim().toLowerCase();
@@ -661,10 +746,12 @@ V.logg = () => {
 };
 
 V.backup = () => `<a class="back" href="#bil">← Min bil</a><h1>Sikkerhetskopi</h1>
-  <p class="lead">Alt ligger bare i denne nettleseren. Kopier teksten og lagre den et trygt sted (f.eks. i et notat) – lim den inn igjen på en ny telefon.</p>
-  <section class="sec"><h2>Eksporter</h2><textarea class="inp" id="exp" readonly style="min-height:140px;font-family:ui-monospace,Menlo,monospace;font-size:12px;border-radius:20px;background:var(--card);box-shadow:var(--sh)">${esc(JSON.stringify(st))}</textarea>
-  <div class="cta"><button class="btn acc" id="expcp">Kopier</button><span id="expm" style="color:var(--mut);font-size:14px;align-self:center"></span></div></section>
-  <section class="sec"><h2>Importer</h2><textarea class="inp" id="imp" placeholder="Lim inn sikkerhetskopien her" style="min-height:120px;font-size:13px"></textarea>
+  <p class="lead">Alt ligger bare på denne telefonen. Lagre en kopi som fil, så får du alt tilbake på en ny telefon – eller hvis noe skulle forsvinne.</p>
+  <section class="sec"><h2>Lagre som fil</h2><p style="color:var(--mut);font-size:15px;margin:6px 0 12px">Anbefalt. Lagre filen i Filer, iCloud eller send den til deg selv. ${st.lastBackup ? `Sist lagret ${fdate(st.lastBackup)}.` : "Du har ikke tatt noen kopi ennå."}</p>
+  <div class="cta" style="margin-top:0"><button class="btn acc" id="bkfile">${ic("backup",18)} Lagre sikkerhetskopi</button><label class="btn">Gjenopprett fra fil<input type="file" id="bkin" accept=".json,application/json,text/plain" hidden></label></div><p id="bkm" style="color:var(--mut);font-size:14px;margin:10px 4px 0"></p></section>
+  <section class="sec"><h2>Eller som tekst</h2><textarea class="inp" id="exp" readonly style="min-height:140px;font-family:ui-monospace,Menlo,monospace;font-size:12px;border-radius:20px;background:var(--card);box-shadow:var(--sh)">${esc(JSON.stringify(st))}</textarea>
+  <div class="cta"><button class="btn" id="expcp">Kopier teksten</button><span id="expm" style="color:var(--mut);font-size:14px;align-self:center"></span></div></section>
+  <section class="sec"><h2>Gjenopprett fra tekst</h2><textarea class="inp" id="imp" placeholder="Lim inn sikkerhetskopien her" style="min-height:120px;font-size:13px"></textarea>
   <div class="cta"><button class="btn" id="impgo">Gjenopprett</button><span id="impm" style="color:var(--mut);font-size:14px;align-self:center"></span></div></section>`;
 
 const SAMCOL = {"Strøm":"#e0a400","Signal":"#2f8fe0","Hovedstrøm":"#d63b3b","Ekstra":"#6a6d72"};
@@ -940,7 +1027,7 @@ document.addEventListener("click", e => {
   const up = e.target.closest("[data-unpin]");
   if (up && placing) { delete st.pics[placing].pins[up.dataset.unpin]; save(); placeSel = null; render(true); return; }
   const rp = e.target.closest("[data-rmpic]");
-  if (rp) { if (rp.dataset.arm) { delete st.pics[rp.dataset.rmpic]; save(); render(true); } else { rp.dataset.arm = 1; rp.textContent = "Trykk igjen for å fjerne"; } return; }
+  if (rp) { if (rp.dataset.arm) { undoable("Bildet er fjernet", () => delete st.pics[rp.dataset.rmpic]); } else { rp.dataset.arm = 1; rp.textContent = "Trykk igjen for å fjerne"; } return; }
   const cm = e.target.closest("[data-cmp],[data-open]");
   if (cm) { e.preventDefault(); const id = cm.dataset.cmp || cm.dataset.open, c = CMP[id]; if (c) location.hash = "#" + c.scene + "-" + id; return; }
   if (e.target.closest("[data-close]")) { location.hash = "#" + scn; return; }
@@ -950,13 +1037,13 @@ document.addEventListener("click", e => {
   if (sh) { const t = sh.dataset.shop; if (!inShop(t)) st.shop.push({ t, from: sh.dataset.from, done: false }); else st.shop = st.shop.filter(x => x.t !== t); save(); sh.classList.toggle("in", inShop(t)); sh.textContent = inShop(t) ? "✓ På lista" : "+ Handleliste"; return; }
   const sa = e.target.closest("[data-shopall]");
   if (sa) { (sa.closest("section,.sheet") || document).querySelectorAll("[data-shop]").forEach(b => { if (!inShop(b.dataset.shop)) { st.shop.push({ t: b.dataset.shop, from: b.dataset.from, done: false }); b.classList.add("in"); b.textContent = "✓ På lista"; } }); save(); sa.textContent = "Lagt til ✓"; return; }
-  if (e.target.closest("#shoprm")) { st.shop = st.shop.filter(x => !x.done); save(); render(true); return; }
+  if (e.target.closest("#shoprm")) { undoable("Avkrysset er fjernet", () => st.shop = st.shop.filter(x => !x.done)); return; }
   const sc = e.target.closest("#shopclr");
-  if (sc) { if (sc.dataset.arm) { st.shop = []; save(); render(true); } else { sc.dataset.arm = 1; sc.textContent = "Trykk igjen for å tømme"; } return; }
+  if (sc) { if (sc.dataset.arm) { undoable("Handlelista er tømt", () => st.shop = []); } else { sc.dataset.arm = 1; sc.textContent = "Trykk igjen for å tømme"; } return; }
   const fxd = e.target.closest("[data-fixed]");
   if (fxd) { pendingFix = fxd.dataset.fixed; location.hash = "#reparasjoner"; return; }
   const fdl = e.target.closest("[data-fixdel]");
-  if (fdl) { if (fdl.classList.contains("arm")) { st.fixes = st.fixes.filter(f => f.id !== fdl.dataset.fixdel); save(); render(true); } else { fdl.classList.add("arm"); fdl.textContent = "✓"; } return; }
+  if (fdl) { if (fdl.classList.contains("arm")) { undoable("Reparasjonen er slettet", () => st.fixes = st.fixes.filter(f => f.id !== fdl.dataset.fixdel)); } else { fdl.classList.add("arm"); fdl.textContent = "✓"; } return; }
   const blk = e.target.closest("[data-conn]");
   if (blk) { const el = document.getElementById("c-" + blk.dataset.conn); el && el.scrollIntoView({behavior:"smooth"}); return; }
   const jp = e.target.closest("[data-jump]");
@@ -973,30 +1060,45 @@ document.addEventListener("click", e => {
     if (i < 0) { st.sym.push(id); st.lvl[id] = st.lvl[id] || 2; } else { st.sym.splice(i, 1); delete st.lvl[id]; delete st.det[id]; }
     save(); refreshChip(id); return;
   }
-  if (e.target.closest("#clr")) { st.sym = []; st.lvl = {}; st.det = {}; save(); render(true); return; }
+  if (e.target.closest("#clr")) { undoable("Symptomene er tømt", () => { st.sym = []; st.lvl = {}; st.det = {}; }); return; }
+  const scr = e.target.closest("[data-scroll]");
+  if (scr) { e.preventDefault(); const el = document.getElementById(scr.dataset.scroll); if (el) { el.scrollIntoView({behavior:"smooth", block:"center"}); if (el.matches("input,textarea,select")) setTimeout(() => el.focus({preventScroll:true}), 350); } return; }
+  if (e.target.closest("#bkfile")) {
+    const m = $("#bkm"), name = "roadster-backup-" + today() + ".json", prevBk = st.lastBackup; st.lastBackup = today(); const txt = JSON.stringify(st); st.lastBackup = prevBk;
+    const done = () => { st.lastBackup = today(); save(); render(true); const mm = $("#bkm"); if (mm) mm.textContent = "Sikkerhetskopi lagret ✓"; };
+    try {
+      const file = new File([txt], name, {type: "application/json"});
+      if (navigator.canShare && navigator.canShare({files: [file]})) { navigator.share({files: [file], title: "Roadster Diagnose – sikkerhetskopi"}).then(done, err => { if (err && err.name !== "AbortError") m.textContent = "Deling feilet – prøv «Eller som tekst» under."; }); return; }
+      const a = document.createElement("a"); a.href = URL.createObjectURL(file); a.download = name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); done();
+    } catch (err) { m.textContent = "Kunne ikke lage fil her – bruk «Eller som tekst» under."; }
+    return;
+  }
   const sb = e.target.closest(".seg button");
   if (sb) {
     const {c, i} = sb.parentElement.dataset, v = sb.dataset.v;
     st.tests[c] = st.tests[c] || {};
     st.tests[c][i] === v ? delete st.tests[c][i] : st.tests[c][i] = v;
-    save(); render(true); return;
+    save(); render(true);
+    if (v === "ok" && st.tests[c][i] === "ok") { const nx = document.querySelector(".tl li.next"); if (nx) nx.scrollIntoView({behavior:"smooth", block:"center"}); }
+    if (v === "fail" && st.tests[c][i] === "fail") { const f = document.querySelector(".found"); if (f) f.scrollIntoView({behavior:"smooth", block:"center"}); }
+    return;
   }
   const rs = e.target.closest("#rst");
-  if (rs) { delete st.tests[rs.dataset.c]; save(); render(true); return; }
+  if (rs) { undoable("Testene er nullstilt", () => delete st.tests[rs.dataset.c]); return; }
   const lr = e.target.closest("#lrst");
-  if (lr) { delete st.lists[lr.dataset.l]; save(); render(true); return; }
+  if (lr) { undoable("Listen er nullstilt", () => delete st.lists[lr.dataset.l]); return; }
   const add = e.target.closest("[data-add]");
   if (add) { const s = add.dataset.add; if (!st.sym.includes(s)) { st.sym.push(s); st.lvl[s] = 2; } save(); render(true); return; }
-  if (e.target.closest("#photorm")) { st.photo = ""; save(); render(true); return; }
+  if (e.target.closest("#photorm")) { undoable("Bildet er fjernet", () => st.photo = ""); return; }
   const del = e.target.closest("[data-del]");
   if (del) {
-    if (del.classList.contains("arm")) { st.log = st.log.filter(l => l.id !== del.dataset.del); save(); render(true); }
+    if (del.classList.contains("arm")) { undoable("Oppføringen er slettet", () => st.log = st.log.filter(l => l.id !== del.dataset.del)); }
     else { document.querySelectorAll(".x.arm").forEach(b => { b.classList.remove("arm"); b.textContent = "×"; }); del.classList.add("arm"); del.textContent = "✓"; del.setAttribute("aria-label", "Trykk igjen for å slette"); }
     return;
   }
   if (e.target.closest("#expcp")) {
     const ta = $("#exp"), m = $("#expm");
-    try { navigator.clipboard.writeText(ta.value).then(() => m.textContent = "Kopiert ✓", () => { ta.select(); m.textContent = "Marker og kopier manuelt."; }); } catch (err) { ta.select(); m.textContent = "Marker og kopier manuelt."; }
+    try { navigator.clipboard.writeText(ta.value).then(() => { m.textContent = "Kopiert ✓"; st.lastBackup = today(); save(); }, () => { ta.select(); m.textContent = "Marker og kopier manuelt."; }); } catch (err) { ta.select(); m.textContent = "Marker og kopier manuelt."; }
     return;
   }
   const ig = e.target.closest("#impgo");
@@ -1004,11 +1106,11 @@ document.addEventListener("click", e => {
     const m = $("#impm"); let o;
     try { o = load($("#imp").value.trim()); } catch (err) { m.textContent = "Teksten er ikke en gyldig sikkerhetskopi."; return; }
     if (!ig.dataset.arm) { ig.dataset.arm = 1; ig.textContent = "Trykk igjen – erstatter dagens data"; return; }
-    st = o; st.sym = st.sym.filter(s => SYM[s]); save(); location.hash = "#hjem"; render(); return;
+    const snap = JSON.stringify(st); st = o; st.sym = st.sym.filter(s => SYM[s]); save(); location.hash = "#hjem"; render(); toast("Sikkerhetskopien er gjenopprettet", () => { st = load(snap); save(); render(); }); return;
   }
   const w = e.target.closest("#wipe");
   if (w) {
-    if (w.dataset.arm) { st = blank(); save(); $("#wipem").textContent = "Alt er slettet."; w.textContent = "Slett alle data"; delete w.dataset.arm; nav("kilder"); }
+    if (w.dataset.arm) { undoable("Alle data er slettet", () => st = blank()); }
     else { w.dataset.arm = 1; w.textContent = "Trykk igjen for å bekrefte"; }
   }
 });
@@ -1022,6 +1124,13 @@ document.addEventListener("change", e => {
       if (!save()) { if (old) st.pics[k] = old; else delete st.pics[k]; save(); if (msg) msg.textContent = "Bildet fikk ikke plass – fjern andre bilder først."; return; }
       placing = k; placeSel = null; render(true); });
     return; }
+  if (e.target.id === "bkin" && e.target.files[0]) {
+    e.target.files[0].text().then(txt => { let o; try { o = load(txt.trim()); } catch (err) { $("#bkm").textContent = "Filen er ikke en gyldig sikkerhetskopi."; return; }
+      const snap = JSON.stringify(st); st = o; st.sym = st.sym.filter(s => SYM[s]);
+      if (!save()) { st = load(snap); $("#bkm").textContent = "Fikk ikke plass til dataene på denne enheten."; return; }
+      location.hash = "#hjem"; render(); toast("Sikkerhetskopien er gjenopprettet", () => { st = load(snap); save(); render(); }); });
+    return;
+  }
   const sd = e.target.closest("[data-shopdone]");
   if (sd) { const x = st.shop[+sd.dataset.shopdone]; if (x) { x.done = sd.checked; save(); render(true); } return; }
   if (e.target.id === "photoin" && e.target.files[0]) {
@@ -1047,6 +1156,9 @@ document.addEventListener("input", e => {
     document.querySelectorAll(".group").forEach(g => { g.hidden = !g.querySelector(".chip:not([hidden])"); g.open = !!q && !g.hidden; });
   }
   if (e.target.id === "cq") codeList(e.target.value);
+  if (e.target.id === "gq") gSearch(e.target.value);
+  const nt = e.target.closest("[data-note]");
+  if (nt) { const v = nt.value; if (v.trim()) st.notes[nt.dataset.note] = v; else delete st.notes[nt.dataset.note]; save(); const s = nt.parentElement.querySelector(".notesaved"); if (s) s.textContent = "Lagret ✓"; }
   if (e.target.id === "fq") $("#flist").innerHTML = feilList(e.target.value);
   if (e.target.id === "colpick") setColor(e.target.value);
   const pf = e.target.closest("[data-p]");
