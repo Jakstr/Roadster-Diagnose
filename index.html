@@ -441,6 +441,10 @@ function nav(cur) {
 const stepper = cur => { const n = st.sym.length;
   return `<nav class="steps3" aria-label="Trinn">${[["symptomer","Symptomer"],["resultat","Årsaker"]].map(([id,t],i)=>`<a href="#${id}" ${cur===id?'aria-current="step"':''} class="${cur!==id && i===0 && n ? "done" : ""}"><i>${cur!==id && i===0 && n ? "✓" : i+1}</i>${t}</a>`).join("")}</nav>`; };
 
+/* ---------- filnedlasting (artefakt-vertens lagring når den finnes) ---------- */
+let DL = null;
+try { if (window.claude && typeof window.claude.use === "function") window.claude.use("downloads").then(d => { DL = d; }, () => {}); } catch (e) {}
+
 /* ---------- angre ---------- */
 let toastT;
 function toast(msg, undoFn) {
@@ -1066,6 +1070,7 @@ document.addEventListener("click", e => {
   if (e.target.closest("#bkfile")) {
     const m = $("#bkm"), name = "roadster-backup-" + today() + ".json", prevBk = st.lastBackup; st.lastBackup = today(); const txt = JSON.stringify(st); st.lastBackup = prevBk;
     const done = () => { st.lastBackup = today(); save(); render(true); const mm = $("#bkm"); if (mm) mm.textContent = "Sikkerhetskopi lagret ✓"; };
+    if (DL) { DL.save({filename: name, data: txt}).then(done, err => { const c = err && err.code; m.textContent = c === "declined" ? "Avbrutt." : c === "rate_limited" ? "Vent litt og prøv igjen." : c === "host_unavailable" ? "Appen kan ikke lagre filer her – åpne siden i nettleseren, eller bruk «Eller som tekst» under." : "Kunne ikke lagre filen – bruk «Eller som tekst» under."; }); return; }
     try {
       const file = new File([txt], name, {type: "application/json"});
       if (navigator.canShare && navigator.canShare({files: [file]})) { navigator.share({files: [file], title: "Roadster Diagnose – sikkerhetskopi"}).then(done, err => { if (err && err.name !== "AbortError") m.textContent = "Deling feilet – prøv «Eller som tekst» under."; }); return; }
