@@ -30,7 +30,8 @@ Den er en statisk side uten byggesteg. Åpne `index.html` i nettleseren, eller s
 
 ## Filer
 
-- `index.html` – grensesnitt, stil og logikk
+- `index.html` – grensesnitt og logikk
+- `style.css` – utseende og animasjoner
 - `data.js` – kunnskapsbasen (symptomer, årsaker, tester, koder, sjekklister, verktøy, momenter, kilder)
 - `interior.js` – komponentene i kupeen
 - `scenes.js` – komponentene i motorrommet og under bilen
