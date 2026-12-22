@@ -2,21 +2,22 @@
    Fakta fra Evilution, fq101 og instruksjonsboka; skrevet med egne ord. */
 
 const IZONES = [
-  { id: "alt",      t: "Hele dashbordet",       vb: [0, 0, 1000, 720] },
-  { id: "dash",     t: "Midt i dashbordet",     vb: [340, 225, 320, 230] },
-  { id: "forer",    t: "Ratt og instrument",    vb: [50, 290, 400, 288] },
-  { id: "fotbronn", t: "Førerens fotbrønn",     vb: [20, 460, 360, 259] },
-  { id: "konsoll",  t: "Midtkonsoll",           vb: [330, 470, 340, 245] },
-  { id: "passasjer",t: "Passasjersiden",        vb: [580, 360, 420, 302] },
+  { id: "alt",      t: "Hele dashbordet" },
+  { id: "dash",     t: "Midt i dashbordet" },
+  { id: "forer",    t: "Ratt og instrument" },
+  { id: "fotbronn", t: "Førerens fotbrønn" },
+  { id: "konsoll",  t: "Midtkonsoll" },
+  { id: "passasjer",t: "Passasjersiden" },
 ];
 
-/* issues: [tekst, {sym}|{cause}|{go}|{tip}] */
+/* Et symptom, en årsak, en side i appen eller et tips per problem:
+   issues: [tekst, {sym} | {cause} | {go} | {tip}] */
 const COMPONENTS = [
   { id: "instrument", z: "forer", t: "Instrumentet (speedometer)", icon: "display",
     d: "Hovedinstrumentet bak rattet viser fart, kilometerteller, drivstoff, girdisplay og varsellamper. Det får strøm og data via SAM.",
     loc: "Bak rattet, sett gjennom åpningen i rattet.",
     issues: [["Speedometeret er dødt eller blankt", {sym:"speedo_dead"}], ["Seks blinkende streker i km-telleren", {sym:"six_dashes"}], ["Tre streker i girdisplayet", {sym:"three_lines"}], ["ABS-lampa lyser", {sym:"abs_light"}], ["Batterilampa lyser under kjøring", {sym:"battery_light"}], ["Motorlampa lyser", {sym:"cel"}]],
-    check: [["Flere feil samtidig?", "Virker også lys, låser eller viskere rart, er SAM første mistenkte – ikke instrumentet."], ["Sjekk pluggen bak", "Fukt eller grønn irr i pluggen gir rare utslag."], ["Loddepunkter", "Kretskortet kan få sprukne loddepunkter. Det kan repareres av spesialist."]],
+    check: [["Flere feil samtidig?", "Virker også lys, låser eller viskere rart, er SAM første mistenkte – ikke instrumentet."], ["Sikring 11 og 20", "Begge mater instrumentet."], ["Sjekk pluggen bak", "Fukt eller grønn irr i pluggen gir rare utslag."], ["Loddepunkter", "Kretskortet kan få sprukne loddepunkter. Det kan repareres av spesialist."]],
     remove: [["Koble fra batteriet", "Minus først."], ["Løft ut instrumentet med ramme", "Gå forsiktig fram – plastklipsene er sprø med alderen."], ["Koble fra pluggen bak", "Under instrumentet sitter to Torx-skruer som holder dashbordet – de trenger du ikke røre for å bytte instrument."]],
     plugs: "Én plugg bak instrumentet. Evilution har en gratis pin-oversikt for Roadster-instrumentet.",
     links: [["Roadster speedo pin out", "https://www.evilution.co.uk/?p=1750"], ["Tre streker – årsaker", "https://evilution.co.uk/mod/roadster-3-lines-on-the-speedo.htm"]] },
@@ -25,7 +26,7 @@ const COMPONENTS = [
     d: "De to runde målerne oppe på midten av dashbordet. På Roadster viser de kjølevæsketemperatur og turbotrykk (på fortwo er det klokke og turteller). De er gode feilsøkingsverktøy: de viser om motoren blir varm og om turboen gir trykk.",
     loc: "Oppå dashbordet, midt på.",
     issues: [["Målerne er døde eller blinker", {sym:"pods_dead"}], ["Turbotrykket er lavere enn før", {sym:"power_loss"}], ["Temperaturen går mot rødt", {sym:"overheat"}], ["Temperaturen når ikke 80–85 °C", {sym:"cold"}]],
-    check: [["Normal temperatur", "80–85 °C etter 10–15 minutter vanlig kjøring."], ["Turbotrykk", "Lavt trykk under full gass: sjekk wastegate-klipsen og intercoolerslangene først."], ["Begge døde?", "Sjekk pluggen bak radioen og adapterkabelen."]],
+    check: [["Normal temperatur", "80–85 °C etter 10–15 minutter vanlig kjøring."], ["Turbotrykk", "Lavt trykk under full gass: sjekk wastegate-klipsen og intercoolerslangene først."], ["Begge døde?", "Sjekk sikring 11, så pluggen bak radioen og adapterkabelen."]],
     remove: [["Ta av knapperaden", "Knapperaden foran målerne løftes opp; pluggen sitter under."], ["Løsne to skruer", "Under knapperaden sitter to skruer (Torx) som holder målerne."], ["Løft ut målerne", "Kabelen går inn i dashbordet og ned bak radioen."], ["Nå pluggen", "Ta ut radioen for å komme til pluggen bak den."]],
     plugs: "Målerne kobles til samme kontakt som tripcomputeren via en adapterkabel som følger med ettermonterte målere.",
     links: [["Roadster dash pods (kjølevæske og boost)", "https://evilution.co.uk/473"], ["Demontering av målerne", "https://www.evilution.co.uk/?p=1411"]] },
@@ -45,12 +46,12 @@ const COMPONENTS = [
     issues: [["Lite eller ingen luft", {sym:"heater_fan"}], ["Duggete ruter / fuktig lukt", {sym:"fog"}]],
     check: [["Prøv alle viftetrinn", "Virker bare noen, er det bryter/motstand."]],
     remove: [["Ta av knapperaden", "Da ser du to Torx20-skruer."], ["Skru ut skruene", "To stykker."], ["Skyv dysen bakover", "Vinkle den så oppover så festene går klar av lyslederen."]],
-    links: [["Demontering av midtdysen", "https://evilution.co.uk/mod/page/68"]] },
+    links: [] },
 
   { id: "radio", z: "dash", t: "Radio", icon: "display",
     d: "Originalradioen sitter midt i dashbordet. Den er kodet – uten koden virker den ikke etter at strømmen har vært borte.",
     loc: "Midt i dashbordet, mellom midtdysen og varmepanelet.",
-    issues: [["Radioen er helt død", {tip:"Sjekk radiosikringen i SAM (se pin-tabellen), og at pluggen bak radioen sitter. Virker også instrumentbelysningen rart, kan det være en felles strømforsyning eller SAM."}], ["Den ber om kode", {tip:"Koden står vanligvis på et radiokort som fulgte med bilen. Finner du det ikke, kan forhandler eller en radiospesialist hente den ut fra serienummeret."}], ["Ingen lyd i én høyttaler", {tip:"Sjekk høyttalerpluggen og ledningen i døra. Bytter du radio, trengs høyttaleradapter for Roadster."}], ["Dårlig mottak", {tip:"Sjekk at antennepluggen sitter godt bak radioen. Ettermarkedsradioer trenger en ISO-til-DIN-antenneadapter."}]],
+    issues: [["Radioen er helt død", {tip:"Sjekk sikring 12 og 20 i SAM, og at pluggen bak radioen sitter. Virker også instrumentbelysningen rart, kan det være en felles strømforsyning eller SAM."}], ["Den ber om kode", {tip:"Koden står vanligvis på et radiokort som fulgte med bilen. Finner du det ikke, kan forhandler eller en radiospesialist hente den ut fra serienummeret."}], ["Ingen lyd i én høyttaler", {tip:"Sjekk høyttalerpluggen og ledningen i døra. Bytter du radio, trengs høyttaleradapter for Roadster."}], ["Dårlig mottak", {tip:"Sjekk at antennepluggen sitter godt bak radioen. Ettermarkedsradioer trenger en ISO-til-DIN-antenneadapter."}]],
     check: [["Ha koden klar", "Skriv ned radiokoden før du kobler fra batteriet eller radioen."], ["Sikring og plugg", "Strøm inn og jord er det vanligste."]],
     remove: [["Finn radiokoden", "Før noe kobles fra."], ["Koble fra batteriet", "Minus først."], ["Ta ut radioen", "Avhengig av radiotype: med uttrekksnøkler (DIN) eller ved å løsne festene."], ["Koble fra pluggene", "Strøm/høyttaler og antenne. Bak radioen ligger også kabelen til tilleggsinstrumentene."]],
     plugs: "Bilspesifikk plugg for strøm og høyttalere, og antennekontakt av ISO-typen (flat trykknapp). Ettermarkedsradioer har som regel DIN-antenneinngang (lang «banan»-plugg).",
@@ -61,14 +62,14 @@ const COMPONENTS = [
     d: "Fire skyvere for temperatur, vifte, luftfordeling og resirkulering/AC. Skyverne er kjent for å knekke.",
     loc: "Midt i dashbordet, under radioen.",
     issues: [["Vifta virker ikke / bare noen trinn", {sym:"heater_fan"}], ["Lite varme", {sym:"weak_heat"}], ["AC kjøler ikke", {sym:"ac"}], ["Ruta dugger", {sym:"fog"}], ["En skyver har knekt", {tip:"Det finnes egne reservedeler for skyverne (450 og 452 bruker samme). Evilution har en guide for knekt skyver."}]],
-    check: [["Viftesikring", "Sjekk sikringen i SAM."], ["Viftebryteren", "Roadsterens varmebryter er et kjent svakt punkt."]],
+    check: [["Viftesikring", "Sikring 3 i SAM."], ["Viftebryteren", "Kjent svakt punkt: kontakten gnister og brenner. Trekk ut pluggen og se etter brunt eller smeltet plast."]],
     remove: [["Trekk av skyverne", "De fire knottene trekkes rett av – vær forsiktig, de knekker lett."]],
     links: [["Knekt varmeskyver", "https://www.evilution.co.uk/?p=1403"]] },
 
   { id: "ratt", z: "forer", t: "Ratt, airbag og horn", icon: "understell",
     d: "Rattet med førerairbag. Servostyringen er elektrisk og styres av en egen styreenhet i fotbrønnen.",
     loc: "Foran føreren.",
-    issues: [["Tung styring", {sym:"pas"}], ["Slark i rattet / bilen vandrer", {sym:"steering_play"}], ["Hornet virker ikke", {tip:"Hornet styres via SAM (N11-10 og N11-8). Sjekk sikring, deretter selve hornet foran og kontaktfjæren i rattet."}], ["Airbaglampa lyser", {tip:"Airbagfeil leses bare med MB Star. Ikke mål på airbagkretsene med multimeter."}]],
+    issues: [["Tung styring", {sym:"pas"}], ["Slark i rattet / bilen vandrer", {sym:"steering_play"}], ["Hornet virker ikke", {tip:"Hornet styres via SAM (N11-10 og N11-8). Sjekk sikring 31, deretter selve hornet foran og kontaktfjæren i rattet."}], ["Airbaglampa lyser", {tip:"Airbagfeil leses bare med MB Star. Ikke mål på airbagkretsene med multimeter."}]],
     check: [["Sikkerhet først", "Airbagen er et eksplosivt system. Koble fra batteriet og vent noen minutter før du jobber nær rattet, og følg verkstedmanualen. Overlat gjerne dette til verksted."]],
     remove: [],
     links: [] },
@@ -92,7 +93,7 @@ const COMPONENTS = [
     loc: "Øverst i førerens fotbrønn, under dashbordet (rattet er i veien når du jobber).",
     issues: [["Mange rare elektriske feil", {sym:"random_elec"}], ["Seks blinkende streker", {sym:"six_dashes"}], ["Vått teppe i fotbrønnen", {sym:"wet_carpet"}], ["Se kontaktene og pinnene", {go:"#sam"}]],
     check: [["Kjenn under teppet", "Fukt her betyr at SAM kan få vann."], ["Se i pluggene", "Grønn irr eller hvitt belegg = vannskade."]],
-    remove: [["Koble fra batteriet", "Minus først."], ["Senk SAM", "Dra den svarte plastfliken bak på enheten mot deg og sving SAM ned."], ["Løsne pluggene", "Alle er formet forskjellig. Ta bilde først."]],
+    remove: [["Koble fra batteriet", "Minus først."], ["Senk SAM", "Dra i utløserhåndtaket så enheten vipper ned foran. Skyv toppen oppover til den slipper hengselet."], ["Løsne pluggene", "Ta bilde først. Hver plugg har en låsetapp, og de største har en grå arm som svinges opp."], ["Løsne hovedkabelen", "10 mm mutter, ofte under et rødt deksel."]],
     links: [["SAM-oversikt i appen", "#sam"], ["Vanntetting av SAM", "https://www.evilution.co.uk/mod/waterproofing-the-sam-unit.htm"]] },
 
   { id: "pedaler", z: "fotbronn", t: "Pedaler og bremselysbryter", icon: "brems",
@@ -112,8 +113,8 @@ const COMPONENTS = [
   { id: "bryterrekke", z: "konsoll", t: "Bryterrekken i midtkonsollen", icon: "sjekklister",
     d: "Seks brytere. Standardrekkefølgen er: vindu venstre – bagasjerom – tak – tåkelys (automatisk lys) – ESP – vindu høyre.",
     loc: "Nederst på midtkonsollen, foran girspaken.",
-    issues: [["Vinduet går tregt eller ikke", {sym:"window"}], ["Taket åpner eller lukker ikke", {sym:"roof_stuck"}], ["Bagasjeluka åpner ikke", {sym:"boot_noopen"}], ["ESP-lampa lyser", {sym:"abs_light"}]],
-    check: [["Bytt plass på to brytere", "Bryterne har egne plugger. Flytter du en bryter, følger funksjonen pluggen – fint for å teste om selve bryteren er død."]],
+    issues: [["Vinduet går tregt eller ikke", {sym:"window"}], ["Taket åpner eller lukker ikke", {sym:"roof_stuck"}], ["Bagasjeluka åpner ikke", {sym:"boot_noopen"}], ["ESP-lampa lyser eller blinker", {sym:"esp_light"}]],
+    check: [["Sikringene", "Sikring 4 er vinduer, 19 og 29 tak, 31 bagasjeluke."], ["Bytt plass på to brytere", "Bryterne har egne plugger. Flytter du en bryter, følger funksjonen pluggen – fint for å teste om selve bryteren er død."]],
     remove: [["Ta ut hyllene", "Tilbehørshyllene i nedre midtkonsoll trekkes rett ut."], ["Løsne nedre konsoll", "En TX25-skrue øverst til venstre der hyllene satt."], ["Løft ut bryterrammen", "Hver bryter har sin egen plugg."]],
     links: [["Nedre midtkonsoll (fq101)", "https://fq101.co.uk/how-to-guides/roadster/interior/329-installing-a-trip-computer"]] },
 
@@ -128,7 +129,7 @@ const COMPONENTS = [
   { id: "speil", z: "konsoll", t: "Speilbryteren", icon: "display",
     d: "Vippebryteren for de elektriske sidespeilene. Speilene kan bare justeres med tenningen på.",
     loc: "Bak girspaken.",
-    issues: [["Speilene beveger seg ikke", {tip:"Er tenningen på? Virker ingen av speilene, sjekk bryteren og SAM (N11-3). Virker ett, er det motoren i det andre speilet."}]],
+    issues: [["Speilene beveger seg ikke", {tip:"Er tenningen på? Virker ingen av speilene, sjekk sikring 19 og bryteren. Virker bare ett, er det motoren i speilet som står stille."}]],
     links: [] },
 
   { id: "handbrekk", z: "konsoll", t: "Håndbrekket", icon: "brems",
@@ -151,9 +152,9 @@ const COMPONENTS = [
     links: [["Roadster AC-avløp", "https://www.evilution.co.uk/mod/roadster-ac-drain.htm"]] },
 
   { id: "viskerbrett", z: "alt", t: "Viskerbrettet (utenfor frontruta)", icon: "vann",
-    d: "Brettet under frontruta, der viskermotoren sitter. Det dårlig tettede brettet og det lille avløpet er den vanligste kilden til vann i bilen – og vannet renner rett ned mot SAM og bremselysbryteren.",
+    d: "Brettet under frontruta, der viskermotoren sitter. Skumlisten mot karosseriet tetter dårlig. Vannet renner over kanten og følger ledningene rett ned mot SAM og bremselysbryteren.",
     loc: "Utenfor, under frontruta – rett over SAM.",
-    issues: [["Vann inn i bilen", {cause:"scuttle_leak"}], ["Viskerne virker ikke", {sym:"wiper"}]],
-    check: [["Rens avløpet", "Særlig om høsten – løv tetter det."], ["Vanntest", "Hell vann i brettet og se at det renner ut av avløpet."]],
+    issues: [["Vann inn i bilen", {cause:"scuttle_leak"}], ["Lekkasje ved speil, tak eller dør", {cause:"body_seals"}], ["Viskerne virker ikke", {sym:"wiper"}]],
+    check: [["Se på skumlisten", "Den skal ligge i sporet hele veien. Den kan ha krøpet ut."], ["Vanntest", "Hell vann i brettet og se at det renner ut av avløpet."]],
     links: [["Roadster scuttle tray leak", "https://www.evilution.co.uk/mod/roadster-scuttle-tray-leak.htm"]] },
 ];

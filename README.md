@@ -4,15 +4,17 @@ En uoffisiell feilsøkingsapp for smart roadster og roadster-coupé (452), 2003�
 
 ## Funksjoner
 
-- **Symptomvelger** – 94 symptomer i lukkbare kategorier, hver med eget oppfølgingsspørsmål; 33 har i tillegg detaljspørsmål (side, hjørne, når) som peker mot riktig årsak.
-- **Rangerte årsaker** – 75 kjente feil vurderes ut fra symptomene, kilometerstanden og testresultatene dine, med tips om hva som er lettest å sjekke først.
-- **Steg-for-steg-tester** – merk hvert steg «OK» eller «Fant feil»; appen viser neste test, løsningen når du finner noe, og egne notater per feil.
+- **Symptomvelger** – symptomer i lukkbare kategorier med søk på vanlige ord, hvert med oppfølgingsspørsmål og ofte et detaljspørsmål.
+- **Rangerte årsaker** – 81 kjente feil vurderes ut fra symptomene, svarene, kilometerstanden og testresultatene dine.
+- **«Stemmer noe av dette også?»** – appen spør etter symptomene som best skiller de øverste årsakene. «Nei» trekker en årsak ned.
+- **Steg-for-steg-tester** – tester merkes «OK» eller «Fant feil», handlinger merkes «Gjort». Bare tester kan utelukke en feil.
+- **Sikringer og pærer** – alle sikringene i SAM, søkbare og koblet til feilene de kan gi, og riktig pære til hvert lys.
 - **Sjekklister** – bruktbilsjekk, vannlekkasje, EU-kontroll, vedlikehold, sesongstart og vinterlagring.
 - **Søk i alt** – ett søkefelt i Informasjonsbasen finner feil, symptomer, deler, koder, momenter og væsker.
 - **Display og varsellys** – tre streker, seks blinkende streker, nøkkelsymbol, 9 blink m.m.
 - **Feilkoder** – søkbare OBD-koder koblet til sannsynlige årsaker.
 - **Spesifikasjoner** – olje, batteri, dekktrykk og hvor ting sitter.
-- **Servicelogg** – før inn service og reparasjoner; appen regner ut neste oljeskift m.m.
+- **Servicelogg** – før inn service og reparasjoner; appen regner ut neste oljeskift m.m. Oppføringer kan redigeres.
 - **Innsiden, Motorrommet og Under bilen** – oversiktskart med områder og mulighet for egne bilder med punkter; hver del har sjekk, demontering, verktøy og guider.
 - **Verktøy og deler + handleliste** – legg det du trenger for en jobb rett i handlelista.
 - **Momenter og væsker** – kildebelagte tall for olje, kjølevæske, girolje og tiltrekkingsmomenter.
@@ -30,13 +32,17 @@ Den er en statisk side uten byggesteg. Åpne `index.html` i nettleseren, eller s
 
 ## Filer
 
-- `index.html` – grensesnitt og logikk
+- `index.html` – skallet
+- `data.js` – kunnskapsbasen: symptomer, årsaker, sikringer, pærer, koder, momenter, sjekklister og kilder
+- `interior.js`, `scenes.js` – delene i kupeen, motorrommet og under bilen
+- `core.js` – lagring, rangering, serviceberegning, hjelpefunksjoner og ikoner
+- `drawings.js` – bilen, områdekartene og SAM-tegningen
+- `views.js` – sidene
+- `app.js` – ruter og hendelser
 - `style.css` – utseende og animasjoner
-- `data.js` – kunnskapsbasen (symptomer, årsaker, tester, koder, sjekklister, verktøy, momenter, kilder)
-- `interior.js` – komponentene i kupeen
-- `scenes.js` – komponentene i motorrommet og under bilen
 
-Nye feil legges inn i `CAUSES` i `data.js`, med symptomvekter fra 1 til 3 og testene som steg.
+Alt om én feil ligger samlet i `CAUSES` i `data.js`: symptomvekter (1–3), sikringer, steg, verktøy, deler og lenker.
+Legg nye steg sist, fordi lagrede testsvar følger rekkefølgen.
 
 ## Ansvarsfraskrivelse
 
