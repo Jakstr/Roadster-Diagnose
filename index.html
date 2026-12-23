@@ -4,32 +4,38 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Roadster Diagnose</title>
-<meta name="claude:search" content="Feilsøkingsapp på norsk for smart roadster (452). Velg symptomer og få rangerte årsaker med steg-for-steg-tester, sikringer, momenter, feilkoder, sjekklister og deler. Har også servicelogg, reparasjonslogg og handleliste for egen bil. Lys og mørk visning med oransje aksent og store knapper. Bilmekaniker, diagnose, verkstedhåndbok.">
-<meta name="theme-color" content="#f4f3f0" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0c0d0e" media="(prefers-color-scheme: dark)">
+<meta name="claude:search" content="Feilsøkings- og verkstedapp på norsk for smart roadster (452). Forsiden har fire store knapper: Min bil, Informasjonsbase, Verksted og Feilsøking. Velg symptomer og få rangerte årsaker med tester, eller følg 18 jobber steg for steg med roterbare 3D-modeller. Min bil viser bilen i 3D i valgt farge. Har også gjennomsiktig bil med alle deler, sikringer, momenter, feilkoder, sjekklister, servicelogg, reparasjonslogg og handleliste. Hvit eller grafittgrå med aksent i bilens lakkfarge. Bilmekaniker, diagnose, verkstedhåndbok.">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#202225" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-title" content="Roadster">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;600;700&family=Saira+Semi+Condensed:wght@500;600;700&display=swap">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header class="top"><div class="wrap">
-  <a class="brand" href="#hjem"><span class="lamp"></span>Roadster Diagnose</a>
-  <nav class="tnav" id="tnav" aria-label="Hovedmeny"></nav>
-</div></header>
-<main class="wrap" id="app"><p class="none">Laster …</p><noscript><p class="none">Appen trenger JavaScript.</p></noscript></main>
-<nav class="bnav" id="bnav" aria-label="Hovedmeny"></nav>
+<header class="top"><div id="topv"><a class="brand" href="#hjem">Roadster Diagnose</a></div><span id="teller" hidden></span><a class="sok" href="#mer" data-sok aria-label="Søk i hele appen"></a></header>
+<main id="app"><p class="none">Laster …</p><noscript><p class="none">Appen trenger JavaScript.</p></noscript></main>
+<nav id="nav" aria-label="Hovedmeny"></nav>
 <div id="sheet"></div>
 <div class="toast" id="toast" role="status"></div>
 
 <script src="data.js"></script>
 <script src="interior.js"></script>
 <script src="scenes.js"></script>
+<script src="jobber.js"></script>
 <script src="core.js"></script>
 <script src="drawings.js"></script>
 <script src="views.js"></script>
+<script src="visning.js"></script>
+<script src="verksted.js"></script>
 <script src="app.js"></script>
+<!-- 3D lastes etter at siden er klar. Uten dette virker alt annet med stillbilder. -->
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script defer src="kit3d.js"></script>
+<script defer src="bil3d.js"></script>
+<script defer src="modeller1.js"></script>
+<script defer src="modeller2.js"></script>
 </body>
 </html>

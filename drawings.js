@@ -1,38 +1,5 @@
 /* Roadster Diagnose – tegningene: bilen, områdekartene og SAM-kontaktene. */
 
-const carSvg = () => `<svg viewBox="110 92 580 186" role="img" aria-label="Tegning av en åpen cabriolet" style="--car:${carColor()}">
-  <defs>
-    <linearGradient id="bd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:color-mix(in srgb,var(--car) 70%,#fff)"/><stop offset=".38" style="stop-color:var(--car)"/><stop offset=".72" style="stop-color:color-mix(in srgb,var(--car) 82%,#000)"/><stop offset="1" style="stop-color:color-mix(in srgb,var(--car) 55%,#000)"/></linearGradient>
-    <linearGradient id="gl" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#eef5fb" stop-opacity=".95"/><stop offset="1" stop-color="#8aa2b5" stop-opacity=".7"/></linearGradient>
-    <linearGradient id="top" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a3e44"/><stop offset="1" stop-color="#1b1d20"/></linearGradient>
-    <radialGradient id="rim" cx=".42" cy=".38"><stop offset="0" stop-color="#f4f5f7"/><stop offset=".7" stop-color="#b8bdc3"/><stop offset="1" stop-color="#7d848c"/></radialGradient>
-    <radialGradient id="tyre"><stop offset=".72" stop-color="#2a2d31"/><stop offset=".9" stop-color="#16181b"/><stop offset="1" stop-color="#0e0f11"/></radialGradient>
-    <g id="wh"><circle r="40" fill="url(#tyre)"/><circle r="27" fill="url(#rim)"/><circle r="22" fill="#8d939a"/>
-      ${Array.from({length:10},(_,i)=>`<path d="M-1.6-21h3.2l1.4 15h-6z" fill="#e9ebee" transform="rotate(${i*36})"/>`).join("")}
-      <circle r="8" fill="#c9cdd2"/><circle r="3" fill="#6b7178"/><circle r="27" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="1.5"/></g>
-  </defs>
-  <ellipse cx="402" cy="276" rx="262" ry="9" fill="#000" opacity=".18"/>
-  <path d="M148 238c-4-22 6-38 30-44l150-20c14-2 28-3 44-3l220-3c34 0 58 10 70 30 6 12 6 28 2 40h-58a50 50 0 0 0-100 0H300a50 50 0 0 0-100 0z" fill="url(#bd)"/>
-  <path d="M156 214c60-8 130-18 220-24 90-4 170-6 252-4" stroke="#fff" stroke-width="2.5" opacity=".45" fill="none" stroke-linecap="round"/>
-  <path d="M300 238h204" stroke="#000" stroke-width="8" opacity=".16"/>
-  <path d="M200 238a50 50 0 0 1 100 0M504 238a50 50 0 0 1 100 0" style="stroke:color-mix(in srgb,var(--car) 45%,#000)" stroke-width="4" fill="none"/>
-  <path d="M372 171l2 66M512 168c4 22 4 46-4 70" stroke="#000" stroke-opacity=".22" stroke-width="1.4" fill="none"/>
-  <rect x="484" y="186" width="18" height="4" rx="2" fill="#000" opacity=".28"/>
-  <path d="M378 172l190-4" stroke="#121416" stroke-width="6" stroke-linecap="round"/>
-  <path d="M432 170v-24c0-9 6-15 15-15s14 6 14 15v24zM466 170v-18c0-7 5-12 12-12s11 5 11 12v18z" fill="#1d2023"/>
-  <path d="M404 166a14 14 0 0 1 18-10" stroke="#1d2023" stroke-width="4" fill="none" stroke-linecap="round"/>
-  <path d="M520 170c4-14 20-20 40-20s36 6 42 18z" fill="url(#top)"/>
-  <path d="M528 162c10-6 50-6 66 2" stroke="#fff" stroke-opacity=".18" stroke-width="1.5" fill="none" stroke-dasharray="3 3"/>
-  <path d="M352 174l44-52h7l-36 52z" fill="#2a2e33"/>
-  <path d="M362 172l38-46h4l-32 46z" fill="url(#gl)"/>
-  <path d="M362 164l-16 5 3 8h15z" style="fill:color-mix(in srgb,var(--car) 65%,#000)"/>
-  <path d="M158 212c8-8 22-12 40-12l-4 9c-14 0-26 3-34 7z" fill="#f6f3ea" stroke="#000" stroke-opacity=".25"/>
-  <path d="M150 230h18" stroke="#000" stroke-opacity=".3" stroke-width="3" stroke-linecap="round"/>
-  <path d="M650 196c6 2 10 8 10 16l-14 1c0-8 1-13 4-17z" fill="#d1162b"/>
-  <path d="M532 204c14-2 34-2 48 2v8c-14-3-34-3-48-1z" fill="#16181a" opacity=".6"/>
-  <path d="M200 238a50 50 0 0 1 100 0zM504 238a50 50 0 0 1 100 0z" fill="#0f1113"/>
-  <use href="#wh" x="250" y="238"/><use href="#wh" x="554" y="238"/>
-</svg>`;
 
 const COLORS = [["Oransje","#ff5a1f"],["Rød","#c8102e"],["Gul","#f2c200"],["Lime","#8bc34a"],["Blå","#1f5fbf"],["Turkis","#1aa3a3"],["Sølv","#b8bcc2"],["Grå","#5d6268"],["Svart","#17191c"],["Hvit","#f2f2f0"]];
 

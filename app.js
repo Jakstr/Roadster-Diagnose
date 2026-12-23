@@ -1,6 +1,6 @@
 /* Roadster Diagnose – ruter, hendelser og lagring av det du gjør. Lastes sist. */
 {
-const app = $("#app"), sheet = $("#sheet"), chrome = [$("header"), app, $("#bnav")];
+const app = $("#app"), sheet = $("#sheet"), chrome = [$("header"), app, $("#nav")];
 const smooth = matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth";
 const scrollToEl = (el, block = "start") => el && el.scrollIntoView({behavior: smooth, block});
 
@@ -25,7 +25,7 @@ function undoable(msg, change) {
 }
 
 /* ---------- ruter ---------- */
-const WITH_ARG = ["arsak", "liste"];
+const WITH_ARG = ["arsak", "liste", "jobb", "steg"];
 const scrolls = {};
 let here = "", restore = true;
 const route = () => { const h = location.hash.slice(1) || "hjem", i = h.indexOf("-"); return {h, base: i < 0 ? h : h.slice(0, i), arg: i < 0 ? "" : h.slice(i + 1)}; };
@@ -41,7 +41,9 @@ function render(keep) {
     app.classList.toggle("still", !!keep);
     app.innerHTML = known ? V[base](arg) : V.nf();
     if (focusAt >= 0 && items()[focusAt]) items()[focusAt].focus({preventScroll: true});
-  }
+    topplinje(base, arg); document.body.dataset.side = base; if (base !== "steg") storVisning(false);
+    Scene.monter(app.querySelector("[data-scene]")); holdVaken(base === "steg");
+  } else Scene.vekk();
   drawNav(base);
   drawSelbar();
   drawSheet(part);
@@ -53,6 +55,18 @@ function render(keep) {
   scrollTo(0, keep || samePage ? y : restore ? scrolls[h] || 0 : 0);
   here = h; restore = true;
 }
+/* Topplinja: tilbakelenken fra siden, ellers navnet på appen */
+function topplinje(base, arg) {
+  const b = app.querySelector(".back"), v = $("#topv"), t = $("#teller"), j = base === "steg" && JOBB[arg];
+  v.innerHTML = b ? `<a class="back" href="${b.getAttribute("href")}">${ic("venstre", 26)}<span>${b.textContent}</span></a>` : `<a class="brand" href="#hjem">Roadster Diagnose</a>`;
+  t.hidden = !j; if (j) t.textContent = `${stegNr(arg) + 1} av ${j.S.length}`; $(".sok").hidden = !!j; $(".top").classList.toggle("fast", !!j);
+}
+function storVisning(pa) { document.body.classList.toggle("storvis", pa); Scene.stor(pa); const k = $("[data-stor]"); if (k) { k.innerHTML = ic(pa ? "liten" : "stor", 24); k.setAttribute("aria-label", pa ? "Lukk stor visning" : "Stor visning"); } }
+/* Hold skjermen på mens du jobber, der nettleseren tillater det */
+let vaken = null;
+async function holdVaken(pa) { try { if (pa && !vaken && navigator.wakeLock) { vaken = await navigator.wakeLock.request("screen"); vaken.addEventListener("release", () => { vaken = null; }); } else if (!pa && vaken) { await vaken.release(); vaken = null; } } catch (e) { vaken = null; } }
+document.addEventListener("visibilitychange", () => { if (!document.hidden) { Scene.vekk(); if (route().base === "steg") holdVaken(true); } });
+function byttSteg(n) { const el = $(".gjor"); if (!el) return; const id = el.dataset.jobb; if (visSteg(n) === "ferdig") { save(); toast("Jobben er ferdig"); restore = false; location.replace("#jobb-" + id); } else save(); }
 let sheetId = "", sheetOpener = null;
 function drawSheet(part) {
   if (part && part.id === sheetId) return;
@@ -69,7 +83,7 @@ window.addEventListener("hashchange", () => {
   if (!["logg", "reparasjoner"].includes(route().base)) stopEditing();
   render();
 });
-window.addEventListener("scroll", () => { scrolls[here] = scrollY; }, {passive: true});
+window.addEventListener("scroll", () => { scrolls[here] = scrollY; document.body.classList.toggle("rullet", scrollY > 24); }, {passive: true});
 
 /* ---------- symptomer ---------- */
 function refreshChip(id) {
@@ -181,8 +195,23 @@ const ARM = {
 
 /* ---------- klikk: [velger, handling]. Første treff vinner. ---------- */
 const chipId = el => el.closest(".chip").dataset.s;
-const inList = el => { const on = inShop(el.dataset.shop); el.classList.toggle("in", on); el.textContent = on ? "✓ På lista" : "+ Handleliste"; };
+const inList = el => { const on = inShop(el.dataset.shop); el.classList.toggle("in", on); el.textContent = on ? "På lista" : "Legg til"; };
 const CLICK = [
+  /* verkstedet */
+  ["[data-tilsteg]", el => { const [id, n] = el.dataset.tilsteg.split(":"); if ($(".gjor")) byttSteg(+n); else { st.jobs[id] = {...(st.jobs[id] || {done: "", logg: 0}), i: +n, at: Date.now()}; save(); go("steg-" + id); } }],
+  ["[data-steg]", el => byttSteg(stegNr($(".gjor").dataset.jobb) + +el.dataset.steg)],
+  ["[data-spill]", el => { const p = Scene.spill(); el.innerHTML = ic(p ? "pause" : "play", 24); el.setAttribute("aria-label", p ? "Pause" : "Spill av"); }],
+  ["[data-stor]", () => storVisning(!document.body.classList.contains("storvis"))],
+  ["[data-nullstill]", el => { Scene.nullstill(); el.hidden = true; }],
+  ["[data-klokke]", startKlokke],
+  ["[data-forfra]", el => { const id = el.dataset.forfra; undoable("Startet på nytt", () => { st.jobs[id] = {...st.jobs[id], i: 0}; }); }],
+  ["[data-ikkelogg]", el => { st.jobs[el.dataset.ikkelogg].logg = 1; save(); render(true); }],
+  ["[data-loggjobb]", el => {
+    const j = JOBB[el.dataset.loggjobb]; st.jobs[j.id].logg = 1; save(); stopEditing();
+    if (j.logg === "Reparasjon") { clearDraft("fix"); draft.fc = j.feil[0] || ""; draft.ft = j.n; go("reparasjoner"); } else { clearDraft("log"); draft.lt = j.logg; draft.ln = j.n; go("logg"); }
+  }],
+  ["[data-sone]", el => { const [sc, z] = el.dataset.sone.split(":"); soner[sc] = z; if (route().base === sc) { render(true); const v = $(".valg [aria-pressed=true]"); if (v) v.scrollIntoView({behavior: smooth, block: "nearest", inline: "center"}); } }],
+  ["[data-sok]", (el, e) => { e.preventDefault(); go("mer"); setTimeout(() => { const q = $("#gq"); if (q) { scrollTo(0, 0); q.focus(); } }, 60); }],
   ["[data-close]", closeSheet],
   ["[data-gosym]", (el, e) => { e.preventDefault(); showSymptom(el.dataset.gosym); }],
   ["[data-scroll]", (el, e) => { e.preventDefault(); const t = document.getElementById(el.dataset.scroll); scrollToEl(t, "center"); if (t && t.matches("input")) t.focus({preventScroll: true}); }],
@@ -242,15 +271,24 @@ document.addEventListener("click", e => {
 });
 document.addEventListener("keydown", e => {
   if (e.key === "Escape" && sheetId) { closeSheet(); return; }
+  if (e.key === "Escape") storVisning(false);
+  if ((e.key === "ArrowRight" || e.key === "ArrowLeft") && $(".gjor") && !e.target.matches("input")) { const i = stegNr($(".gjor").dataset.jobb) + (e.key === "ArrowRight" ? 1 : -1); if (i >= 0 && i < JOBB[$(".gjor").dataset.jobb].S.length) byttSteg(i); return; }
   const g = e.target instanceof Element && e.target.closest("[data-zone],[data-conn]");
   if (g && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); g.dispatchEvent(new MouseEvent("click", {bubbles: true})); }
 });
 
+/* Sveip på teksten for å bytte steg */
+let sveip = null;
+document.addEventListener("touchstart", e => { const g = e.target instanceof Element && e.target.closest(".gtekst"); sveip = g && e.touches.length === 1 ? [e.touches[0].clientX, e.touches[0].clientY] : null; }, {passive: true});
+document.addEventListener("touchend", e => {
+  if (!sveip || !$(".gjor")) return; const dx = e.changedTouches[0].clientX - sveip[0], dy = e.changedTouches[0].clientY - sveip[1]; sveip = null;
+  if (Math.abs(dx) < 70 || Math.abs(dy) > 45) return; const j = JOBB[$(".gjor").dataset.jobb], i = stegNr(j.id) + (dx < 0 ? 1 : -1); if (i >= 0 && i < j.S.length) byttSteg(i);
+}, {passive: true});
+
 /* ---------- felt ---------- */
 function setColor(c) {
   if (!/^#[0-9a-f]{6}$/i.test(c)) return;
-  st.profile.color = c; save();
-  document.querySelectorAll(".stage,.stage svg").forEach(el => el.style.setProperty("--car", c));
+  st.profile.color = c; save(); fargetema(); Scene.oppdater();
   document.querySelectorAll("[data-col]").forEach(b => b.setAttribute("aria-pressed", b.dataset.col === c));
   $("#colpick").value = c;
 }
@@ -262,8 +300,9 @@ document.addEventListener("input", e => {
   if (SEARCH[id]) SEARCH[id](value);
   else if (isDraft(el)) draft[id] = el.type === "checkbox" ? el.checked : value;
   else if (el.dataset.note) { if (value.trim()) st.notes[el.dataset.note] = value; else delete st.notes[el.dataset.note]; if (save()) saved(el); }
-  else if (el.dataset.p) { const k = el.dataset.p; st.profile[k] = k === "km" ? digits(value) : value.trim(); if (save()) saved(el); }
+  else if (el.dataset.p) { const k = el.dataset.p; st.profile[k] = k === "km" ? digits(value) : value.trim(); if (save()) saved(el); if (k === "reg" || k === "model") Scene.oppdater(); }
   else if (id === "colpick") setColor(value);
+  else if (id === "glider") Scene.glider(value / 100);
 });
 document.addEventListener("change", async e => {
   const el = e.target, file = el.type === "file" && el.files[0];
@@ -283,9 +322,15 @@ document.addEventListener("change", async e => {
   }
 });
 /* Åpen i to faner: ta inn det den andre lagret */
-window.addEventListener("storage", e => { if (e.key === KEY && e.newValue) { try { st = load(e.newValue); render(true); } catch (err) { /* behold det vi har */ } } });
+window.addEventListener("storage", e => { if (e.key === KEY && e.newValue) { try { st = load(e.newValue); fargetema(); render(true); } catch (err) { /* behold det vi har */ } } });
 
 /* ---------- start ---------- */
+$(".sok").innerHTML = ic("search", 24);
+fargetema();
+app.classList.add("forste"); setTimeout(() => app.classList.remove("forste"), 1200);
+matchMedia("(prefers-color-scheme:dark)").addEventListener("change", () => { fargetema(); Scene.stil(); });
+new MutationObserver(() => { fargetema(); Scene.stil(); }).observe(document.documentElement, {attributes: true, attributeFilter: ["data-theme"]});
+document.addEventListener("DOMContentLoaded", Scene.start);
 const hot = window.claude && window.claude.hot;
 const start = d => { if (d && isObj(d.draft)) { draft = d.draft; Object.assign(editing, d.editing); } render(); };
 if (hot && hot.snapshot) hot.snapshot(() => ({draft, editing}));

@@ -3,17 +3,17 @@
 
 /* Systemer: navn og farge */
 const SYSTEMS = {
-  el: { t: "Elektrisk", color: "#e0a400" },
-  vann: { t: "Vannlekkasje", color: "#2f8fe0" },
-  start: { t: "Start/nøkkel", color: "#f08c00" },
+  el: { t: "Elektrisk", color: "#f2c500" },
+  vann: { t: "Vannlekkasje", color: "#1f86e0" },
+  start: { t: "Start/nøkkel", color: "#f59a00" },
   motor: { t: "Motor", color: "#ff5a1f" },
-  turbo: { t: "Turbo/innsug", color: "#ff7a3d" },
-  kjol: { t: "Kjøling", color: "#e0453a" },
-  gir: { t: "Girkasse/clutch", color: "#8a63d2" },
-  lys: { t: "Lys", color: "#d4a300" },
-  tak: { t: "Tak", color: "#3aa58a" },
-  understell: { t: "Understell", color: "#5f6b7a" },
-  brems: { t: "Bremser", color: "#d63b3b" },
+  turbo: { t: "Turbo/innsug", color: "#e0751a" },
+  kjol: { t: "Kjøling", color: "#cf1f33" },
+  gir: { t: "Girkasse/clutch", color: "#8656d6" },
+  lys: { t: "Lys", color: "#d9b13a" },
+  tak: { t: "Tak", color: "#2aa7a0" },
+  understell: { t: "Understell", color: "#1f9d6b" },
+  brems: { t: "Bremser", color: "#a3283a" },
 };
 
 /* Vekt for de tre svarene på gradspørsmålet */
@@ -23,7 +23,7 @@ const LEVEL_WEIGHT = [0.6, 1, 1.4];
    det = detaljspørsmål [spørsmål, [[svar, { årsak: bonuspoeng }], ...]].
    ord = ekstra søkeord som ikke står i teksten. */
 const SYMPTOM_GROUPS = [
-  { id: "start", t: "Start, nøkkel og lås", color: "#f08c00", items: [
+  { id: "start", t: "Start, nøkkel og lås", color: "#f59a00", items: [
     { id: "nostart_crank", t: "Motoren dreier rundt, men starter ikke",
       q: ["Hvor ofte?", ["Av og til", "Ofte", "Hver gang"]],
       det: ["Hva skjer?", [["Hoster, men tar ikke", { spark_plugs: 1, coil_pack: 1 }], ["Ingen tegn til tenning", { fuel_pump: 2, crank_sensor: 1 }], ["Bare når motoren er varm", { crank_sensor: 3 }]]],
@@ -123,7 +123,7 @@ const SYMPTOM_GROUPS = [
       q: ["Hvor ofte?", ["Av og til", "Ofte", "Hver gang"]],
       ord: "stopper kutter dør stanser" },
   ] },
-  { id: "kjoling", t: "Kjøling og varme", color: "#e0453a", items: [
+  { id: "kjoling", t: "Kjøling og varme", color: "#cf1f33", items: [
     { id: "overheat", t: "Motoren blir for varm",
       q: ["Hvor varm blir den?", ["Litt over normalt", "Nær rødt", "Koker eller damper"]],
       det: ["Når blir den varm?", [["I kø / stillestående", { cooling_fan: 3 }], ["I jevn fart", { water_pump: 1, headgasket: 1, thermostat_closed: 2 }], ["Etter kjølevæskebytte", { airlock: 3 }]]],
@@ -148,7 +148,7 @@ const SYMPTOM_GROUPS = [
     { id: "coolant_puddle", t: "Søt lukt, damp eller grønne/rosa dråper under bilen",
       q: ["Hvor mye?", ["Bare lukt", "Noen dråper", "Pytt eller damp"]] },
   ] },
-  { id: "gir", t: "Girkasse og clutch", color: "#8a63d2", items: [
+  { id: "gir", t: "Girkasse og clutch", color: "#8656d6", items: [
     { id: "three_lines", t: "Tre streker (– – –) i girdisplayet",
       q: ["Hvor ofte?", ["Én gang", "Av og til", "Nesten hver tur"]],
       det: ["Når skjer det?", [["Ved start", { gear_actuator: 1 }], ["Under kjøring", { clutch_actuator: 1 }], ["Etter regn eller vask", { gear_actuator: 1, clutch_actuator: 1, brake_light_3lines: 1 }], ["Når jeg bremser", { brake_light_3lines: 3 }]]],
@@ -180,7 +180,7 @@ const SYMPTOM_GROUPS = [
     { id: "creep", t: "Bilen kryper eller drar når den står i gir",
       q: ["Hvor mye?", ["Litt", "Tydelig", "Må holde bremsen hardt"]] },
   ] },
-  { id: "el", t: "Elektrisk og instrumenter", color: "#d9a000", items: [
+  { id: "el", t: "Elektrisk og instrumenter", color: "#f2c500", items: [
     { id: "six_dashes", t: "Seks blinkende streker i km-telleren (bensin/temp blinker)",
       q: ["Hvor ofte?", ["Én gang", "Av og til", "Hele tiden"]],
       ord: "streker ------ kilometerteller" },
@@ -248,7 +248,7 @@ const SYMPTOM_GROUPS = [
     { id: "brake_rev", t: "Turtelleren faller til 0 når jeg bremser",
       q: ["Hvor ofte?", ["Av og til", "Ofte", "Hver gang"]] },
   ] },
-  { id: "vann", t: "Vann, tak og karosseri", color: "#2f8fe0", items: [
+  { id: "vann", t: "Vann, tak og karosseri", color: "#1f86e0", items: [
     { id: "wet_carpet", t: "Vått teppe i fotbrønnen",
       q: ["Hvor vått?", ["Fuktig under teppet", "Vått", "Står vann"]],
       det: ["Hvor er det vått?", [["Førersiden", { sam_water: 1, pas_controller: 1, scuttle_leak: 1 }], ["Passasjersiden", { ac_drain: 2 }], ["Begge sider", { scuttle_leak: 1, body_seals: 1 }]]],
@@ -272,7 +272,7 @@ const SYMPTOM_GROUPS = [
       q: ["Hvor ofte?", ["Av og til", "Ofte", "Hver gang"]],
       det: ["Hvilken dør?", [["Førersiden", {  }], ["Passasjersiden", {  }]]] },
   ] },
-  { id: "understell", t: "Understell, bremser og hjul", color: "#4f8a6a", items: [
+  { id: "understell", t: "Understell, bremser og hjul", color: "#1f9d6b", items: [
     { id: "knock_bumps", t: "Klunk over humper i lav fart",
       q: ["Hvor høy er lyden?", ["Svak", "Tydelig", "Høyt smell"]],
       det: ["Hvor kommer lyden fra?", [["Foran", { suspension_bushes: 1, drop_links: 1, coil_spring: 1 }], ["Bak", { engine_mount: 2 }], ["Vet ikke", {  }]]],
@@ -459,7 +459,7 @@ const CAUSES = [
     s: { bunny: 3, jerky: 3, high_rev: 2, slow_shift: 2, reverse_hard: 1, creep: 3, stall_stop: 2 },
     steps: [
       ["Merk symptomet", "Er det verst i lav fart og ved start fra stillestående? Typisk feiljustering."],
-      ["Manuell justering", "Løsne de tre boltene, trekk aktuatoren mot girkassa med 50 N og stram til 10 Nm. smart bruker en egen ramme med kraftmåler.", "gjor"],
+      ["Manuell justering", "Løsne de tre boltene, trekk aktuatoren mot clutchen (mot motoren) med 50 N og stram til 10 Nm mens du holder trekket. smart bruker en egen ramme med kraftmåler.", "gjor"],
       ["Elektronisk innlæring", "Bite- og slippunkt læres inn med MB Star.", "gjor"],
       ["Smeller den i gir?", "Da er clutch eller aktuator på vei. Ikke kjør lenge slik – det kan sprekke clutchens festeplate."],
     ],
@@ -1661,7 +1661,7 @@ const SPECS = [
   ["Effekt", "61 hk (45 kW), 82 hk (60 kW), Brabus 101 hk (74 kW)."],
   ["Girkasse", "6-trinns automatisert manuell (clutch- og giraktuator, egen girkasse-ECU)."],
   ["Diagnose", "K-line OBD. Billige lesere leser bare motor-ECU. SAM, girkasse, ABS osv. krever MB Star."],
-  ["Motorolje", "5W-40 (0W-40 også oppgitt), helsyntetisk. Ca. 3 liter – sjekk alltid med peilepinne."],
+  ["Motorolje", "5W-40 (0W-40 også oppgitt), helsyntetisk. 3,0 til 3,25 liter. Følg peilepinnen."],
   ["Oljeskift", "Eksperter anbefaler ca. hver 11 000 km (7 000 miles) eller årlig."],
   ["Oljeforbruk", "smart regner over 1 liter per 1000 miles (ca. 0,6 l per 1000 km) som for mye."],
   ["Driftstemperatur", "80–85 °C, nås etter 10–15 min vanlig kjøring."],
@@ -1684,7 +1684,7 @@ const SPECS = [
 
 /* Væsker: [navn, mengde og type, kilde] */
 const FLUIDS = [
-  ["Motorolje", "Ca. 3 liter helsyntetisk 5W-40 (0W-40 er også oppgitt). Sjekk alltid med peilepinnen.", "cararac.com og Evilution"],
+  ["Motorolje", "3,0 til 3,25 liter helsyntetisk 5W-40 (0W-40 er også oppgitt). Kildene er uenige om mengden, så følg peilepinnen.", "cararac.com og Evilution"],
   ["Kjølevæske", "4,2 liter ferdigblandet. Bruk en type som tåler aluminium, f.eks. BASF G05-23/50. Bytt hvert 3. år. Giftig og søt: hold dyr unna.", "Evilution og fq101"],
   ["Girkasse", "1,4 liter ATF Dexron II (MB 235.71), samme som fortwo 450.", "Evilution"],
   ["Bremsevæske", "Riktig type står på lokket til beholderen. Bytt hvert 2. år.", ""],
@@ -1696,7 +1696,7 @@ const TORQUES = [
     ["Hjulbolter", "120 Nm", "Roadster har høyere moment enn fortwo. Bolter med radius-sete, ikke koniske.", "Evilution"],
     ["Tennplugger", "22,5 Nm", "fq101 oppgir 28 Nm for nye og 20 Nm ved ny tiltrekking.", "Evilution"],
     ["Tennspoler (2 per spole)", "14 Nm"],
-    ["Oljefilterdeksel", "23 Nm"],
+    ["Oljefilterdeksel", "25 Nm", "fq101s momenttabell oppgir 23 Nm, begge oljeskiftguidene 25 Nm.", "Evilution og fq101"],
     ["Kjølevæske, tappeplugg", "12 Nm"],
     ["Lambdasonde", "50 Nm"],
     ["Bunnpanne (14 stk)", "12 Nm, så 9 Nm"],
@@ -1705,7 +1705,7 @@ const TORQUES = [
   ["Clutch og girkasse", [
     ["Clutch-aktuator (3 stk)", "10 Nm"],
     ["Girposisjonssensor", "10 Nm"],
-    ["Girkasse, påfylling og tapping", "43 Nm"],
+    ["Girkasse, påfylling og tapping", "35 Nm", "Evilution oppgir 43 Nm. Start med 35 og se etter lekkasje.", "fq101"],
     ["Girkasse mot motor (2 stk)", "23 Nm"],
     ["Clutch mot medbringerskive (3 stk)", "20 Nm + 90° + 10°"],
   ]],
@@ -1839,7 +1839,7 @@ const SERVICE_TYPES = ["Oljeskift", "A-service", "B-service", "Clutchjustering",
 const INTERVALS = [
   ["Oljeskift", ["Oljeskift", "A-service", "B-service"], 11000, 12],
   ["Clutchjustering", ["Clutchjustering", "B-service"], 20000, 24],
-  ["Tennplugger", ["Tennplugger", "B-service"], 30000, 24],
+  ["Tennplugger", ["Tennplugger", "B-service"], 40000, 24],
   ["Bremsevæske", ["Bremsevæske", "B-service"], null, 24],
 ];
 

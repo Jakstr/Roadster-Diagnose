@@ -39,7 +39,7 @@ const KEY = "roadster-diagnose-v1";
 const blank = () => ({
   profile: {model: "", power: "", year: "", km: "", notes: "", color: "", eu: "", nick: "", reg: ""},
   sym: [], lvl: {}, det: {}, no: {}, tests: {}, lists: {}, notes: {},
-  log: [], fixes: [], shop: [], pics: {}, photo: "", lastBackup: "",
+  log: [], fixes: [], shop: [], pics: {}, photo: "", lastBackup: "", jobs: {},
 });
 const isObj = o => !!o && typeof o === "object" && !Array.isArray(o);
 const text = v => typeof v === "string" ? v : typeof v === "number" ? String(v) : "";
@@ -67,6 +67,7 @@ function clean(o) {
   s.shop = listOf(o.shop, x => ({t: text(x.t), from: text(x.from) || "Egne", done: !!x.done})).filter(x => x.t);
   s.pics = mapObj(o.pics, p => isObj(p) && image(p.img) ? {img: p.img, pins: mapObj(p.pins, (xy, id) => PARTS[id] && Array.isArray(xy) && xy.length === 2 && xy.every(Number.isFinite) ? xy : undefined)} : undefined);
   s.photo = image(o.photo);
+  s.jobs = mapObj(o.jobs, (v, id) => JOBB[id] && isObj(v) ? {i: Math.min(JOBB[id].S.length - 1, Math.max(0, v.i | 0)), at: +v.at || 0, done: parseDate(v.done) ? v.done : "", logg: v.logg ? 1 : 0} : undefined);
   s.lastBackup = parseDate(o.lastBackup) ? o.lastBackup : "";
   return s;
 }
@@ -83,6 +84,20 @@ const hasData = () => !!(st.log.length || st.fixes.length || st.photo || Object.
 const needsBackup = () => { const age = backupAge(); return hasData() && (age == null || age > 30); };
 const euDays = () => { const d = parseDate(st.profile.eu); return d ? daysUntil(d) : null; };
 const carColor = () => /^#[0-9a-f]{6}$/i.test(st.profile.color) ? st.profile.color : "#ff5a1f";
+/* ---------- aksentfargen følger lakken på bilen ---------- */
+const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+const lys = h => { const [r, g, b] = rgb(h).map(v => { v /= 255; return v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }); return .2126 * r + .7152 * g + .0722 * b; };
+const kontrast = (a, b) => { const x = lys(a), y = lys(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); };
+const bland = (a, b, k) => { const x = rgb(a), y = rgb(b); return "#" + x.map((v, i) => Math.round(v + (y[i] - v) * k).toString(16).padStart(2, "0")).join(""); };
+const paa = c => kontrast(c, "#17191c") >= kontrast(c, "#ffffff") ? "#17191c" : "#ffffff";   /* lesbar skrift oppå en farge */
+const erMork = () => { const t = document.documentElement.dataset.theme; return t ? t === "dark" : matchMedia("(prefers-color-scheme:dark)").matches; };
+function fargetema() {
+  const mork = erMork(), bg = mork ? "#202225" : "#ffffff", ink = mork ? "#f4f4f1" : "#17191c", lakk = carColor();
+  const acc = kontrast(lakk, bg) < 1.45 ? ink : lakk;                      /* hvit bil på hvit bunn: bruk skriftfargen */
+  const on = paa(acc);
+  let tekst = acc; for (let i = 0; i < 24 && kontrast(tekst, mork ? "#2c2f33" : "#f0f0ee") < 4.6; i++) tekst = bland(tekst, mork ? "#ffffff" : "#000000", .07);
+  const s = document.documentElement.style; s.setProperty("--lakk", lakk); s.setProperty("--acc", acc); s.setProperty("--on", on); s.setProperty("--acct", tekst);
+}
 const inShop = t => st.shop.some(x => x.t === t);
 const addSymptom = id => { if (!st.sym.includes(id)) { st.sym.push(id); st.lvl[id] = 2; } delete st.no[id]; };
 const dropSymptom = id => { st.sym = st.sym.filter(s => s !== id); delete st.lvl[id]; delete st.det[id]; };
@@ -189,9 +204,15 @@ const ICONS = {
   lagring:'<path d="M12 2v20M4 6l16 12M20 6L4 18"/>',
   sikring:'<rect x="4" y="8" width="16" height="8" rx="2"/><path d="M1 12h3M20 12h3M8 12c1.5-3 2.5 3 4 0s2.5 3 4 0"/>',
   penn:'<path d="M4 20l1-4L16 5l3 3L8 19z"/><path d="M14 7l3 3"/>',
+  verksted:'<path d="M14.5 6.5a4 4 0 0 1 5-1.5l-2.700 2.700 1.500 1.500L21 6.500a4 4 0 0 1-5.300 5L8.500 18.700a2.100 2.100 0 0 1-3-3L12.700 8.500a4 4 0 0 1 1.800-2z"/>',
+  pause:'<path d="M8 5v14M16 5v14"/>',
+  stor:'<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',
+  liten:'<path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/>',
+  nullstill:'<path d="M5 12a7 7 0 1 0 2.200-5.100L4.500 9.500"/><path d="M4.500 4.500v5h5"/>',
+  venstre:'<path d="M15 5l-7 7 7 7"/>',
   undo:'<path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/>',
   forebygg:'<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/>'
 };
 ICONS.kjoling = ICONS.kjol; ICONS.lekkasje = ICONS.vann;
-const ic = (name, size) => `<svg viewBox="0 0 24 24" ${size ? `width="${size}" height="${size}"` : ""} fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name] || ICONS.info}</svg>`;
+const ic = (name, size = 24) => `<svg viewBox="0 0 24 24" width="${size}" height="${size}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name] || ICONS.info}</svg>`;
 const chev = `<span class="chev">${ic("chev", 18)}</span>`;
