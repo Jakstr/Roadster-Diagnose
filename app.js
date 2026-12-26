@@ -104,7 +104,7 @@ function showSymptom(id) {
 }
 
 /* ---------- skjemaer ---------- */
-const FORM = {log: ["ld", "lk", "lt", "lc", "ln"], fix: ["fd", "fc", "fk", "ft", "fx", "fp", "frm", "frs"], shop: ["shopin"]};
+const FORM = {log: ["ld", "lk", "lt", "lc", "ln"], fix: ["fd", "fc", "fk", "ft", "fx", "fp", "frm", "frs"], shop: ["shopin"], vinter: ["vd", "vk", "vv", "vf", "vb", "vs"], mnd: ["mv"]};
 const clearDraft = kind => FORM[kind].forEach(id => delete draft[id]);
 function stopEditing() { for (const kind in editing) if (editing[kind]) { editing[kind] = ""; clearDraft(kind); } }
 function startEdit(kind, id) {
@@ -122,6 +122,19 @@ const shrink = (file, side = 900, quality = .72) => new Promise(done => {
   };
   img.onerror = () => end(""); img.src = url;
 });
+function vinterTall(si) {
+  const f = id => $("#" + id) ? $("#" + id).value.trim() : "", dato = f("vd") || today();
+  if (!parseDate(dato) || dato > today()) { si("Velg en dato som har vært."); return null; }
+  if (f("vv") && !volt(f("vv"))) { si("Skriv batterispenningen i volt, for eksempel 12,6."); return null; }
+  for (const id of ["vf", "vb"]) if (f(id) && !bar(f(id))) { si("Skriv dekktrykket i bar, for eksempel 2,0."); return null; }
+  return {dato, km: digits(f("vk")), volt: volt(f("vv")), foran: bar(f("vf")), bak: bar(f("vb")), sted: f("vs")};
+}
+function vinterFerdig(melding, liste, type, m, endre) {
+  clearDraft("vinter"); clearDraft("mnd");
+  const note = [m.volt && `Batteri ${vis(m.volt, "V")}`, m.foran && `dekk foran ${vis(m.foran, "bar")}`, m.bak && `dekk bak ${vis(m.bak, "bar")}`, m.sted].filter(Boolean).join(", ");
+  undoable(melding, () => { endre(); delete st.lists[liste]; st.log.push({id: newId(), date: m.dato, km: m.km, type, cost: "", note}); if (+m.km > (+st.profile.km || 0)) st.profile.km = m.km; });
+  go(liste === "sesong" ? "hjem" : "vinter"); scrollTo(0, 0);
+}
 const SUBMIT = {
   shopform() {
     const v = $("#shopin").value.trim(); if (!v) return;
@@ -134,6 +147,13 @@ const SUBMIT = {
     if (+e.km > (+st.profile.km || 0)) st.profile.km = e.km;
     editing.log = ""; clearDraft("log"); if (save()) toast(i < 0 ? "Lagt til i serviceloggen" : "Endringen er lagret"); render(true);
   },
+  /* vinterlagring: samme felt på begge sidene, tomme felt er lov, umulige tall er ikke det */
+  vinnform(form) { const m = vinterTall(t => form.querySelector(".fmsg").textContent = t); if (m) vinterFerdig("Bilen er satt bort", "lagring", "Vinterlagring", m, () => st.vinter.push({id: newId(), inn: m, sjekk: [], ut: null})); },
+  vutform() { const v = vinterNaa(), m = vinterTall(t => $("#vutm").textContent = t); if (!m) return;
+    if (v && m.dato < v.inn.dato) { $("#vutm").textContent = "Datoen er før bilen ble satt bort."; return; }
+    vinterFerdig("God sesong!", "sesong", "Sesongstart", m, () => { if (v) st.vinter.find(x => x.id === v.id).ut = m; }); },
+  vsjekkform(form) { const raw = $("#mv").value.trim(), n = volt(raw); if (raw && !n) { form.querySelector(".fmsg").textContent = "Skriv spenningen i volt, for eksempel 12,6."; return; }
+    clearDraft("mnd"); undoable("Månedssjekken er lagret", () => { const v = vinterNaa(); v.sjekk = v.sjekk.filter(x => x.dato !== today()); v.sjekk.push({dato: today(), volt: n}); }); },
   async fixform(form) {
     const msg = form.querySelector(".fmsg"), button = form.querySelector("[type=submit]"), cause = $("#fc").value, title = $("#ft").value.trim();
     if (!cause && !title) { msg.textContent = "Velg en feil, eller skriv hva problemet var."; return; }
@@ -245,6 +265,9 @@ const CLICK = [
   ["[data-canceledit]", () => { stopEditing(); render(true); }],
   ["[data-del]", el => confirmTap(el, "✓", () => { const {del, id} = el.dataset, key = del === "log" ? "log" : "fixes"; if (editing[del] === id) stopEditing(); undoable(del === "log" ? "Oppføringen er slettet" : "Reparasjonen er slettet", () => st[key] = st[key].filter(x => x.id !== id)); })],
   ["[data-resetlist]", el => undoable("Listen er nullstilt", () => delete st.lists[el.dataset.resetlist])],
+  /* vinterlagring */
+  ["[data-vslett]", el => confirmTap(el, "✓", () => undoable("Vinteren er slettet", () => st.vinter = st.vinter.filter(v => v.id !== el.dataset.vslett)))],
+  ["[data-vangre]", el => confirmTap(el, "Trykk igjen for å fjerne", () => undoable("Fjernet fra vinterlagring", () => st.vinter = st.vinter.filter(v => v.id !== el.dataset.vangre)))],
   /* bil og kopi */
   ["[data-col]", el => setColor(el.dataset.col)],
   ["[data-photorm]", () => undoable("Bildet er fjernet", () => st.photo = "")],
@@ -298,7 +321,7 @@ const SEARCH = {q: filterSymptoms, gq: globalSearch, fq: v => $("#flist").innerH
 document.addEventListener("input", e => {
   const el = e.target, {id, value} = el;
   if (SEARCH[id]) SEARCH[id](value);
-  else if (isDraft(el)) draft[id] = el.type === "checkbox" ? el.checked : value;
+  else if (isDraft(el)) { draft[id] = el.type === "checkbox" ? el.checked : value; if ($("#vsam")) $("#vsam").innerHTML = sammenlign(); }
   else if (el.dataset.note) { if (value.trim()) st.notes[el.dataset.note] = value; else delete st.notes[el.dataset.note]; if (save()) saved(el); }
   else if (el.dataset.p) { const k = el.dataset.p; st.profile[k] = k === "km" ? digits(value) : value.trim(); if (save()) saved(el); if (k === "reg" || k === "model") Scene.oppdater(); }
   else if (id === "colpick") setColor(value);

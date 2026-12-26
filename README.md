@@ -13,7 +13,8 @@ En uoffisiell feilsøkingsapp for smart roadster og roadster-coupé (452), 2003�
 - **«Stemmer noe av dette også?»** – appen spør etter symptomene som best skiller de øverste årsakene. «Nei» trekker en årsak ned.
 - **Steg-for-steg-tester** – tester merkes «OK» eller «Fant feil», handlinger merkes «Gjort». Bare tester kan utelukke en feil.
 - **Sikringer og pærer** – alle sikringene i SAM, søkbare og koblet til feilene de kan gi, og riktig pære til hvert lys.
-- **Sjekklister** – bruktbilsjekk, vannlekkasje, EU-kontroll, vedlikehold, sesongstart og vinterlagring.
+- **Sjekklister** – bruktbilsjekk, vannlekkasje, EU-kontroll og vedlikehold.
+- **Vinterlagring og sesongstart** – hva du gjør før bilen settes bort, månedssjekk mens den står, og sammenligning av batteri og dekktrykk når den tas fram.
 - **Søk i alt** – ett søkefelt i Informasjonsbasen finner feil, symptomer, deler, koder, momenter og væsker.
 - **Display og varsellys** – tre streker, seks blinkende streker, nøkkelsymbol, 9 blink m.m.
 - **Feilkoder** – søkbare OBD-koder koblet til sannsynlige årsaker.
@@ -42,7 +43,7 @@ Den er en statisk side uten byggesteg. Åpne `index.html` i nettleseren, eller s
 - `jobber.js` – jobbene i verkstedet, steg for steg, og hvilke feil og deler de hører til
 - `core.js` – lagring, rangering, serviceberegning, aksentfarge, hjelpefunksjoner og ikoner
 - `drawings.js` – SAM-tegningen og reservekart når 3D ikke er tilgjengelig
-- `views.js`, `verksted.js` – sidene
+- `views.js`, `verksted.js`, `sesong.js` – sidene
 - `visning.js` – styrer 3D-visningen: kamera, avspilling og punkter
 - `kit3d.js`, `bil3d.js`, `modeller1.js`, `modeller2.js` – 3D-verktøykassen, bilen og modellene (three.js r128 fra cdnjs)
 - `bilder/` – stillbilder av modellene, brukt i lister og til 3D er lastet

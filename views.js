@@ -36,7 +36,7 @@ const toolRows = (tools = [], parts = [], from) => {
 
 /* ---------- meny ---------- */
 const NAV = [["hjem", "Hjem", "hjem"], ["symptomer", "Feilsøking", "symptomer"], ["verksted", "Verksted", "verksted"], ["bil", "Min bil", "bil"], ["mer", "Info", "mer"]];
-const TAB = {hjem: "hjem", symptomer: "symptomer", resultat: "symptomer", arsak: "symptomer", verksted: "verksted", jobb: "verksted", steg: "verksted", bil: "bil", logg: "bil", backup: "bil", handleliste: "bil", reparasjoner: "bil"};
+const TAB = {hjem: "hjem", symptomer: "symptomer", resultat: "symptomer", arsak: "symptomer", verksted: "verksted", jobb: "verksted", steg: "verksted", bil: "bil", logg: "bil", backup: "bil", handleliste: "bil", reparasjoner: "bil", vinter: "bil", sesongstart: "bil"};
 function drawNav(base) {
   const act = TAB[base] || "mer", n = st.sym.length;
   $("#nav").innerHTML = NAV.map(([id, t, i]) => `<a href="#${id}" ${act === id ? 'aria-current="page"' : ""}>${ic(i, 24)}<span>${t}</span>${id === "symptomer" && n ? `<i class="badge" aria-label="${n} symptomer valgt">${n}</i>` : ""}</a>`).join("");
@@ -46,10 +46,12 @@ function drawNav(base) {
 const V = {};
 V.hjem = () => {
   const n = st.sym.length, oil = services()[0], eu = euDays(), p = st.profile, best = n ? ranked()[0] : null, age = backupAge(), igang = paGang()[0];
-  const bil = [p.nick || p.model, oil.none ? "" : "olje " + oil.txt.split(" · ")[0], eu != null && eu >= 0 && eu < 60 ? (eu ? `EU-kontroll om ${eu} dager` : "EU-kontroll i dag") : ""].filter(Boolean).map(esc).join(", ");
+  const vb = vinterBeskjed();
+  const bil = [p.nick || p.model, vinterNaa() ? "på lager" : "", oil.none ? "" : "olje " + oil.txt.split(" · ")[0], eu != null && eu >= 0 && eu < 60 ? (eu ? `EU-kontroll om ${eu} dager` : "EU-kontroll i dag") : ""].filter(Boolean).map(esc).join(", ");
   const varsel = [oil.state === "over" && ["Oljeskift forfalt", "#logg"], eu != null && eu < 0 && ["EU-kontroll forfalt", "#bil"]].filter(Boolean);
   const knapp = (h, t, u, cls, i, bilde = "") => `<a class="flis ${cls}" href="#${h}"><span class="txt"><b>${t}</b><span>${u}</span></span>${bilde || ic(i, 44)}</a>`;
   return `<h1 class="sr">Roadster Diagnose</h1>${varsel.map(([t, h]) => `<a class="beskjed rod" href="${h}">${ic("akutt", 20)} ${t}</a>`).join("")}
+${vb ? `<a class="beskjed kald" href="${vb[1]}">${ic(vb[2], 20)} ${vb[0]}</a>` : ""}
   <nav class="fliser" aria-label="Hovedvalg">
     ${knapp("bil", "Min bil", bil || "Legg inn bilen din", "", "bil")}
     ${knapp("mer", "Informasjons&shy;base", "Deler, sikringer, momenter og koder", "", "mer")}
@@ -187,6 +189,7 @@ V.bil = () => {
   <section class="sec"><div class="rows">
     ${linkRow("#logg", "logg", "Servicelogg", oil.none ? "Før inn service og se når neste oljeskift er" : "Oljeskift " + oil.txt)}
     ${linkRow("#reparasjoner", "forebygg", "Reparasjonslogg", st.fixes.length ? `${st.fixes.length} lagret` : "Hva var feil, og hva løste det")}
+    ${linkRow(...(vinterNaa() && vinterBeskjed() && vinterBeskjed()[1] === "#sesongstart" ? ["#sesongstart", "sesong"] : ["#vinter", "lagring"]), "Vinterlagring", vinterStatus())}
     ${linkRow("#handleliste", "rapport", "Handleliste", st.shop.length ? (open ? `${open} igjen å skaffe` : "Alt er skaffet") : "Verktøy og deler du trenger")}
     ${linkRow("#backup", "backup", "Sikkerhetskopi", age == null ? "Ikke tatt ennå" : age === 0 ? "Tatt i dag" : `Sist for ${age} ${age === 1 ? "dag" : "dager"} siden`)}
   </div></section>`;
@@ -344,6 +347,7 @@ const checked = l => Object.values(st.lists[l.id] || {}).filter(Boolean).length;
 V.sjekklister = () => `${backInfo}<h1>Sjekklister</h1><p class="lead">Kryss av underveis. Appen husker hvor langt du har kommet.</p>
   <div class="rows gap">${CHECKLISTS.map(l => linkRow("#liste-" + l.id, l.id, l.t, l.d, `<span class="antall">${checked(l)} av ${l.items.length}</span>`)).join("")}</div>`;
 V.liste = id => {
+  if (id === "lagring") return V.vinter(); if (id === "sesong") return V.sesongstart();
   const l = CHECKLISTS.find(x => x.id === id); if (!l) return V.nf();
   const s = st.lists[l.id] || {}, d = checked(l);
   return `${back("sjekklister", "Sjekklister")}<h1>${l.t}</h1><p class="lead">${l.d}</p>

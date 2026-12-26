@@ -20,6 +20,10 @@ const showDate = s => { const d = parseDate(s); return d ? d.toLocaleDateString(
 const dayNo = d => Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5;
 const daysUntil = d => dayNo(d) - dayNo(new Date());
 
+/* «12,6» og «12.6» blir "12.6". Tall utenfor det som er mulig, gir "" */
+const desimal = (s, min, maks) => { const n = parseFloat(String(s ?? "").replace(",", ".").replace(/[^\d.]/g, "")); return n >= min && n <= maks ? String(+n.toFixed(2)) : ""; };
+const volt = s => desimal(s, 5, 16), bar = s => desimal(s, .4, 5);
+
 /* ---------- oppslag i kunnskapsbasen ---------- */
 const SYM = {};
 SYMPTOM_GROUPS.forEach(g => g.items.forEach(s => { SYM[s.id] = Object.assign(s, {g, find: `${s.t} ${s.ord || ""}`.toLowerCase()}); }));
@@ -39,7 +43,7 @@ const KEY = "roadster-diagnose-v1";
 const blank = () => ({
   profile: {model: "", power: "", year: "", km: "", notes: "", color: "", eu: "", nick: "", reg: ""},
   sym: [], lvl: {}, det: {}, no: {}, tests: {}, lists: {}, notes: {},
-  log: [], fixes: [], shop: [], pics: {}, photo: "", lastBackup: "", jobs: {},
+  log: [], fixes: [], shop: [], pics: {}, photo: "", lastBackup: "", jobs: {}, vinter: [],
 });
 const isObj = o => !!o && typeof o === "object" && !Array.isArray(o);
 const text = v => typeof v === "string" ? v : typeof v === "number" ? String(v) : "";
@@ -68,6 +72,9 @@ function clean(o) {
   s.pics = mapObj(o.pics, p => isObj(p) && image(p.img) ? {img: p.img, pins: mapObj(p.pins, (xy, id) => PARTS[id] && Array.isArray(xy) && xy.length === 2 && xy.every(Number.isFinite) ? xy : undefined)} : undefined);
   s.photo = image(o.photo);
   s.jobs = mapObj(o.jobs, (v, id) => JOBB[id] && isObj(v) ? {i: Math.min(JOBB[id].S.length - 1, Math.max(0, v.i | 0)), at: +v.at || 0, done: parseDate(v.done) ? v.done : "", logg: v.logg ? 1 : 0} : undefined);
+  const maal = m => ({dato: m.dato, km: digits(m.km), volt: volt(m.volt), foran: bar(m.foran), bak: bar(m.bak), sted: text(m.sted).slice(0, 60)});
+  s.vinter = (Array.isArray(o.vinter) ? o.vinter : []).filter(v => isObj(v) && isObj(v.inn) && parseDate(v.inn.dato)).map(v => ({id: text(v.id) || newId(), inn: maal(v.inn),
+    sjekk: listOf(v.sjekk, x => ({dato: text(x.dato), volt: volt(x.volt)})).filter(x => parseDate(x.dato)), ut: isObj(v.ut) && parseDate(v.ut.dato) ? maal(v.ut) : null}));
   s.lastBackup = parseDate(o.lastBackup) ? o.lastBackup : "";
   return s;
 }

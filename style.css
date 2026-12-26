@@ -246,3 +246,15 @@ details.issue{display:block}details.issue summary{display:flex;align-items:cente
   .gjor{display:grid;grid-template-columns:3fr 2fr;margin-bottom:0}.gscene .scene{height:calc(100vh - var(--topp) - 50px)}.gtekst{padding:30px 48px 130px 24px}.gnav{left:60%;padding:14px 48px 20px 24px;border:0}.storvis .gnav{left:0;padding-inline:20%}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* ---------- vinterlagring og sesongstart ---------- */
+.faser{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;list-style:none;padding:0;margin:16px 0 0}
+.faser li{padding-top:9px;border-top:5px solid var(--pan2);font:500 16px/1.2 var(--tittel);color:var(--mut)}.faser .ferdig{border-color:var(--mut)}.faser [aria-current]{border-color:var(--acc);color:var(--ink);font-weight:600}
+.rows>.vrad{padding:0;gap:0;flex-direction:column;align-items:stretch}.vrad .check{display:flex;align-items:center;gap:16px;padding:13px 16px;min-height:62px}
+.vlenke{display:inline-flex;align-self:flex-start;align-items:center;gap:4px;min-height:44px;margin:-8px 0 4px 60px;padding-right:14px;font:600 17px var(--tittel);text-decoration:underline;text-underline-offset:3px}.vlenke svg{width:18px;height:18px}.vrad.done .vlenke{display:none}
+.vrad.done .txt b{color:var(--mut);text-decoration:line-through;font-weight:400}.vrad.done small{display:none}
+.topar{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.lagertid{display:flex;align-items:center;gap:14px;margin-top:22px}.lagertid b{font:600 76px/.85 var(--tittel);color:var(--acct)}.lagertid span{font:600 24px/1.15 var(--tittel)}.lagertid small{display:block;margin-top:3px;font:400 16px/1.35 var(--tekst);color:var(--mut)}
+.under.naa{color:var(--warn);font-weight:600}.linje{display:flex;gap:8px}.linje .inp{flex:1;min-width:0}.linje .btn{flex:none}
+.beskjed.kald{background:var(--pan);color:var(--ink)}
+.rows>.due.soon .txt b,.rows>.due.over .txt b{display:flex;align-items:center;gap:9px}.rows>.due.soon .txt b::before,.rows>.due.over .txt b::before{content:"";flex:none;width:11px;height:11px;border-radius:50%;background:var(--warn)}.rows>.due.over .txt b::before{background:var(--bad)}

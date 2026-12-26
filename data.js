@@ -1816,25 +1816,33 @@ const CHECKLISTS = [
     "Kjenn etter fukt i fotbrønner og bagasjerom",
     "Sjekk oljenivå og kjølevæskenivå (kald motor)",
     "Se under bilen etter flekker etter vinteren",
-    "Test bremsene forsiktig – rust på skivene slipes bort etter noen oppbremsinger",
+    "Test bremsene forsiktig, så rusten på skivene slipes bort",
     "Test alle lys, blinklys og bremselys",
     "Kjør taket helt opp og ned et par ganger",
     "Test vindusviskere og spylervæske",
     "Synkroniser nøkkelen hvis låsen ikke svarer",
+    "Se etter spor av mus",
+    "Registrer bilen igjen hvis den er avregistrert",
+    "Ta en rolig prøvetur",
   ] },
   { id: "lagring", t: "Vinterlagring", d: "Før bilen settes bort for vinteren.", items: [
-    "Vask bilen og la den tørke helt, også under",
-    "Fyll tanken for å unngå kondens",
-    "Bytt olje før lagring hvis det nærmer seg",
+    "Vask bilen, også under, og la den tørke helt",
+    "Fyll tanken",
+    "Bytt olje hvis det nærmer seg",
     "Pump dekkene litt hardere enn vanlig",
-    "Koble til vedlikeholdslader – eller koble fra batteriet",
-    "Ikke trekk håndbrekket hvis bilen står lenge – bruk klosser",
-    "Sett i et tørt rom, gjerne med luftavfukter, og bruk et pustende trekk",
-    "Legg merke til kilometerstand og dato i serviceloggen",
+    "Koble til vedlikeholdslader, eller koble fra batteriet",
+    "La håndbrekket være av",
+    "Sett bilen tørt, med et trekk som puster",
+    "Mål batteri og dekktrykk, og skriv tallene inn under",
+    "Rens avløpet i viskerbrettet",
+    "Tørk fotbrønner og bagasjerom",
+    "Smør pakningene på dører og tak med silikon",
+    "Gjør det vanskelig for mus",
+    "Vurder å avregistrere bilen",
   ] },
 ];
 
-const SERVICE_TYPES = ["Oljeskift", "A-service", "B-service", "Clutchjustering", "Tennplugger", "Bremsevæske", "Bremser", "Registerkjede", "Kjølevæske", "Batteri", "Dekk", "EU-kontroll", "Reparasjon", "Annet"];
+const SERVICE_TYPES = ["Oljeskift", "A-service", "B-service", "Clutchjustering", "Tennplugger", "Bremsevæske", "Bremser", "Registerkjede", "Kjølevæske", "Batteri", "Dekk", "EU-kontroll", "Vinterlagring", "Sesongstart", "Reparasjon", "Annet"];
 /* Neste service: [navn, typer som nullstiller, km, måneder] */
 const INTERVALS = [
   ["Oljeskift", ["Oljeskift", "A-service", "B-service"], 11000, 12],
